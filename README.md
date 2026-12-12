@@ -7,6 +7,13 @@ AI-assisted research notes with proofs, source files and reproducible checks. Ea
 | Date | Manuscript | Artifacts |
 |---|---|---|
 | 2026-12-12 | [Product count and coefficient growth in matrix multiplication](preprints/Rank-and-growth-in-matrix-multiplication-December-12-2026/paper.pdf) | [Source](preprints/Rank-and-growth-in-matrix-multiplication-December-12-2026/build/paper.tex) · [Lean scope](lean/docs/001.md) · [Checks](preprints/Rank-and-growth-in-matrix-multiplication-December-12-2026/checks/check.py) |
+| 2026-12-12 | [Filtered tensor products and finite-place prices](preprints/Filtered-tensor-products-and-finite-place-prices-December-12-2026/paper.pdf) | [Source](preprints/Filtered-tensor-products-and-finite-place-prices-December-12-2026/build/paper.tex) · [Transitions](preprints/Filtered-tensor-products-and-finite-place-prices-December-12-2026/transitions.md) · [Checks](preprints/Filtered-tensor-products-and-finite-place-prices-December-12-2026/checks/) |
+| 2026-12-12 | [A four-site obstruction from binary shared labels](preprints/Four-sites-and-marginal-entropies-December-12-2026/) | [Checks](preprints/Four-sites-and-marginal-entropies-December-12-2026/checks/) |
+| 2026-12-12 | [Arithmetic capacity and mixed precision in bilinear formulas](preprints/Mixed-precision-and-integral-orbits-December-12-2026/) | [Integral orbits](preprints/Mixed-precision-and-integral-orbits-December-12-2026/integer-followup.md) · [Checks](preprints/Mixed-precision-and-integral-orbits-December-12-2026/checks/) |
+
+### The finite-place problem
+
+The filtered product preprint gives a proof of tensor additivity for a local entropy optimization over finite extensions. The probability lists also yield a parameter-dependent version of the Smith data. The four-site obstruction concerns a specific class of classical entropy extensions. The mixed-precision note treats shared encoders under an accuracy hypothesis. These are paper proofs offered for review.
 
 ### What the first note proves
 

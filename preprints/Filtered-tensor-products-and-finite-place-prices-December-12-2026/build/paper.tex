@@ -1,0 +1,308 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,xcolor}
+\definecolor{ink}{RGB}{16,65,101}
+\usepackage[colorlinks=true,linkcolor=ink,urlcolor=ink,citecolor=ink,
+pdftitle={Filtered tensor products and finite-place prices}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\F}{\mathcal F}
+\newcommand{\Z}{\mathcal Z}
+\newcommand{\kk}{\mathsf k}
+\newcommand{\GL}{\mathrm{GL}}
+\newcommand{\SL}{\mathrm{SL}}
+\newcommand{\bo}{\boxtimes}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\val}{\operatorname{val}}
+\newcommand{\Prob}{\mathsf P}
+\newcommand{\RR}{\mathbb R}
+\newcommand{\Tr}{\operatorname{tr}}
+\newcommand{\ud}{\mathrm d}
+\raggedbottom
+\allowdisplaybreaks
+\begin{document}
+\begin{center}
+{\small\color{ink}\textsc{Research note \quad / \quad 12 December 2026 \quad / \quad Version 1}}\\[13pt]
+{\LARGE\bfseries Filtered tensor products and finite-place prices}\\[10pt]
+{\small AI-assisted preprint. Paper proof for review. No priority claim.}
+\end{center}
+\begin{abstract}
+A tensor with prescribed marginal probabilities is called balanced here if its support admits those marginals in every basis respecting the flags of increasing probability. We give an argument that balance survives grouped tensor products, including all changes of basis within new ties. The proof extends the permutation method of Barez using exterior powers of the flag spaces and a weighted dimension on subspaces. We apply this to an entropy optimization over integral isometries at a finite place. Its value adds on tensor products for every positive parameter when finite field extensions are allowed.
+\end{abstract}
+
+\section{The local problem}
+Fix a finite extension $K$ of $\mathbb Q_\ell$, with $|\ell|=\ell^{-1}$. On coordinate spaces and their tensor products use the maximum norm. Let $T$ be a nonzero tensor on $h$ legs with optional passive coefficients in a further fixed coordinate space $C$. Fix positive $a_1,\ldots,a_h$ and $\lambda>0$. Define
+\begin{equation}\label{price}
+ P(T)=\inf_B\max_q\left[
+ \sum_i a_i H(q_i)+\lambda\sum_e q(e)\log\|T_e\|\right].
+\end{equation}
+Here $B$ ranges over product bases on active legs given by integral invertible matrices with integral inverse over arbitrary finite extensions. The law $q$ is on active tuples $e$ with $T_e\in C$ nonzero, $q_i$ are its marginals, and $H$ is Shannon entropy in nats. Zero-weight legs may be combined into $C$ by conditional maximization. Set $P(0)=-\infty$.
+
+\begin{theorem}\label{main}
+For matched active legs and the same weights and parameter,
+\[
+ \boxed{\qquad P(T\bo S)=P(T)+P(S).\qquad}
+\]
+The product groups corresponding legs and also groups the passive spaces.
+\end{theorem}
+
+For a triangle, $a_i$ is half the sum of the two incident lengths minus half the opposite length. The theorem concerns the finite-place formula on fixed legs. It does not construct a compatible field of prices over the plane or prove the general increase estimate of \cite{adelic}. The upper bound follows from product bases and entropy subadditivity. The issue is the freedom to mix the two factors within each grouped leg.
+
+For context on support functionals see \cite{cvz}. The algebraic argument below builds on Barez \cite{barez}, especially the extension step in his Lemma 2.1, the permutation argument in his Theorem A and the balance formulation in his Section 4. We need a version in which an adapted basis vector can acquire components from all earlier probability levels. Treating the levels as independent blocks would miss these changes of basis.
+\newpage
+
+\section{Flags and the algebraic product theorem}
+Work over an algebraically closed field $\kk$ of arbitrary characteristic. A probability flag on $V$ consists of positive numbers $p_1\le\cdots\le p_n$ summing to one, and subspaces $F_j$ of dimension $j$ at the strict increases $p_j<p_{j+1}$, nested in increasing order. Add $0,V$ as endpoints. A basis is adapted if its first $j$ vectors span $F_j$ at each jump. Ignore any refinement within ties.
+
+For two such spaces the probability flag on $V\otimes V'$ has weights $p_jp'_k$. Take spans of the product vectors with weights at most a given level. This is independent of adapted bases by triangularity. The prescription is associative and allows mixing when distinct pairs give the same number.
+
+\medskip
+\noindent\textbf{Balance.} A tensor $X\in(\bigotimes_i V_i)\otimes C$ is balanced if in every tuple of adapted bases its support carries a law with the indicated per-coordinate probabilities $p_{ij}$. The passive component just tests for a nonzero vector.
+\begin{theorem}\label{filtered}
+If $X$ and $Y$ are balanced, then $X\bo Y$ is balanced for the product flags.
+\end{theorem}
+
+A testing filtration $z$ on one leg assigns real weights to a basis and specifies the descending spaces spanned by the vectors of weights $\ge t$. A probability flag and a testing filtration have a common splitting basis, by successively lifting bases of the graded intersections. In such a basis write
+\[
+ [p,z]=\sum_j p_j z_j,\qquad
+ \nu_z(X)=\min_{e\in\supp(X)}\sum_i z_{i,e_i}
+\]
+for the pairing on a leg and the minimum on a tensor, respectively. The former depends only on intersection dimensions. The latter is intrinsic since $\nu_z(X)\ge t$ means membership in the sum of tensor products of filtration spaces at levels summing to at least $t$, with $C$ passive. By separation of the convex hull of support incidence vectors, balance is equivalent to
+\begin{equation}\label{test}
+ \nu_z(X)\le \sum_i[p_i,z_i]\qquad\text{for all testing filtrations.}
+\end{equation}
+Indeed use a common splitting for one implication and test arbitrary weights in a given adapted basis for the other. Balance implies full active flattening ranks. A proper flattening image can be split simultaneously with the probability flag and would leave an unused coordinate.
+
+Define the weight of $U\subset V$ by
+\begin{equation}\label{mu}
+ \mu_p(U)=p_n\dim U-\sum_{j<n}(p_{j+1}-p_j)\dim(U\cap F_j),
+\end{equation}
+omitting zero terms. This counts the pivots of $U$ according to their probability levels, with the largest coordinate taken as leading. In particular, if projection onto any set of coordinates of weights $\ge b$ has rank $r$ on $U$, then $\mu_p(U)\ge br$. The kernel of that projection contains $U\cap F_{<b}$. Each dimension beyond this intersection contributes at least $b$.
+
+\newpage
+\section{Determinants with prescribed rows}
+First suppose the flag probabilities are rational. Fix adapted reference bases.
+A suffix minor on $s$ vector slots is the determinant of their last $s$ coordinates. Its row counts are one on those rows and zero elsewhere.
+\begin{lemma}\label{det}
+For a balanced tensor $X$, there is $d>0$ such that for every sufficiently large multiple $N$ of $d$ there is a nonzero evaluation on $X^{\bo N}$ by a product of leg forms and a passive form. On leg $i$ the form is a product of suffix minors on disjoint slots and a form on $O(1)$ remaining slots. The row counts across the minors are $Np_{ij}+O(1)$, with constants independent of $N$.
+\end{lemma}
+\begin{proof}
+Choose $m$ clearing denominators. Decorate $X^{\otimes m}$ by tensoring on each leg with
+\[
+ \bigotimes_{j<n_i}
+ \left(e_1\wedge\cdots\wedge e_j\right)^{\otimes m(p_{i,j+1}-p_{ij})}.
+\]
+Denote this vector by $D$ and its ambient representation of $G=\prod_i\SL(V_i)$ by $W$. For a trace-zero integral testing filtration split simultaneously with the flags, the minimum weight of the decoration alone is
+\[
+ m\sum_i\left(p_{i,n_i}\Tr z_i-[p_i,z_i]\right).
+\]
+Indeed each exterior line has weight the sum of the first $j$ weights in the common splitting. Minimum weights add on pure tensor products. Thus \eqref{test} implies $\nu_z(D)\le0$, and Hilbert--Mumford gives semistability.
+
+We spell out the representation-theoretic input to avoid polarization in small characteristic. The lifting and iteration in the proof of \cite[Lemma 2.1]{barez} apply to any finite-dimensional rational $G$-module $W$ at this stage. Choose a homogeneous invariant $f$ of degree $d_0>0$ nonzero at $D$. Identify $f$ with a functional on $D_0=(W^{\otimes d_0})^{\mathfrak S_{d_0}}$ by duality with symmetric coinvariants. There is a fixed nonzero module $A$ and an equivariant map
+\[
+ W^{\otimes d_0}\otimes A\longrightarrow A
+ \quad\text{restricting to } f\otimes\mathrm{id}_A\text{ on }D_0\otimes A .
+\]
+In characteristic zero take $A=\kk$. In positive characteristic take a sufficiently large external product of Steinberg modules. For $Q=W^{\otimes d_0}/D_0$, the twist $Q^*\otimes A$ has a good filtration by the tensor identity and Kempf vanishing: the Steinberg highest weight plus every weight of $Q^*$ is dominant. Since $A$ is also a Weyl module, $\operatorname{Ext}^1_G(A,Q^*\otimes A)=0$, giving the lift. This is precisely the part of the cited argument preceding its determinant expansion.
+
+Iterate the map $l$ times with the same $A$ and evaluate against an auxiliary vector and covector pairing to one. The resulting invariant multilinear form takes value $f(D)^l$ on the decorated copies and these endpoints. As in \cite[Lemma 2.1]{barez}, both endpoints are quotients of fixed tensor powers of the defining spaces, leg by leg. Pull back to vector slots. The number of extra slots on each leg is bounded independently of $l$.
+
+\newpage
+Set $N=md_0l$. Now fix the exterior lines in all decorated copies, \emph{leaving the extra vector slots free}. Separate passive coordinates by expanding in a basis. For each leg the form on the $N$ original and $c_i$ extra vector slots is invariant under the upper unitriangular group. Under diagonal substitution it has content
+\[
+ b_{ij}=Np_{ij}+c_i/n_i.
+\]
+Indeed determinant-one diagonals give the negative of the decoration's character, whose exponents are $N(p_{i,n_i}-p_{ij})$. The common additive shift is fixed by total degree $N+c_i$. These are integral counts since the form is nonzero. The group conditions act separately on each leg, so the form lies in the tensor product of the corresponding spaces of multilinear forms, times the passive dual.
+
+Here is a characteristic-free straightening argument. Order words of row indices lexicographically, largest row first. The leading nonzero monomial must be a ballot word: in every prefix each higher row occurs at least as often as the row immediately below it. To see this, fix the other letters and consider adjacent letters $H>L$ with $b$ occurrences of $L$. For any specified set $J$ of fewer than $b$ low positions among these slots, the sum of coefficients over low sets containing $J$ vanishes. This is the coefficient with low set $J$ after substituting row $L$ plus $t$ times row $H$ for row $L$, at degree $b-|J|$ in $t$.
+
+If a prefix of the leading word had $l'>h'$ low versus high letters, require its $b-l'$ suffix low positions and forbid its $h'$ prefix high positions as lows. Inclusion-exclusion uses only sets of size at most $b-l'+h'<b$, so the sum vanishes. Every other word satisfying the requirements is lexicographically greater, a contradiction. A ballot word is the leading word of a product of suffix minors: place the occurrences of each row from left to right, highest row on top, and use each column of the resulting tableau as a minor. Positions within each column increase. The leading coefficient is a unit. Subtract a multiple and iterate. No division by a factorial is involved.
+
+Expand using this description on every leg. Choose pure endpoint inputs and a summand giving nonzero evaluation. Each minor meeting an extra slot removes at most $n_i-1$ original slots from the regular list. Put all such slots into the exceptional form. The remaining counts differ from $Np_{ij}$ by bounded amounts. This proves the lemma with $d=md_0$.
+\end{proof}
+
+\paragraph{Why the order matters.}
+Expanding unrestricted determinants before inserting the flags could scatter the prescribed rows among many minors. Keeping the auxiliary slots open preserves the triangular symmetry until straightening is complete.
+
+
+\newpage
+\section{A lower bound on weighted dimension}
+For one leg write $V,V'$ for the two spaces with probabilities $p,p'$. Use the word basis on $V^{\otimes N}\otimes (V')^{\otimes N}$ and the probability flag given by products of letter probabilities. Denote the latter list by $P_N$.
+
+\begin{lemma}\label{weighted}
+Suppose $U$ is invariant under $\mathfrak S_N\times\mathfrak S_N$ permuting the two sets of slots separately. If a pair of forms as in Lemma~\ref{det} is nonzero on $U$, then $\mu_{P_N}(U)\ge N^{-O(1)}$ for large $N$.
+\end{lemma}
+\begin{proof}
+Expand the exceptional forms in coordinate functionals, selecting terms retaining nonvanishing. On each side project onto words with those exceptional letters and with exactly the content of the regular minors on the remaining slots. This coordinate projection retains a nonzero evaluation. Every selected pair of words has probability
+\[
+ b_N=\exp\{-N(H(p)+H(p'))+O(1)\}
+\]
+by positivity and the bounded discrepancies in the counts. It suffices by \eqref{mu} to lower bound the projection dimension by $\exp\{N(H(p)+H(p'))\}/\operatorname{poly}(N)$.
+
+The projected space is invariant under the permutations of regular positions separately. Antisymmetrize in the slots of each minor by the unnormalized signed sum. A word with repeated letters in a column maps to zero, also in characteristic two by pairing permutations. For a surviving word, each column must contain precisely its prescribed suffix of letters. Indeed the count of the highest letter equals the number of columns, so each column contains it once. The next letter occurs once in each remaining column of height at least two, and so on. The result on a vector is therefore the product of the column alternants multiplied by its determinant evaluation, up to sign. No cancellation removes the selected nonzero evaluation.
+
+For clarity, the orbit of this product has the needed dimension already from leading words. On one side let $\alpha$ be the regular counts in decreasing order, $m'=|\alpha|=N-O(1)$. The orbit contains a product with each ballot leading word of this content, by placing its columns as in the straightening argument. Distinct leading words give independent vectors. By the standard Young tableau hook-length formula their number is
+\[
+ \frac{m'!\prod_{j<k}(\alpha_j-\alpha_k+k-j)}
+ {\prod_{j=1}^n(\alpha_j+n-j)!}
+ \ \ge\ \frac{\exp(N H(p))}{\operatorname{poly}(N)}
+\]
+by Stirling's formula in fixed dimension. The second side gives the other factor because permutations act independently. This proves the claimed projection bound.
+\end{proof}
+
+The use of a projection here is important. We never assume that the full invariant space splits as a direct sum of its word types.
+
+\newpage
+\section{Proof of the filtered product theorem}
+For a probability flag $p$ and a descending filtration $z$ put $J_p(z)=[p,\exp z]$, pairing in a common splitting. It is the sum of the exponentials on the successive quotients weighted by the increments of $\mu_p$ along the descending spaces.
+
+\begin{lemma}\label{convex}
+In any fixed basis specifying the testing weights $z$, with the probability flag arbitrary, $J_p(z)$ is strictly convex in these weights.
+\end{lemma}
+\begin{proof}
+For a set of basis positions $S$ let $f(S)$ be the weight \eqref{mu} of its span. This is submodular: intersection dimension with any fixed $F_j$ is supermodular on the subspace lattice, since
+$(U\cap F_j)+(U'\cap F_j)\subseteq(U+U')\cap F_j$.
+For any order of positions, take the increments $b_j$ of $f$ along the prefixes, assigned to the added positions. They are at least $\min p>0$ by \eqref{mu}. They sum to one and $\sum_{j\in S} b_j\le f(S)$ by diminishing increments. In decreasing $z$ order these inequalities are equalities on the prefixes. Summing by parts gives
+\[
+ J_p(z)=\max_{b}\sum_j b_j e^{z_j},
+\]
+over these finitely many orders. Every function in the maximum is strictly convex, proving the assertion.
+\end{proof}
+
+Suppose the product $Z=X\bo Y$ fails \eqref{test}. Subtract the respective weighted means on each leg and then a small positive constant from each weight, keeping $\nu_z(Z)\ge0$. Every weighted mean is now strictly negative. Rescale all weights by one small positive number. Differentiating at zero shows that all $J_{p_i\otimes p'_i}(z_i)$ are bounded by some $\rho<1$.
+
+On $Z^{\bo N}$ minimize $\sum_i J_{P_{i,N}}(z_i)$ subject to $\nu_z(Z^{\bo N})\ge0$. Here the flags on each grouped leg are the product flags on its $N$ copies. Tensoring the witness and adding weights gives a feasible value at most $h\rho^N$ by common splitting. A minimum exists. In a bounded sublevel, positivity of the smallest word probability bounds every weight above for this fixed $N$. Full active ranks bound weights below by feasibility since every coordinate occurs. In a fixed basis the constraints are closed linear inequalities, and only finitely many support patterns and relative positions to the reference flags occur. Indeed all subset intersection dimensions in Lemma~\ref{convex} take finitely many values.
+
+The minimizing filtrations are unique. Split two candidate testing filtrations in common bases, leg by leg. Their midpoint is feasible there, and Lemma~\ref{convex} forces their weights to coincide in these bases. The common bases need not split the probability flags.
+\newpage
+In each leg take $U_i$ to be the subspace of weights at least zero. The two symmetric groups separately permuting the $X$ and $Y$ copies on all legs preserve the tensor, allowing the corresponding permutations on passive factors, and preserve the probability flags. Hence uniqueness makes each $U_i$ invariant under both groups. Moreover
+\[
+ \mu_{P_{i,N}}(U_i)\le J_{P_{i,N}}(z_i)\le h\rho^N.
+\]
+Every supported tuple has a nonnegative coordinate weight on some leg. Thus $Z^{\bo N}$ lies in the sum of the tensor subspaces with $U_i$ on one leg and unrestricted spaces elsewhere.
+
+For rational probabilities take arbitrarily large common multiples of the degrees in Lemma~\ref{det}. Tensor its two nonzero evaluations on the two powers. At least one of the resulting paired leg forms must be nonzero on $U_i$, since otherwise the evaluation would annihilate that sum of tensor subspaces. Lemma~\ref{weighted} contradicts the exponential bound. The polynomial constants can be chosen uniformly over the finitely many legs.
+
+For real probabilities keep each factor's tie blocks fixed. The admissible lists are cut out by finitely many rational marginal polytopes, one for each realized support in adapted bases, together with the tie equations, strict orders between blocks and positivity. Approximate by rational points in this set. Equalities of products need not persist under approximation. Fix any testing filtration on the grouped leg. For sufficiently close approximations, the approximating product flag refines the true product flag, because distinct levels remain ordered. A common splitting with the refined flag also splits the true flag. Their pairings with the test differ by at most the largest absolute test weight times the $\ell_1$ difference of the corresponding probability lists. This tends to zero. Pass to the limit in \eqref{test} for each test. This proves Theorem~\ref{filtered}.
+
+\section{Passing to a field where minima are attained}
+We return to \eqref{price}. Put $r_i=\lambda/a_i$. For a matrix $g$ on a coordinate space, let $s_j(g)$ be its nonarchimedean singular numbers, the absolute diagonal factors between integral isometries. Row and column elimination by largest pivots gives this decomposition. The product of the $k$ largest numbers is the largest absolute $k$-minor. The local dual is
+\begin{equation}\label{dual}
+ P(T)=\inf_g\left\{\lambda\log\|(\otimes_i g_i)T\|
+       +\sum_i a_i\log\sum_j s_j(g_i^{-1})^{r_i}\right\}.
+\end{equation}
+Here $g_i$ are invertible over finite extensions. To see the formula, fix the basis in \eqref{price}. Introduce log lengths $x_{ij}$ and minimize
+$\lambda\max_e(\log\|T_e\|+\sum_i x_{i,e_i})+
+\sum_i a_i\log\sum_j e^{-r_i x_{ij}}$.
+Write the maximum as a maximum over the simplex, interchange by convex minimax, and minimize each log sum by entropy duality. This gives exactly \eqref{price} in the fixed basis. Finite extensions give dense log lengths and singular decomposition takes care of the bases.
+
+\newpage
+One can remove unused dimensions before minimizing. In a reference orthonormal basis adapted to the flattening image, restrict $g_i$ to that image. In its output image use another reference orthonormal basis, available by elimination. The inverse on that image has each ordered singular number bounded by the corresponding one for the original inverse, by the min--max formula (restrict the test subspaces). In the other direction extend the restricted maps by arbitrarily large diagonal factors on unused dimensions so the extra inverse singular numbers tend to zero. This preserves the infimum. Flattening images tensorize. We henceforth have full active ranks.
+
+Use a nonprincipal ultrafilter on the positive integers. Let $L$ be the ring of bounded sequences in $\overline K$ modulo sequences whose absolute values tend to zero along it. This is a field: a nonzero class has a representative bounded away from zero on an ultrafilter-large set, where one can take inverses. The ultralimit gives a real-valued nonarchimedean absolute value extending that of $K$. It is algebraically closed, since a monic polynomial lifts termwise and its roots are uniformly bounded by the coefficient bound and one. Its residue field is algebraically closed, and every positive length is realized by density in $\overline K$.
+
+For any fixed $T$, the infimum over $L$ in \eqref{dual} agrees with the infimum over finite extensions. Indeed invertible matrices over $L$ lift to sequences invertible on a large set with bounded inverses there. All the quantities in \eqref{dual} pass to the ultralimit by the minor formula. Each individual lifted tuple lives in a finite extension, and the reverse comparison follows by constant sequences.
+
+Furthermore the infimum is attained over $L$. Normalize each $g_i$ so that its smallest singular number is one, using the scalar invariance of \eqref{dual}. All log-sum terms are then nonnegative. Every transformed input slice in an isometric basis has norm bounded below by the largest full-row minor magnitude of the corresponding original flattening after normalizing $\|T\|=1$. Indeed the maximum is invariant by Cauchy--Binet and expansion along the row proves the bound. Consequently the largest singular number of each $g_i$ on a minimizing sequence is bounded: the other maps have minimum singular number one and cannot decrease that slice norm in singular coordinates. Take the classes of a minimizing sequence in $L$. This construction works for the two factors and their product in the same field.
+
+\paragraph{Convexity along a path.}
+View $g_i$ as defining the auxiliary norm $N_i(v)=\|g_i v\|$. Two such norms admit a common orthogonal basis by singular decomposition. Interpolate the log lengths linearly in that basis. The tensor log norm is a maximum of affine functions. For the identity from the varying norm to the reference norm, the sum of the $k$ largest log singular numbers is also a maximum of affine functions by the minor formula, affine for full $k$. Thus at an intermediate time the ordered log singular list is majorized by the interpolated endpoint lists. Convexity and symmetry of log-sum-exp give convexity of \eqref{dual} on the path. Nonnegative right derivatives in every direction suffice for minimality.
+
+\newpage
+\section{The local optimality criterion}
+At a tuple of norms $N_i$ choose $N_i$-orthonormal bases in which the reference norm is diagonal with lengths $s_{ij}$ in increasing order. Give the reduction of each $N_i$-unit ball the probability flag in these coordinates with
+\begin{equation}\label{p}
+ p_{ij}=\frac{s_{ij}^{r_i}}{\sum_k s_{ik}^{r_i}}.
+\end{equation}
+These flags are intrinsic. Their levels are the images in the residue space of the intersection of the unit ball with the corresponding reference balls. Normalize the tensor to have auxiliary norm one and let $\bar T$ denote its nonzero reduction, defined up to scalar.
+
+\begin{proposition}\label{crit}
+The tuple minimizes \eqref{dual} over $L$ if and only if $\bar T$ is balanced for the flags \eqref{p}.
+\end{proposition}
+\begin{proof}
+First take any adapted bases in the residue spaces. Lift their changes of basis by block upper triangular matrices, setting forbidden entries exactly to zero and lifting the diagonal blocks invertibly. Both such a lift and its inverse preserve the auxiliary unit norm and the reference norm with increasing lengths. This follows from the ultrametric inequality, since a column acquires only components of smaller or equal length.
+
+In these lifted bases give the new norm lengths $e^{-t z_{ij}}$ for $t\ge0$. At zero the right derivative of the tensor log norm is $-\nu_z(\bar T)$, since only unit coefficients are active. The identity to the reference space has lengths $s_{ij}e^{t z_{ij}}$. The right derivative of the full objective divided by $\lambda$ is therefore
+\begin{equation}\label{first}
+ -\nu_z(\bar T)+\sum_i[p_i,z_i].
+\end{equation}
+Minimality implies balance by \eqref{test}.
+
+For sufficiency, take a path to any competing tuple, specified in a common splitting with the starting norms, and scale the starting basis vectors to unit length. Its exponents $z$ define descending flags on the residue spaces. Split these flags simultaneously with the probability flags and lift the resulting bases as in the first paragraph. They give the very same norms along the initial part of the path. Indeed the change from the original path basis, reduced modulo the maximal ideal, respects the descending $z$-spaces after matching weight labels. An entry from weight $z_j$ into a lower weight $z_k$ has absolute value strictly below one, hence still satisfies
+$|b_{kj}|e^{-t z_k}\le e^{-t z_j}$ for all sufficiently small $t\ge0$. The other entries satisfy this automatically. Apply the same argument to the inverse. There are finitely many entries. Thus \eqref{first} tests every initial direction. Balance and path convexity imply minimality.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+Take minimizers over $L$ and tensor their norms. Reference lengths multiply, so \eqref{p} gives exactly the product probabilities and flags. The normalized reduction is the product of the normalized reductions. Theorem~\ref{filtered} and Proposition~\ref{crit} make these norms minimizing even against mixed directions. The objective at them is the sum, and \eqref{dual} has the original infimum over finite extensions.
+\end{proof}
+
+\newpage
+\section{Spectra on products and sums}
+\begin{proposition}
+The ordered probabilities \eqref{p} are independent of the minimizing tuple. On tensor products they are the sorted pairwise products. In particular every power sum of these probabilities multiplies, separately on each active leg.
+\end{proposition}
+\begin{proof}
+Along a path joining two minimizers the objective is constant. Each term attains equality in its convex interpolation bound. For each leg the intermediate ordered log singular list is majorized by the interpolated endpoint lists. Convexity of log-sum-exp on those two lists must therefore be equality. Strict convexity modulo constants forces the endpoints to differ only by a scalar shift. This leaves \eqref{p} unchanged. Tensorization follows from the proof of Theorem~\ref{main}.
+\end{proof}
+
+For a two-leg wire of weight $w=a_1+a_2$ with absolute Smith entries $\sigma_j$, these probabilities are proportional to $\sigma_j^{\lambda/w}$ on each leg. Indeed the diagonal law maximizes $wH(q)+\lambda\sum q_j\log\sigma_j$, and the corresponding auxiliary lengths $\sigma_j^{-a_i/w}$ make all diagonal tensor entries equal in norm. The reduced diagonal is balanced: in every adapted basis the coefficient matrix is $B_1^{-1}D B_2^{-\mathsf T}$ with $D$ invertible diagonal. Each trailing principal block at a probability jump is invertible. A permutation in its determinant gives a uniform marginal law on that suffix. The desired increasing list is a convex combination of these uniform suffix laws, including the full list.
+
+\paragraph{A multiset for each leg.}
+Suppose $h\ge2$, put $W_0=\sum_i a_i$, and define the multiset
+\[
+ \mathcal S_i(T;\lambda)=
+ \big\{ e^{P(T)/W_0}p_{ij}\ :\ 1\le j\le\dim V_i\big\}
+\]
+after removing unused dimensions. Use the empty multiset at zero. The total is $e^{P(T)/W_0}$. Tensor products take all pairwise products with multiplicities. We show that fully labelled direct sums take multiset union. In particular every positive power sum on an active leg adds on labelled sums and multiplies on grouped products. On the wire above the entries are precisely $\sigma_j^{\lambda/w}$.
+
+First observe that a labelled sum of two balanced residue tensors is balanced for the sorted concatenation of the lists $\pi p_i,(1-\pi)p'_i$, with the same $0<\pi<1$ on every leg. Otherwise the argument of Section 5 with $N=1$ produces a unique minimizing testing filtration with objective strictly below $h$ and nonnegative minimum support weight. The sum has full active ranks since the other active legs distinguish the two blocks. Scale the first block in each leg by $t^{b_i}$, where the $b_i$ are nonzero integers summing to zero. This preserves the tensor and probability flags. Uniqueness forces each testing space to split by block, by choosing $t$ separating the two eigenvalues on every leg. Split the tests and the probability flags in common bases inside each block. Mix their balancing laws with probabilities $\pi,1-\pi$. The mean total weight is nonnegative, so the sum of the mean exponentials is at least $h$ by $e^x\ge1+x$, a contradiction.
+
+Now let $P_t$ be the two local prices, $Z=\sum_t e^{P_t/W_0}$ and $\pi_t=e^{P_t/W_0}/Z$. Rescale the minimizing norms on each block and leg so that $\sum_j s_{itj}^{r_i}=\pi_t$. This does not change the block price. The log tensor norm on each block is now $(P_t-W_0\log\pi_t)/\lambda=W_0\log Z/\lambda$. The direct sum norms have a reduction consisting of both balanced blocks, up to unit scalars. The preceding paragraph and Proposition~\ref{crit} give optimality. Thus $P_{\rm sum}=W_0\log Z$ and the grouped probabilities are $\pi_t p_{itj}$ as claimed.
+
+The multiset depends on $\lambda$. Its existence imposes no fixed list of Smith exponents across all parameters.
+
+\newpage
+\section{A dyadic test and scope}
+\paragraph{Example at the ramified place of $\mathbb Q(i)$ above two.}
+Use unit sides ($a_i=1/2$) and $T=100+010+001+111$ in binary notation. Take $v=e_0+e_1$. In the basis $(v,2e_1)$ the tensor multiplied by two has coefficients $1,-1,1$ on singletons, doubletons and the triple. For $0<\lambda\le1/2$ the proposed probability of the second symbol is $y=(1+2^{2\lambda})^{-1}$. In the residue tensor all entries other than $000$ are one. In an adapted change the singleton coefficients stay nonzero since the vector of smaller probability comes first in the flag. At $y=1/3$ the singleton law suffices. For $y=1/2$ one needs a uniform law in those same adapted bases.
+
+In the original residue basis the tensor is the sum of two cubes $v^{\otimes3}+e_0^{\otimes3}$ over the residue field, with independent directions on each leg. This diagonal tensor has uniform marginals in every basis. One verification uses the pencil discriminant, the discriminant of $\det(xM_0+yM_1)$ on two slices. It is one on the binary diagonal and transforms by squared determinants over any field by the binary quadratic formula. Every monomial uses each symbol twice on each leg. A nonzero monomial thus gives the uniform law. Convexity of the marginal polytope covers the full interval.
+
+For $\lambda>1/2$ use the basis $(v,ce_1)$ with $|c|=2^{-1/(2\lambda)}$ in $L$, giving $y=1/3$. After scaling the tensor by $c$, the doubletons have coefficient $-2/c$ and the triple has coefficient $4/c^2$. Both magnitudes are strictly below one. Only the singletons remain, giving the required adapted balance again. By Proposition~\ref{crit},
+\[
+ P(T)=
+ \begin{cases}
+  \lambda\log 2+\frac32\log(1+2^{-2\lambda}),&0<\lambda\le1/2,\\
+  \frac32 H(1/3,2/3),&\lambda\ge1/2.
+ \end{cases}
+\]
+The product probability list for its square is $y^2,y(1-y),y(1-y),(1-y)^2$. The middle two coordinates can mix. Theorem~\ref{main} gives $P(T\bo T)=2P(T)$ on both sides of the transition.
+
+\paragraph{Why a fixed exponential sum fails.}
+Below the transition one has $P'(\lambda)=(1-3y)\log 2$ and
+$P''(\lambda)=6y(1-y)(\log 2)^2$. Above it both derivatives vanish.
+The first derivatives match at $1/2$ but the second derivatives do not.
+In particular no fixed finite collection of real numbers $b_j$ and positive
+multiplicities $m_j$ can represent this price as
+$w\log\sum_j m_j\exp(\lambda b_j/w)$ for a fixed $w>0$.
+Such a function would be real analytic. This is why the multiset in Section 8
+is defined separately at each parameter.
+
+\newpage
+\paragraph{Checks and scope.}
+The accompanying program tests $32$ triples of flag-preserving basis changes over $\mathbb F_2$ in the first regime. It solves for three rational support laws in each case. The three target lists are the coefficients in the quadratic Bernstein basis for the product probabilities as $y$ runs from $1/3$ to $1/2$. Convex interpolation then works for that entire interval in those particular bases. Floating-point linear programming locates candidate columns, followed by exact rational verification. Additional finite tests check the ballot constraints and the weighted dimension inequalities. These computations do not certify the universal proof. The argument uses the representation-theoretic input in \cite{barez}; no Lean verification of the present theorems is claimed.
+
+\paragraph{Relation to the original question.}
+Formula \eqref{price} is a deterministic candidate on a fixed set of weighted legs. The proof permits ties, arbitrary finite extensions and passive coefficients. It does not show that the infimum over the ground field alone agrees with \eqref{price}. Nor does it give a metric representation of general four-site geometries by singleton weights. Both issues are distinct from the aligned product law.
+
+\begin{thebibliography}{9}\small
+\bibitem{barez} S. Barez.
+\href{https://hexagonmath.org/pdf/2612.01299v1}{Tensor semistability and asymptotic slice rank over arbitrary fields}. Preprint, 11 December 2026. See especially Sections 2--5.
+\bibitem{adelic} OpenAI.
+\href{https://github.com/openai/math/blob/main/preprints/Adelic-comparison-for-tensors-and-Hodge-filtrations-December-11-2026/paper.pdf}{Adelic comparison for tensors and Hodge filtrations}. Preprint, 11 December 2026.
+\bibitem{cvz} M. Christandl, P. Vrana and J. Zuiddam.
+\href{https://arxiv.org/abs/1709.07851}{Universal points in the asymptotic spectrum of tensors}. arXiv:1709.07851.
+\end{thebibliography}
+\end{document}
