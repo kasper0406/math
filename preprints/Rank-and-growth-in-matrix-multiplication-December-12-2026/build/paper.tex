@@ -1,0 +1,181 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,xcolor}
+\definecolor{ink}{RGB}{16,65,101}
+\usepackage[colorlinks=true,linkcolor=ink,urlcolor=ink,citecolor=ink,
+pdftitle={Product count and coefficient growth in matrix multiplication}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\F}[1]{\|#1\|_F}
+\newcommand{\op}[1]{\|#1\|_{\rm op}}
+\newcommand{\E}{\mathbb E}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\rk}{rank}
+\DeclareMathOperator{\sr}{sr}
+\pagestyle{plain}
+\raggedbottom
+\begin{document}
+\begin{center}
+{\small\color{ink}\textsc{Research note \quad / \quad 12 December 2026 \quad / \quad Version 1}}\\[13pt]
+{\LARGE\bfseries Product count and coefficient growth\\[4pt] in matrix multiplication}\\[10pt]
+{\small AI-assisted preprint. No external peer review or priority claim.}
+\end{center}
+
+\begin{abstract}
+We give a quantitative gap above the minimum Frobenius growth factor for every exact bilinear formula using fewer than $n^3$ products. The gap is additive. We obtain a polynomial ratio under an additional condition on the singular values of the factors. For independent stochastic rounding of the products alone, we prove an unconditional relative root mean square lower bound of $2^{-p}\sqrt{n^3/R}/32$ with $R$ products and $p$ fraction bits. The inputs have condition number one and are exactly representable. Three possible product scales suffice.
+\end{abstract}
+
+\section{Setup and baseline inequalities}
+Write $N=n^3$. For $n\ge1$ let an exact decomposition of the matrix multiplication tensor over $\mathbb R$ or $\mathbb C$ be
+\begin{equation}\label{decomp}
+ \sum_{t=1}^R A_t\otimes B_t\otimes C_t
+ = \sum_{i,j,k=1}^n E_{ij}\otimes E_{jk}\otimes E_{ki}.
+\end{equation}
+All factors are nonzero $n\times n$ matrices. Pairing the first two factors bilinearly with $X,Y$ gives the output $(XY)^{\mathsf T}$. Put
+\[
+ g_t=\F{A_t}\F{B_t}\F{C_t},\qquad \Gamma=\sum_t g_t,\qquad
+ \Phi=\sum_t g_t^2 .
+\]
+The first sum is the Euclidean growth factor of Dai and Lim \cite{dai}. The second is the coefficient functional used by Xie et al.\ \cite{xie}. A third quantity, $L$, replaces each Frobenius norm in $\Gamma$ with the entrywise $\ell_1$ norm.
+
+\begin{proposition}\label{baseline}
+Every such formula satisfies $\Gamma\ge N$, $R\Phi\ge N^2$, and $RL\ge N^2$.
+\end{proposition}
+\begin{proof}
+Sum the $N$ required coefficients in \eqref{decomp}. The resulting identity is $N=\sum_t\tr(A_t B_t C_t)$. Each trace has modulus at most $g_t$ by Cauchy--Schwarz and submultiplicativity. Another Cauchy--Schwarz gives $\Gamma^2\le R\Phi$. For $L$, take entrywise square roots of absolute values of the factors. The sum of the resulting products at each required coefficient is at least one, since $\sum_t\sqrt{|z_t|}\ge\sqrt{|\sum_t z_t|}$. Repeat both estimates for these nonnegative factors.
+\end{proof}
+For instance, the maximum over output positions $(k,i)$ of
+$\sum_t |(C_t)_{ki}|\|A_t\|_1\|B_t\|_1$ is at least $L/n^2\ge n^4/R$. Compare the coefficient bounds of Ballard et al.\ \cite{ballard}. The inequalities above use only the required coefficients. The cancellations at all other positions enter next.
+
+\newpage
+\section{A quantitative obstruction to attaining the growth floor}
+\begin{theorem}\label{gap}
+Write $D=\Gamma-N$. Then
+\[
+ \boxed{\quad N-R\ \le\ 3\sqrt{2n\Gamma D}+(8+\sqrt{12R})D .\quad}
+\]
+In particular $R<N$ implies $\Gamma>N$. If $R=n^{9/4+o(1)}$, then
+$\Gamma\ge n^3+n^{15/8-o(1)}$.
+\end{theorem}
+\begin{proof}
+For three matrices define the $N\times N$ matrix
+\[
+ M(A,B,C)_{(i,j,k),(i',j',k')}=A_{ij'}B_{jk'}C_{ki'}.
+\]
+It is a Kronecker product with permuted columns. It has trace $\tr(ABC)$, rank equal to the product of the three ranks, and Frobenius norm equal to the product of the three Frobenius norms. The map on the tensor product is an isometry for the Frobenius inner product. Equation \eqref{decomp} becomes
+\[
+ I_N=\sum_t g_t M_t,\qquad
+ M_t=M(A_t/\F{A_t},B_t/\F{B_t},C_t/\F{C_t}).
+\]
+Put $d_t=1-\operatorname{Re}\tr M_t\ge0$. Then $\sum_t g_t d_t=D$.
+
+Fix a term and suppress its index. Write each normalized factor as the sum of its leading singular component and the remaining tail. Each tail has Frobenius norm at most $\sqrt{2d}$, since
+\[
+ |\tr(ABC)|\le\op{A}\F{B}\F{C}=\op{A},\qquad
+ 1-\op{A}^2\le 2(1-\op{A})\le2d,
+\]
+and the same holds cyclically. Expand $M$ into eight orthogonal pieces. Let $M_0$ contain no tail, $M_1$ the three pieces with one tail, and $M_2$ the other four pieces.
+
+Let $P$ project orthogonally onto the span of the column spaces of all $(M_t)_0$, and $Q=I_N-P$. Each such space has dimension one, so $\rk P\le R$ and $Q(M_t)_0=0$. Each one-tail piece has rank at most $n$ and Frobenius norm at most $\sqrt{2d}$. Its nuclear norm is at most $\sqrt{2nd}$, hence $|\tr(QM_1)|\le3\sqrt{2nd}$.
+
+For $M_2$, a product containing two tails has Frobenius norm at most $2d$ and absolute trace at most $2d$. Orthogonality therefore gives
+\[
+ \F{M_2}^2\le (2d)^2
+ \big(\F{A_{\rm lead}}^2+\F{A_{\rm tail}}^2+1+1\big)=12d^2.
+\]
+Here the first two pieces have both $B,C$ tails. The other two contain exactly two tails. Thus $|\tr(QM_2)|\le|\tr M_2|+\F{P}\F{M_2}\le(8+\sqrt{12R})d$.
+Take the trace against $Q$ and use $\sum_t g_t\sqrt{d_t}\le\sqrt{\Gamma D}$.
+
+For the asymptotic claim, $D\ge N$ suffices, so assume $\Gamma<2N$. One term on the right must be at least $(N-R)/2$. The first forces $D=\Omega(n^2)$ and the second forces $D=\Omega(N/\sqrt R)$. This proves the claimed lower bound.
+\end{proof}
+
+\newpage
+\section{A sufficient condition for a polynomial ratio}
+Let $\sr(A)=\F{A}^2/\op{A}^2$ be the stable rank. For term $t$ let $r_t$ be the product of its three ordinary ranks, and $s_t$ the product of its three stable ranks. Define
+\[
+ K=\frac{\sum_t r_t}{R\min_t s_t}.
+\]
+Thus $K\ge1$. It can be large if even one term has three concentrated singular spectra.
+
+\begin{proposition}\label{balanced}
+We have
+$\displaystyle \Gamma\ge N\left(\frac{N}{RK}\right)^{1/6}$.
+In particular, $R=n^{9/4+o(1)}$ and $K=n^{o(1)}$ force $\Gamma\ge n^{25/8-o(1)}$.
+\end{proposition}
+\begin{proof}
+The identity in the proof of Theorem~\ref{gap} gives $\sum_t r_t\ge N$ by rank subadditivity. Applying the operator norm bound to each factor in turn gives
+$|\tr M_t|\le s_t^{-1/6}$ by taking the geometric mean. Thus
+$N\le \Gamma(\min_t s_t)^{-1/6}$, while $\min_t s_t\ge N/(RK)$.
+\end{proof}
+
+For example, the condition holds with $K=1$ if all three factors of every term have flat nonzero singular spectra and the products of ranks are constant across terms. The assumption matters. For the standard seven-product Strassen formula the rank products are $8,1,1,1,1,1,1$ and the minimum stable-rank product is one. Hence $K=2^k$ on its $k$th tensor power of side $2^k$.
+
+\paragraph{Why the required coefficients alone are insufficient.}
+For $n=m^4$, split the index set into $m^3$ classes of size $m$. For each triple of classes $I,J,K'$ take the three indicator matrices of
+$I\times J,J\times K',K'\times I$. This gives $m^9=n^{9/4}$ terms, each of weight $m^3$, with $\Gamma=N$. All required coefficients are one. But two distinct inner indices from the same class can be matched, causing spurious coefficients. Consequently no proof using only these required entries can give a strict growth gap. This also saturates both quadratic inequalities in Proposition~\ref{baseline}.
+
+\paragraph{Open question.}
+The exponent $9/4$ comes from the arithmetic complexity of matrix multiplication \cite{nine}. The statements here apply to the displayed bilinear decomposition and its product count. Can one prove $\Gamma\ge n^{3+\delta}$ for some fixed $\delta>0$ whenever $R=n^{9/4+o(1)}$, without a condition on $K$? Theorem~\ref{gap} does not imply this. A bound on $\Phi$ alone cannot do so either, since $\Gamma^2\le R\Phi$ goes in the wrong direction.
+
+\newpage
+\section{Stochastic rounding on well-conditioned inputs}
+Use real decompositions and binary numbers with $p\ge2$ fraction bits, unbounded exponents and spacing $h=2^{-p}$ on $[1,2)$. Round each exact scalar product of two encoded linear forms independently to its adjacent representable numbers, with probabilities chosen to preserve its mean \cite{sr}. Keep all other operations exact. This model isolates one source of error.
+
+\begin{lemma}\label{grid}
+Set $u=2^{-\lceil(p+2)/2\rceil}$ and $b=1+u$. For independent uniform $\alpha,\beta\in\{1,b\}$ and any fixed real $w$,
+\[
+ \E\left|\frac{\operatorname{SR}(\alpha\beta w)}{\alpha\beta}-w\right|^2
+ \ \ge\ h^2 w^2/1024 .
+\]
+\end{lemma}
+\begin{proof}
+By sign symmetry and invariance under powers of two, assume $w=a\in[1,2)$, the zero case being immediate. Write $w_j=ab^j$, $x_j=w_j/h$ for $j=0,1,2$. We have $1\le w_j<4$, and both rounding endpoints in units of $h$ are integers, including across a binade boundary. Let $i_j$ be the nearer endpoint in those units and $d_j=|x_j-i_j|$. The other endpoint is at distance at least $1/2$. For exact grid points choose the next point as the other endpoint.
+
+The second difference $x_0-2x_1+x_2=au^2/h$ lies in $[1/8,1/2]$. Subtracting the integer $i_0-2i_1+i_2$ therefore gives
+$d_0+2d_1+d_2\ge1/8$. Between two endpoints unbiased rounding has variance equal to the product of the distances to the endpoints. Hence the relative variance at $w_j$ is at least $h^2 d_j/(2w_j^2)\ge h^2d_j/32$. Average with weights $(1,2,1)/4$ and restore the scale.
+\end{proof}
+
+\begin{theorem}\label{srthm}
+Let $U,V$ be independent uniformly random signed permutation matrices, independent of the scales in Lemma~\ref{grid}. For $X=\alpha U$, $Y=\beta V$ and computed output $\widehat Z$,
+\[
+ \boxed{\quad
+ \left(\E\frac{\F{\widehat Z-XY}^2}{\F{XY}^2}\right)^{1/2}
+ \ \ge\ \frac{h}{32}\sqrt{\frac{\Phi}{N}}
+ \ \ge\ \frac{h}{32}\sqrt{\frac{N}{R}} .\quad}
+\]
+All inputs are representable and have condition number one. Some fixed input pair attains at least this conditional root mean square error over the rounding randomness.
+\end{theorem}
+\begin{proof}
+Write $w_t=\langle A_t,U\rangle\langle B_t,V\rangle$ for the unscaled product, with the real Frobenius pairing. Conditional on the inputs, the product errors are centered and independent, so cross terms vanish. Divide by $\F{XY}^2=n(\alpha\beta)^2$ and apply the lemma to each product. The common scales need no independence across terms. The entries of $U$ are pairwise uncorrelated and have second moment $1/n$. Thus $\E w_t^2=\F{A_t}^2\F{B_t}^2/n^2$. Summing with weights $\F{C_t}^2$ gives the first inequality. Proposition~\ref{baseline} gives the second. Averaging proves the fixed-input statement.
+\end{proof}
+
+\newpage
+\section{Interpretation and verification}
+At $R=n^{9/4+o(1)}$ the lower bound in Theorem~\ref{srthm} is $2^{-p}n^{3/8-o(1)}/32$. For a fixed target relative RMS error $\epsilon$, this imposes
+\[
+ p\ \ge\ \tfrac12\log_2(N/R)+\log_2(1/\epsilon)-5 .
+\]
+On the same input distribution the classical formula has conditional RMS error at most $h/2$, since each nonzero output comes from one nonzero product and the grid interval is at most $h$ times its magnitude. These statements concern product rounding only. They do not cover round-to-nearest, correlated rounding, input-dependent choice of decomposition, general circuits with shared intermediate errors or measured hardware performance.
+
+\paragraph{Related work.}
+Dai and Lim \cite{dai} relate bilinear numerical growth to the nuclear norm. Ballard et al.\ \cite{ballard} study coefficient-based error bounds. Dumas, Pernet and Sedoglavic \cite{dps} derive bounds for fast formulas of fixed size. Xie et al.\ \cite{xie} use $\Phi$ in an operand-noise model and obtain a substantially sharper optimum for real seven-product formulas than Proposition~\ref{baseline} gives at that size. Our independent product-rounding model instead uses an exact variance calculation on an explicit finite input distribution. The all-size additive estimate and the three-scale argument are proposed here for scrutiny. The literature search is not a certification of originality.
+
+\paragraph{Verification boundary.}
+The accompanying Lean files check the three inequalities of Proposition~\ref{baseline} for real coefficients and the scalar inequalities behind Lemma~\ref{grid}. The matrix projection argument, the stable-rank criterion, and the probabilistic steps are paper proofs. The checks use exact rational arithmetic on small cases. No numerical experiment is used to infer an asymptotic result.
+
+\begin{thebibliography}{9}\small
+\bibitem{ballard} G. Ballard, A. R. Benson, A. Druinsky, B. Lipshitz and O. Schwartz.
+\href{https://doi.org/10.1137/15M1032168}{Improving the numerical stability of fast matrix multiplication}. SIAM J. Matrix Anal. Appl., 2016.
+\bibitem{sr} M. Croci, M. Fasi, N. J. Higham, T. Mary and M. Mikaitis.
+\href{https://pmc.ncbi.nlm.nih.gov/articles/PMC8905452/}{Stochastic rounding: implementation, error analysis and applications}. R. Soc. Open Sci., 2022.
+\bibitem{dai} Z. Dai and L.-H. Lim.
+\href{https://arxiv.org/abs/2207.08769}{Numerical stability and tensor nuclear norm}. arXiv:2207.08769.
+\bibitem{dps} J.-G. Dumas, C. Pernet and A. Sedoglavic.
+\href{https://arxiv.org/abs/2506.19405}{Towards automated generation of fast and accurate algorithms for recursive matrix multiplication}. arXiv:2506.19405.
+\bibitem{nine} OpenAI.
+\href{https://github.com/openai/math/blob/main/preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026/paper.pdf}{The matrix multiplication exponent is nine fourths}. Preprint, November 2026.
+\bibitem{xie} S. Xie, S. Xie, Y. Cao, D. Ran, W. Yang and T. Xie.
+\href{https://arxiv.org/abs/2609.26077}{Fast matrix multiplication in fp8: Certified coefficient optimization and measured error}. arXiv:2609.26077.
+\end{thebibliography}
+\end{document}

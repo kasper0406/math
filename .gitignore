@@ -1,0 +1,5 @@
+lean/.lake/
+__pycache__/
+.DS_Store
+preprints/*/build/*
+!preprints/*/build/*.tex
