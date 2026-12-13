@@ -1,7 +1,7 @@
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
-import Mathlib.Data.Real.Basic
+import Mathlib.Basic.Real.Basic
 
 /-! Scalar inequalities for the deadline-dependent recall bounds.
     This file does not formalize the matrix or scheduling arguments. -/

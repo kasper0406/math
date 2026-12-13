@@ -24,7 +24,7 @@ theorem avoiding (he : Equations S c b) (J H : Finset I) (h : J.card + H.card < 
   induction H using Finset.induction_on generalizing J with
   | empty => simpa using he J (by simpa using h)
   | @insert i H hi ih =>
-    rw [card_insert_of_not_mem hi] at h
+    rw [card_insert_of_notMem hi] at h
     have hu := ih J (by omega)
     have hv := ih (insert i J) (by have := card_insert_le i J; omega)
     have hw := congrArg₂ HSub.hSub hu hv
@@ -55,7 +55,7 @@ theorem leading_ballot (he : Equations S c b) (hc : ∀ M ∈ S, c M ≠ 0 → M
     omega
   have hz := avoiding he (B \ P) (P \ B) hsmall
   rw [sum_eq_single B] at hz
-  · rw [if_pos ⟨sdiff_subset, disjoint_sdiff⟩] at hz
+  · rw [ite_eq_left ⟨sdiff_subset, disjoint_sdiff⟩] at hz
     exact hne hz
   · intro M hm hmb
     split

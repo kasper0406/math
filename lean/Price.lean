@@ -70,7 +70,7 @@ theorem map_pos (q : Law E) (f : E → I) {e : E} (he : 0 < q.w e) :
   unfold map
   refine lt_of_lt_of_le he ?_
   have h := single_le_sum (f := fun z => if f z = f e then q.w z else 0)
-    (fun z _ => by dsimp; split <;> simp [q.nn]) (mem_univ e)
+    (fun z _ => by split <;> simp [q.nn]) (mem_univ e)
   simpa using h
 
 def prod (q : Law E) (r : Law F) : Law (E × F) where

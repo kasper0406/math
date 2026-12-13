@@ -20,14 +20,14 @@ private theorem split (x f : I → ℝ) (s : Finset ℝ) (a m : ℝ)
   apply sum_congr rfl
   intro i _
   rcases mem_insert.mp (hx i) with h|h
-  · rw [h, min_eq_left ha.le, if_pos le_rfl]
+  · rw [h, min_eq_left ha.le, ite_eq_left le_rfl]
     ring
-  · rw [min_eq_right (hm _ h), if_neg (not_le_of_gt (lt_of_le_of_lt (hm _ h) ha))]
+  · rw [min_eq_right (hm _ h), ite_eq_right (not_le_of_gt (lt_of_le_of_lt (hm _ h) ha))]
     ring
 
 private theorem truncate (x f : I → ℝ) (m t : ℝ) :
     tail (fun i => min m (x i)) f t = if t ≤ m then tail x f t else 0 := by
-  by_cases h : t ≤ m <;> simp [tail, le_min_iff, h]
+  by_cases h : t ≤ m <;> simp [tail, h]
 
 private theorem layers (s : Finset ℝ) (hs : 0 ∈ s)
     (x : I → ℝ) (y : J → ℝ) (f : I → ℝ) (g : J → ℝ)
@@ -36,8 +36,8 @@ private theorem layers (s : Finset ℝ) (hs : 0 ∈ s)
     (hn : ∀ u ∈ s, 0 ≤ u) :
     ∑ j, y j * g j ≤ ∑ i, x i * f i := by
   induction s using Finset.induction_on_max generalizing x y with
-  | h0 => simp at hs
-  | step a s lt ih =>
+  | empty => simp at hs
+  | insert a s lt ih =>
     by_cases hz : 0 ∈ s
     · let m := s.max' ⟨0,hz⟩
       have hm : m ∈ s := max'_mem s _
@@ -106,7 +106,7 @@ theorem filtered (A : J → I → ℂ) (C : ℝ)
     apply sum_le_sum
     intro j _
     by_cases h : t ≤ y j
-    · rw [if_pos h]
+    · rw [ite_eq_left h]
       have eq : ∑ i, A j i * z i = ∑ i, A j i * u i := by
         apply sum_congr rfl
         intro i _
@@ -115,7 +115,7 @@ theorem filtered (A : J → I → ℂ) (C : ℝ)
         · simp [respect j i (lt_of_lt_of_le (lt_of_not_ge hi) h)]
       unfold g
       rw [eq]
-    · rw [if_neg h]
+    · rw [ite_eq_right h]
       exact sq_nonneg _
   refine (weighted x y f g hx hy ht).trans_eq ?_
   rw [mul_sum]

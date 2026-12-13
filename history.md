@@ -2,6 +2,8 @@
 
 ## 13 December 2026
 
+Updated the [Lean project](lean/) to Lean 4.34.1 and the Mathlib revision in OpenAI's math library. Added the [inverse rank bound and a concrete rank test](lean/docs/008.md) for the scalar square curve and a [checklist of Smith proof coverage](lean/docs/006.md).
+
 Released [Square prices and hypergraph elimination](preprints/Square-prices-and-hypergraph-elimination-December-13-2026/) with simultaneous projection, a sharp asymptotic rank budget for copied matrices and [partial Lean proofs](lean/docs/008.md). Added Lean proofs for [Smith gaps](lean/docs/006.md) and [square rate and selection estimates](lean/docs/007.md).
 
 Released [A four-party restriction rate determined by the Euclidean square](preprints/A-four-party-restriction-rate-determined-by-the-Euclidean-square-December-13-2026/) with an exact rate, a comparison invisible to all tree prices, tradeoffs for retaining shared labels and [partial Lean proofs](lean/docs/007.md).

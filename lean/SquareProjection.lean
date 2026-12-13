@@ -82,7 +82,7 @@ theorem finiteError {k : ℕ} {W δ E : ℝ} (hW : 0 ≤ W)
     intro j hj
     apply (distanceBound c.pos (c.lengths j hj) rfl
       (c.directional j hj) (c.bound j hj) (c.cat j hj)).trans
-    apply add_le_add_left
+    apply add_le_add_right
     apply mul_le_mul_of_nonneg_left _ hs.le
     linarith [c.error j hj]
   exact le_trans (le_add_of_nonneg_right (mul_nonneg c.pos.le hW))

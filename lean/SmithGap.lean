@@ -62,7 +62,7 @@ theorem strictTopProduct {ι : Type*} (σ : ι → ℝ) (hσ : ∀ i, 0 < σ i)
     ∏ j ∈ t, σ j < ∏ j ∈ s, σ j := by
   have hp (a : Finset ι) : 0 < ∏ j ∈ a, σ j := prod_pos (fun i _ => hσ i)
   rw [← Real.log_lt_log_iff (hp t) (hp s),
-    Real.log_prod t σ (fun i _ => (hσ i).ne'), Real.log_prod s σ (fun i _ => (hσ i).ne')]
+    Real.log_prod (fun i _ => (hσ i).ne'), Real.log_prod (fun i _ => (hσ i).ne')]
   exact strictTop (fun i => Real.log (σ i)) s t (fun i hi j hj =>
     Real.log_lt_log (hσ j) (hgap i hi j hj)) hcard hne
 

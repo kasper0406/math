@@ -37,7 +37,7 @@ theorem penalty (hg : Continuous g) (hh : Continuous h) (hle : ∀ x, g x ≤ η
   have hm : Monotone U := by
     intro m n hmn x hx
     have hc : (m : ℝ) ≤ n := Nat.cast_le.mpr hmn
-    exact lt_of_le_of_lt (add_le_add_right
+    exact lt_of_le_of_lt (add_le_add_left
       (mul_le_mul_of_nonpos_right hc (sub_nonpos.mpr (hle x))) _) hx
   have cover : (univ : Set X) ⊆ ⋃ n, U n := by
     intro x _
@@ -88,7 +88,8 @@ theorem lowerLimit (hg : Continuous g) (hh : Continuous h)
     {p : X} (hp : g p = η) (hm : IsMinOn h {x | g x = η} p) :
     Tendsto (lower g h η) atTop (𝓝 (h p)) := by
   have ha := (upperLimit hg hh.neg hη hle hp hm.neg).neg
-  simpa only [lower, upper, neg_sub, neg_neg] using ha
+  unfold lower
+  simpa only [upper, neg_sub, show -h = (fun x => -h x) from rfl, neg_neg] using ha
 
 /-- Width of the two centered tests at one finite penalty scale. -/
 def width (g h : X → ℝ) (η : ℝ) (n : ℕ) : ℝ :=
