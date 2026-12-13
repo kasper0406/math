@@ -1,0 +1,299 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,xcolor}
+\definecolor{ink}{RGB}{16,65,101}
+\usepackage[colorlinks=true,linkcolor=ink,urlcolor=ink,citecolor=ink,
+pdftitle={A rank-dependent growth bound for matrix multiplication}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\F}[1]{\|#1\|_F}
+\newcommand{\op}[1]{\|#1\|_{\rm op}}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\rk}{rank}
+\DeclareMathOperator{\vecm}{vec}
+\setlength{\parskip}{3pt}
+\newcommand{\proofref}[1]{\href{https://github.com/kasper0406/math/blob/main/lean/#1.lean}{\texttt{#1}}}
+\newcommand{\sectionhead}[1]{\noindent{\color{ink}\large\bfseries #1}\par\smallskip}
+\raggedbottom
+\begin{document}
+\begin{center}
+{\small\color{ink}\textsc{Research note \quad / \quad 13 December 2026 \quad / \quad Version 1}}\\[13pt]
+{\LARGE\bfseries A rank-dependent growth bound\\[4pt] for matrix multiplication}\\[10pt]
+{\small AI-assisted preprint. No external peer review or priority claim.}
+\end{center}
+
+\begin{abstract}
+Let $\Gamma$ be the sum of products of the three Frobenius norms in an
+exact bilinear formula for multiplying square matrices. We give an explicit
+penalty above the nuclear norm $n^3$ at product budgets $R$ well below
+$n^3$. For $R=n^{9/4+o(1)}$ the penalty is at least $n^{5/2-o(1)}$.
+The proof tests a positive approximation against the full multiplication
+identity. A partial transpose controls the effect of deleting directions
+with unusually high energy. Lean checks the finite bounds over both
+$\mathbb R$ and $\mathbb C$.
+\end{abstract}
+
+\sectionhead{1\quad The finite statement}
+For $\mathbb K=\mathbb R$ or $\mathbb C$, write $[A,X]=\sum_{ij}A_{ij}X_{ij}$
+with no conjugation. Suppose a formula with at most $R$ summands satisfies
+\[
+ XY=\sum_t [A_t,X][B_t,Y]\,O_t\qquad (X,Y\in\mathbb K^{n\times n}).
+\]
+Put $g_t=\F{A_t}\F{B_t}\F{O_t}$, $\Gamma=\sum_tg_t$, $D=\Gamma-n^3$,
+$\Phi=\sum_t g_t^2$ and $N=n^3$. Zero summands are allowed.
+
+\begin{theorem}
+If $n\ge1$ and $64R\le N$, then
+\[
+ n^5\le 64\,640\,000\,R D
+ \quad\text{or}\quad
+ n^{17}\le (8\cdot 10^{12})^2 R^2 D^5 .
+\]
+If also $R^3\le n^8$, both cases imply
+\[
+ \boxed{\displaystyle
+ \Gamma\ge n^3+\frac{n^{17/5}}{64\,640\,000\,R^{2/5}}.}
+\]
+In this range $R^4\le L n^9$ implies $n^{25}\le L(64\,640\,000\,D)^{10}$.
+Also $n^{32}\le R^2(32\,320\,000\,(R\Phi-n^6))^5$.
+\end{theorem}
+
+\noindent\textbf{Interpretation.}
+For $R=n^{9/4+o(1)}$, the size restrictions hold eventually and one
+can take $L=n^{o(1)}$. This gives the stated additive exponent by taking
+tenth roots. The certified improvement over $n^6/R$ for $\Phi$ has
+exponent $13/4-o(1)$. The constants are conservative. The relative excess
+guaranteed for $\Gamma$ tends to zero. A fixed supercubic exponent,
+a lower bound on floating-point error and a runtime lower bound remain
+outside the conclusion.
+
+\smallskip\noindent\textbf{Certificates.}
+\proofref{GrowthAlgorithm} proves equivalence to the coefficient identity
+and the polynomial bounds on actual formulas.
+\proofref{GrowthPenalty} includes the alternatives and energy bound.
+Pages 2--4 explain the proof. Page 5 gives the sources and replay instructions.
+\newpage
+
+\sectionhead{2\quad Three compatible projections}
+Embed real inputs into the complex coefficient equations. Drop zero terms,
+write $C_t=O_t^{\mathsf T}$ and normalize the three factors to unit Frobenius
+norm, keeping the weights $g_t$. Evaluating on matrix units gives
+\[
+ \sum_t g_t (A_t)_{im}(B_t)_{jq}(C_t)_{kl}
+   =\delta_{il}\delta_{jm}\delta_{kq}.
+ \tag{1}
+\]
+In this order the coefficient matrix is $I_N$. Contracting an index gives
+rank $n^2$, hence $R\ge n^2$. If $D\ge N/65536$ the first alternative
+follows immediately. The rank-one approximations below give strictness when $R<N$.
+We can then assume $0<D\le N/65536$.
+
+\paragraph{Alignment.}
+Write $\delta_t=1-\operatorname{Re}\tr(A_t B_t C_t)\ge0$.
+Then $\sum g_t\delta_t=D$. Suppress $t$ and set $\epsilon=\sqrt{2\delta}$.
+Cauchy--Schwarz and submultiplicativity give
+$\F{A-(BC)^*}\le\epsilon$ cyclically. Also $\F{CA}^2\ge1-2\delta$.
+Average over the normalized nonzero rows of $C$, weighting by squared
+row norms. Some unit column $u$ therefore satisfies
+$\F{(I-uu^*)A}\le\epsilon$. Choose $v,w$ cyclically.
+Since $B$ is within $\epsilon$ of $(CA)^*$, its right error on
+$I-ww^*$ is at most $2\epsilon$. Its left error at $v$ is at most
+$\epsilon$. The projection onto $\mathbb C vw^*$ thus costs at most
+$3\epsilon$, and replacing its scalar coefficient by a unit phase costs
+at most another $3\epsilon$. Do this for $B,C$ and absorb their phases
+into $v,u$. Now $A$ is within $13\epsilon$ of $uv^*$ by the triangle
+inequality. Hence the cyclic approximants
+$a=uv^*, b=vw^*, c=wu^*$ each have squared error at most $338\delta$.
+They rearrange to the projector onto $u\otimes v\otimes w$.
+If $D=0$, (1) would require at least $N$ such terms.
+
+\paragraph{Frames.}
+Vectorize $uv^*$ as $u\otimes\bar v$. Let $X,Y,Z$ have columns
+$\sqrt{g_t}$ times the vectorizations of $A_t,(B_tC_t)^*,a_t$,
+respectively. Equation (1) gives $XY^*=nI$ and we have
+$\F{X-Y}^2\le2D$, $\F{X-Z}^2\le338D$. For any orthogonal projection $P$,
+\[
+ \F{PX}^2+\F{PY}^2=2n\tr P+\F{P(X-Y)}^2,\qquad
+ \F{PZ}^2\le4n\tr P+680D.
+ \tag{2}
+\]
+Apply (2) to the eigenspaces of $ZZ^*$ above $4n$. The excess
+$E=(ZZ^*-4nI)_+$ satisfies $0\le E\le ZZ^*\le4nI+E$ and $\tr E\le680D$.
+
+\paragraph{Compressing the cycle.}
+Each physical index meets two such excesses. Add their incident partial
+traces, conjugating the one in the conjugate representation. Remove
+eigenvectors of that sum above $d=348160D/n$. At most $n/256$ dimensions
+are lost per index since the trace is at most $1360D$. Write $U,V,W$
+for the retained projections, $L=U\otimes\bar V$, $G=LEL$ and
+$T=LZZ^*L$. Both partial traces of $G$ are bounded by $dI$ since
+projecting the other index can only decrease the partial trace.
+We have $0\le G\le T\le4nI+G$, and the same holds cyclically.
+\newpage
+\sectionhead{3\quad A test for the compressed covariance}
+The columns of $LZ$ are $\sqrt{g_t}\,z_t$, where
+$z_t=Uu_t\otimes\overline{Vv_t}$. For arbitrary real $c_t$ put
+$T_c=\sum_tg_tc_t z_tz_t^*$. We will use the uniform inequality
+\[
+  |\tr(GT_c)|^2\le
+   \Big(\sum_tg_tc_t^2\Big)\big(16n^2\Gamma+1700d^2D\big).
+  \tag{3}
+\]
+Uniformity matters because the choice of $c$ will depend on a different
+leg. The following argument requires no separability of $G$.
+
+\paragraph{The witness.}
+Write $\tau$ for partial transpose in the second coordinate,
+$M=((G^\tau)^2)^\tau$ and $f=\F G^2$. Then
+\[
+ M=M^*=LML,\qquad \tr M=f,\qquad \F M^2\le d^2 f,\qquad \op M\le d^2.
+ \tag{4}
+\]
+For details, write $G=\sum_j|\vecm F_j\rangle\langle\vecm F_j|$.
+The two partial traces bound both $\sum F_jF_j^*$ and $\sum F_j^*F_j$
+by $dI$ (up to conjugation). With $\mathsf S$ the swap,
+\[
+ G^\tau=\sum_j(F_j\otimes F_j^*)\mathsf S,\qquad
+ M=\sum_{i,j}(F_i\otimes F_j^{\mathsf T})(F_j^*\otimes\bar F_i).
+\]
+Use the block row and column inequality
+$\op{\sum A_iB_i}^2\le\op{\sum A_iA_i^*}\op{\sum B_i^*B_i}$.
+Splitting $F_j\otimes F_j^*$ across the factors gives $\op{G^\tau}\le d$.
+The second factorization gives $\op M\le d^2$. Partial transpose
+preserves the Frobenius norm and trace, giving (4). It carries compression
+by $L$ into compression by $U\otimes V$, so $M=LML$.
+
+\paragraph{An indefinite test.}
+Set $a=d^2$. Duality gives the exact identity
+\[
+ \F{MX}^2+\F{MY}^2=2n\F M^2+\F{M(X-Y)}^2.
+\]
+Let $w=\tr(MT)=\tr(MZZ^*)$. Expand $ZZ^*-XY^*$ as
+$X(Z-Y)^*+(Z-X)Z^*$. Twice applying the squared norm inequality
+$2a\operatorname{Re}\tr(PQ^*)\le\F P^2+a^2\F Q^2$ gives
+\[
+ 2a(w-nf)\le\F{MX}^2+\F{MZ}^2+a^2(\F{Z-Y}^2+\F{Z-X}^2).
+\]
+Use $\F{Z-Y}^2\le680D$, $\F{MZ}^2\le2\F{MX}^2+676a^2D$ and
+$\F{MX}^2\le2naf+2a^2D$. Thus $w\le4nf+850aD$.
+
+\paragraph{Product vectors.}
+Partial transpose conjugates the second vector in a product test.
+Cauchy--Schwarz and $\|z_t\|\le1$ give
+$|z_t^*Gz_t|^2\le z_t^*M z_t$, hence
+$|\tr(GT_c)|^2\le(\sum g_tc_t^2)w$.
+Since $G\le T$, taking $c_t=1$ gives $f^2\le\Gamma w$.
+Combining this with the bound on $w$ and
+$(f-4n\Gamma)^2\ge0$ yields $w\le16n^2\Gamma+1700aD$, proving (3).
+\newpage
+\sectionhead{4\quad Selecting a subsum and bounding its overlap}
+Project the three factors by $L$ and its cyclic counterparts. Let $S$
+be the sum of aligned products after this compression, with weights
+$g_t$, and $S_J$ its sum over $J$. Rearrangement as in (1) preserves
+Frobenius pairings. In that order the summands of $S$ are positive
+rank-one matrices or zero. The compressed exact tensor has norm at most
+$\sqrt N$.
+
+\paragraph{High and low directions.}
+Let $P$ project onto eigenvalues above $8n$ of $LXX^*L+T$.
+Since $P\le L$, (2) bounds the energy there by
+$6n\tr P+682D$, hence by $2728D$. Both remaining frames have operator
+norm at most $\sqrt{8n}$. With analogous $Q,R_0$ on the other legs,
+write $\Pi=P\otimes Q\otimes R_0$ in factor coordinates. Then
+\[
+ \F{(I-\Pi)S}\le\sqrt N+12\sqrt{8n\cdot2728D}\le\sqrt N+1800\sqrt{nD}.
+ \tag{5}
+\]
+Indeed telescope the difference from the exact tensor, changing one leg
+at a time. Split the other two into low on the first, high then low, or
+both high. In the first two pieces flatten on a low leg and pair the
+changed column with a subunit column. In the last piece only the low part
+of the changed leg survives. Bound its two terms separately, pairing the
+other two high columns. In all four terms the low frame has norm at most
+$\sqrt{8n}$ as an operator, and the paired frame has squared Frobenius
+norm at most $2728D$, with each frame weighted by $\sqrt{g_t}$.
+
+\paragraph{Selection.}
+Let $r_t$ be the squared norm of the third aligned column after $R_0$,
+without its weight. Take $s=32768D/N$ and $J=\{t:r_t\le s\}$.
+Since $\sum g_t r_t\le2728D$, the retained weight is at least $3N/4$.
+Each physical compression loses at most $4n^2(n/256)+680D$ in trace
+by (2) on $(I-U)\otimes I$ and its cyclic versions. Thus
+$H=\F{S_J}\ge N/(2\sqrt R)$ by positivity and rank at most $R$.
+
+\paragraph{High overlap.}
+Put $c_t=\sqrt{r_t}$ and $T_J=\sum_{t\in J}g_t z_tz_t^*$.
+Expanding the double sum and bounding the third inner product by
+$\sqrt{s r_j}$, Cauchy--Schwarz bounds the high overlap by
+$\sqrt{s B_1B_2}$ with $B_1=\tr(PT_JPT_c)$ and $B_2$ analogous.
+For $K=I-P$, $PT_JP\le PTP\le2T+2KTK\le24nI+2G$.
+Using (3), $\tr T_c\le\sqrt{\Gamma\sum g_t r_t}$, $\Gamma\le2N$
+and even $\sum g_t r_t\le8184D$, both $\sqrt s B_i$ are at most
+$800000nD+5\cdot10^{11}(D/n)^{5/2}$ by substitution.
+
+Since $H^2\le\langle S_J,S\rangle$, add (5) times $H$ to this last
+bound. Use $\sqrt N\le H/4$ and
+$1800H\sqrt{nD}\le H^2/4+1800^2 nD$. We obtain
+\[
+ N^2\le4RH^2\le8R\big(4040000nD+5\cdot10^{11}(D/n)^{5/2}\big).
+\]
+Taking the larger term gives the alternatives. Under $R^3\le n^8$ raise
+the first to the fifth power. The energy bound follows from
+$R\Phi-n^6\ge2n^3D$.\hfill$\square$
+\newpage
+\sectionhead{5\quad Verification and earlier work}
+\noindent\textbf{Proof map.}
+Each linked name is a Lean module. The checkable statements involve
+finite inequalities. The growth exponents on page 1 are their asymptotic
+interpretation.
+\begin{itemize}\raggedright
+\item \proofref{GrowthAlgorithm} tests on matrix units and expands the
+converse on arbitrary inputs. \proofref{GrowthFinish} removes zero
+summands, normalizes arbitrary complex factors and transfers real inputs.
+\item \proofref{GrowthAligned} chooses compatible phases and
+\proofref{GrowthFrame} proves the duality and error bounds.
+\proofref{GrowthSpectralFrame} and \proofref{GrowthCaps} produce
+the three simultaneous projections.
+\item \proofref{GrowthWitness} proves (4) using factorizations through
+coordinate permutations. \proofref{GrowthIndefinite} proves the trace
+estimate. \proofref{GrowthCyclic} connects (3) to the exact identity.
+\item \proofref{GrowthLow} proves the telescope and \proofref{GrowthRetain}
+bounds the retained mass. \proofref{GrowthSplit} and \proofref{GrowthEnergy}
+control the high overlap. \proofref{GrowthAssembly} combines the estimates
+and \proofref{GrowthPenalty} exports the polynomial consequences.
+\end{itemize}
+From the \href{https://github.com/kasper0406/math/tree/main/lean}{Lean directory}
+use the pinned Lean and Mathlib versions. The certificate file prints the
+statements and guards the reported axiom sets.
+\begin{verbatim}
+lake exe cache get
+lake build
+lake env lean Certificates.lean
+lake env leanchecker -v GrowthAssembly GrowthPenalty GrowthAlgorithm
+\end{verbatim}
+The repository README in that directory gives the longer replay command.
+
+\paragraph{Scope of the literature check.}
+\href{https://arxiv.org/abs/1308.3860}{Derksen}
+and \href{https://arxiv.org/abs/2207.08769}{Dai and Lim}
+give the nuclear-norm background. The latter study growth as part of
+forward-error upper bounds. Fixed-size comparisons include
+\href{https://doi.org/10.7298/gbet-ps76}{Turner},
+\href{https://arxiv.org/abs/2506.19405}{Dumas, Pernet and Sedoglavic}
+and \href{https://arxiv.org/pdf/2609.26077\#page=6}{Xie et al., Section 3
+and Appendix C}, who optimize both $\Gamma$ and $\Phi$ in the real
+seven-product class for $2\times2$ multiplication.
+The \href{https://github.com/openai/math/tree/main/preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026}{exponent theorem}
+motivates the budget, but is not a premise of any certificate.
+
+For the partial transpose, the one-sided norm estimate follows from the
+Holevo--Werner channels in
+\href{https://arxiv.org/pdf/1408.6476\#page=11}{Haagerup and Musat,
+equations (4.10)--(4.11)}. The variance test on a partially transposed
+state has a precedent in
+\href{https://arxiv.org/pdf/0805.0619\#page=2}{Nha and Zubairy, equation (6)}.
+Here the second transpose in $M$ allows the full coefficient identity to
+test a clipped covariance even when that covariance need not be separable.
+We make no claim of priority for the resulting tradeoff.
+\end{document}

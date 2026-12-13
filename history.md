@@ -2,6 +2,10 @@
 
 ## 13 December 2026
 
+Published [a rank-dependent growth bound](preprints/A-rank-dependent-growth-bound-for-matrix-multiplication-December-13-2026/) with [Lean proofs](lean/docs/011.md) from correctness on arbitrary real or complex inputs. At $R=n^{9/4+o(1)}$ the guaranteed additive exponent above $n^3$ increases from $15/8$ to $5/2$. A supercubic bound remains open.
+
+Verified [rectangular Smith compression and extension invariance](lean/docs/006.md#rectangular-matrices-and-one-bond-compression) for a single bond. Verified [a reduction to tied blocks and two classes of mixed changes](lean/docs/002.md#mixed-changes-on-the-residue-tensor) for residue tensors.
+
 Verified [a quantitative growth gap and two error tradeoffs](lean/docs/010.md) in Lean, including the polynomial implication at a product budget with fourth power at most $L n^9$. The exact gap improves the earlier linear coefficient from $8$ to $6$. Verified [additional covariance lemmas](lean/docs/009.md) separately.
 
 Verified [contraction, finite-stage infima and tensor subadditivity](lean/docs/006.md#contraction-and-finite-stages) for fixed networks. The unrestricted reverse inequality is still open in Lean.

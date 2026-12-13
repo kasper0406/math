@@ -25,5 +25,11 @@ roots = [
   "GrowthError", "GrowthQuantitative", "GrowthRobust", "GrowthFrame",
   "GrowthProjection", "GrowthOverlap", "SmithGaugeFinite", "SmithContraction",
   "SmithOrbit", "SmithCostBound", "SmithProduct",
-  "Certificates"
+  "GrowthSpectral", "GrowthSpectralFrame", "GrowthWitness", "GrowthCaps",
+  "GrowthLow", "GrowthRetain", "GrowthHigh", "GrowthSplit",
+  "GrowthIndefinite", "GrowthCyclic", "GrowthLeg", "GrowthEnergy",
+  "GrowthShuffle", "GrowthFinish", "GrowthAssembly", "GrowthPenalty",
+  "SmithIdeal", "SmithRect", "SmithFilter", "SmithFilterRank",
+  "SmithFilterTail",
+  "GrowthAlgorithm", "Certificates"
 ]

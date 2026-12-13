@@ -6,6 +6,9 @@ import GrowthRobust
 import GrowthProjection
 import GrowthOverlap
 import SmithProduct
+import GrowthAlgorithm
+import SmithRect
+import SmithFilterTail
 
 /-!
 Verification entry points. Run `lake build` then `lake env lean Certificates.lean`.
@@ -196,3 +199,127 @@ to distinguish the unconditional results from the intermediate lemmas.
 /-- info: 'GrowthGap.nineFourths' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms GrowthGap.nineFourths
+
+/- Covariance bounds, rectangular costs and mixed flags -/
+
+#check GrowthCyclic.simultaneous
+/-- info: 'GrowthCyclic.simultaneous' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthCyclic.simultaneous
+
+#check GrowthAssembly.good
+/-- info: 'GrowthAssembly.good' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthAssembly.good
+
+#check GrowthPenalty.alternative_complex
+/-- info: 'GrowthPenalty.alternative_complex' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthPenalty.alternative_complex
+
+#check GrowthPenalty.penalty_complex
+/-- info: 'GrowthPenalty.penalty_complex' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthPenalty.penalty_complex
+
+#check GrowthPenalty.nineFourths_complex
+/-- info: 'GrowthPenalty.nineFourths_complex' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthPenalty.nineFourths_complex
+
+#check GrowthPenalty.energy_complex
+/-- info: 'GrowthPenalty.energy_complex' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthPenalty.energy_complex
+
+#check GrowthPenalty.alternative_real
+/-- info: 'GrowthPenalty.alternative_real' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthPenalty.alternative_real
+
+#check GrowthPenalty.penalty_real
+/-- info: 'GrowthPenalty.penalty_real' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthPenalty.penalty_real
+
+#check GrowthPenalty.nineFourths_real
+/-- info: 'GrowthPenalty.nineFourths_real' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthPenalty.nineFourths_real
+
+#check GrowthPenalty.energy_real
+/-- info: 'GrowthPenalty.energy_real' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthPenalty.energy_real
+
+#check SmithIdeal.match_smith
+/-- info: 'SmithIdeal.match_smith' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SmithIdeal.match_smith
+
+#check SmithIdeal.minimal
+/-- info: 'SmithIdeal.minimal' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SmithIdeal.minimal
+
+#check SmithIdeal.least_extension
+/-- info: 'SmithIdeal.least_extension' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SmithIdeal.least_extension
+
+#check SmithIdeal.contract
+/-- info: 'SmithIdeal.contract' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SmithIdeal.contract
+
+#check SmithIdeal.rect_sum
+/-- info: 'SmithIdeal.rect_sum' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SmithIdeal.rect_sum
+
+#check SmithIdeal.rect_product
+/-- info: 'SmithIdeal.rect_product' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SmithIdeal.rect_product
+
+#check SmithMixed.mixed_flag_iff
+/-- info: 'SmithMixed.mixed_flag_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SmithMixed.mixed_flag_iff
+
+#check SmithMixed.Rank.mixed_uniform
+/-- info: 'SmithMixed.Rank.mixed_uniform' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SmithMixed.Rank.mixed_uniform
+
+#check SmithMixed.Rank.mixed_weighted
+/-- info: 'SmithMixed.Rank.mixed_weighted' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SmithMixed.Rank.mixed_weighted
+
+/- Bilinear formulas as equations on all inputs -/
+
+#check GrowthAlgorithm.computes_iff
+/-- info: 'GrowthAlgorithm.computes_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthAlgorithm.computes_iff
+
+#check GrowthAlgorithm.tradeoff_real
+/-- info: 'GrowthAlgorithm.tradeoff_real' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthAlgorithm.tradeoff_real
+
+#check GrowthAlgorithm.tradeoff_complex
+/-- info: 'GrowthAlgorithm.tradeoff_complex' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthAlgorithm.tradeoff_complex
+
+#check GrowthAlgorithm.budget_real
+/-- info: 'GrowthAlgorithm.budget_real' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthAlgorithm.budget_real
+
+#check GrowthAlgorithm.budget_complex
+/-- info: 'GrowthAlgorithm.budget_complex' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthAlgorithm.budget_complex
