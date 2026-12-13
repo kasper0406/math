@@ -2,6 +2,8 @@
 
 ## 13 December 2026
 
+Released [A four-party restriction rate determined by the Euclidean square](preprints/A-four-party-restriction-rate-determined-by-the-Euclidean-square-December-13-2026/) with an exact rate, a comparison invisible to all tree prices, tradeoffs for retaining shared labels and [partial Lean proofs](lean/docs/007.md).
+
 Released [Smith costs on trees and adelic comparison](preprints/Smith-costs-on-trees-and-adelic-comparison-December-13-2026/) with a four-site example over the Gaussian rationals, a proof for finite weighted trees, obstructions to ground-field optimization and finite attainment, and [partial Lean proofs](lean/docs/006.md).
 
 Released [When does a delta memory beat a cache?](preprints/Delta-memory-and-deadlines-December-13-2026/) with a sharp hard-write ratio, [partial Lean proofs](lean/docs/005.md), and separate experiments on binary retrieval and next-byte prediction.

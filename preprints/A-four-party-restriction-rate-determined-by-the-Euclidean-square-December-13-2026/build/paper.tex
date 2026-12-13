@@ -1,0 +1,196 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,lmodern,microtype}
+\usepackage[T1]{fontenc}
+\usepackage{xcolor}
+\definecolor{ink}{RGB}{16,65,101}
+\usepackage[colorlinks=true,urlcolor=ink,linkcolor=ink,citecolor=ink,pdftitle={A four-party restriction rate determined by the Euclidean square}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\bo}{\boxtimes}
+\newcommand{\Sg}{\mathcal S}
+\newcommand{\W}{\mathcal W}
+\newcommand{\D}{\Delta}
+\newcommand{\sq}{\square}
+\newcommand{\rc}{\succeq}
+\newcommand{\ee}{\mathrm e}
+\raggedbottom
+\begin{document}
+\begin{center}
+{\small\color{ink}\textsc{Research note \quad / \quad 13 December 2026}}\\[10pt]
+{\LARGE\bfseries A four-party restriction rate determined\\[3pt] by the Euclidean square}\\[8pt]
+{\small AI-assisted preprint. Proofs for review. No priority claim.}
+\end{center}
+\begin{abstract}
+We compute an asymptotic tensor restriction rate over every field. The source is a direct sum of two side matchings on four parties, the target a sum of two copies of a diagonal matching and a scalar. Every tree metric gives a strict comparison in the wrong direction for detecting the obstruction. The exact limiting rate is attained precisely by spectral points with square wire metric. We deduce a way to isolate the range of possible square prices on a further tensor, and compute tradeoffs for extracting a shared label together with the diagonal wires. We use the spectral geometry and comparison theorems of OpenAI.
+\end{abstract}
+
+\section{A small conversion problem}
+All tensors are over a fixed field. Place four parties in cyclic order $A,B,C,D$. A wire $E_{ij}(r)$ shares one $r$-valued index at $i,j$, with a scalar at each other party. Write $\D_r$ for the label shared at all four parties and $\mathbf1=\D_1$. Combine factors at each party in a product $\bo$, and take separate blocks at \emph{all four} parties in a direct sum. Define
+\begin{align*}
+ U_q&=E_{AB}(q)\bo E_{CD}(q),&
+ V_q&=E_{BC}(q)\bo E_{DA}(q),&
+ D_q&=E_{AC}(q)\bo E_{BD}(q),\\
+ X_q&=U_q\oplus V_q,&
+ X&=X_3,& Y&=D_2\oplus D_2\oplus\mathbf1 .
+\end{align*}
+The local dimensions of $X$ and $Y$ are six and five respectively. Every nontrivial flattening has higher rank on $X$ than on $Y$. The ranks on the four singleton cuts go from six to five, on the two side splits from ten to nine, and on the remaining split from eighteen to three. Indeed each wire contributes its dimension if separated and one otherwise, and ranks add on these sums. Write $T\rc S$ when local linear maps send $T$ to $S$, and write powers for grouped products. All logs are natural.
+
+\begin{theorem}\label{main}
+Over every field,
+\[
+ \lim_{n\to\infty}\frac1n\max\{m:X^n\rc Y^m\}
+ =\frac{\log 6}{\log(1+2^{1+\sqrt2})}
+ \simeq 0.97096137.
+\]
+If the wire metric of $F$ is a tree metric, $F(X)>F(Y)$. The minimum of $\log F(X)/\log F(Y)$ over the full spectrum is attained precisely at the points with normalized side lengths $1/2$ and diagonals $1/\sqrt2$.
+\end{theorem}
+The rate refers to exact algebraic restrictions in the limit. The proof of achievability gives no efficient sequence of maps. The Euclidean price theorem, curvature theory and the obstruction to representing a square by a single tree precede this work \cite{oa,explicit}. The conversion asks for tensor powers of a fixed block sum. The sharp crossing exponent of \cite[Corollary 6.2]{oa} concerns ordinary sums of two tensors with prescribed flattening rank bounds.
+
+\section{The four distances around the cycle}
+A spectral point is a restriction-monotone, additive and multiplicative function on tensors, normalized by $F(\mathbf1)=1$ and $F(0)=0$. Write $\delta(I)$ for the log value of the binary shared label on $I$ divided by $\log 2$. Thus $\delta(ABCD)=1$. On a pair $i,j$ write $d_{ij}=\delta(\{i,j\})$, so $F(E_{ij}(q))=q^{d_{ij}}$ by multiplicativity and monotonicity in integer rank (compare large powers with powers of two). All $d_{ij}$ belong to $[0,1]$ since a full label restricts to a pair. Put
+\[
+ u=d_{AB}+d_{CD},\; v=d_{BC}+d_{DA},\; w=d_{AC}+d_{BD},
+ \quad t=(u+v)/2,\quad z=|u-v|/2,\quad R=\sqrt{t^2+z^2}.
+\]
+\begin{lemma}\label{metric}
+Every spectral point satisfies $t\ge1$ and $w\le\sqrt2 R$. If $t=1,z=0,w=\sqrt2$, the wire metric is a normalized square. Conversely, for any $0\le z\le1$ there is a spectral point with $t=1$ and $w=\sqrt{2+2z^2}$ at that $z$.
+\end{lemma}
+\begin{proof}
+Use the copying inequality and triangle bound in \cite[Section 5]{oa}. The intersecting triples $ABC,ACD$ give
+\[
+ 1+d_{AC}\le \delta(ABC)+\delta(ACD)
+ \le (u+v)/2+d_{AC}.
+\]
+By the geodesic extension and curvature theorems of \cite[Sections 3--4]{oa}, the sites, after identifying coincident points, embed in a $\mathrm{CAT}(0)$ space. Write $a,b,c,d$ for consecutive side lengths and $e,f$ for the diagonals $AC,BD$. The squared quadrilateral inequality and Ptolemy's inequality \cite{fls} give
+\[
+ e^2+f^2\le a^2+b^2+c^2+d^2,\qquad ef\le ac+bd.
+\]
+Adding twice the second inequality to the first gives $w^2\le u^2+v^2$.
+
+For equality as stated both inequalities are tight. If $m,n$ are the respective diagonal midpoints, the squared midpoint inequality applied to $B,D$ against $m$, then to $m$ against $n$, yields
+\[
+ 4\,d(m,n)^2\le a^2+b^2+c^2+d^2-e^2-f^2.
+\]
+Thus $m=n$. Applying the midpoint bound to each vertex against the opposite diagonal now gives $2(a^2+b^2)\ge e^2+f^2$ and its cyclic variants. Their sum is tight. Hence $a=c,b=d$ and $u=v=1$ gives all four sides $1/2$. Then $e^2+f^2=1$ and $e+f=\sqrt2$ give $e=f=1/\sqrt2$.
+
+For the converse use the Euclidean price theorem \cite[Theorem 1.1]{oa} on the rectangle with sides $(1+z)/2,(1-z)/2$. Its mean width is one. At $z=1$ the required point is the corresponding two-versus-two flattening rank.
+\end{proof}
+
+\section{Exposing the square}
+For any spectral point and $L=\log q$,
+\begin{equation}\label{source}
+ \log F(X_q)=\log 2+Lt+\log\cosh(Lz),\qquad \log F(D_r)=w\log r.
+\end{equation}
+For $q\ge3$ we have
+\begin{equation}\label{radial}
+ \log F(X_q)\ge\log 2+LR.
+\end{equation}
+Indeed for $x\ge0$, $\log\cosh x\ge\sqrt{1+x^2}-1$, by differentiating and using $\sinh x\ge x$. Since $Lt\ge1$, the right side at $x=Lz$ dominates $\sqrt{(Lt)^2+(Lz)^2}-Lt$.
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+Set $A_0=\log6$, $B_0=\log(1+2^{1+\sqrt2})$. Then $B_0>A_0$ since $\sqrt2>7/5$ and $2^7>(5/2)^5$. By \eqref{radial}, Lemma~\ref{metric} and the derivative bound on $s\mapsto\log(1+2^{1+\sqrt2 s})$,
+\[
+ \log F(X)\ge A_0+h,\qquad
+ \log F(Y)\le B_0+\sqrt2 (\log2)(R-1)\le B_0+h,
+ \qquad h=(\log3)(R-1)\ge0 .
+\]
+Here $2^{\sqrt2}<2^{3/2}<3$. Thus $\log F(X)/\log F(Y)\ge A_0/B_0$, strictly for $R>1$. Equality forces $R=1,w=\sqrt2$, so Lemma~\ref{metric} gives exactly the normalized square. Substitution verifies the converse. We also obtain
+\begin{equation}\label{peak}
+ \max_F\log(F(Y)/F(X))= B_0-A_0
+\end{equation}
+with the same equality cases, since $\sqrt2\log2<\log3$.
+
+The spectral ratio bounds every restriction rate from above. For any positive rational $m/n<A_0/B_0$, strict spectral comparison \cite[Section 2]{oa} gives a fixed $K$ with $\D_K\bo X^{nj}\rc Y^{mj}$ for every positive integer $j$. Since $X\rc\D_2$ by keeping one scalar per block, a fixed number of extra copies supplies $\D_K$. Discard excess copies to obtain the lower limit for all input lengths.
+
+Finally, on a tree $w\le\max(u,v)=t+z$, since the two largest matching sums coincide. From $t\ge1$ it suffices to show
+\[
+ 3(3^z+3^{-z})>1+4\cdot2^z .
+\]
+Indeed the source scales by $3^{t-1}$ from $t=1$ while the target bound scales by at most $2^{t-1}$. Put $x=3^{z/3}\ge1$. Since $2^z\le x^2$, multiplying by $x^3$ reduces the claim to $3x^6+3-x^3-4x^5>0$. With $y=x-1$ the polynomial equals
+\[
+ 3y^6+14y^5+25y^4+19(y-1/4)^2(y+1/2)
+   +2(y-23/64)^2+303/2048.
+\]
+This proves the strict tree comparison.
+\end{proof}
+\section{What the comparison detects}
+\paragraph{A limitation of all tree prices taken together.}
+For a tree of total spanning length $W>0$, exponentiate its geometric or finite-place log price divided by $W$. On the tensors here the result uses ordinary addition and multiplication, with wire exponents equal to distances divided by $W$. The same tree comparison applies directly, since the four-side tour traverses every edge at least twice and the four-point property holds. It uses no assumption about other tensors. On the unit square $W=2$ and the normalized values are $6$ and $1+2^{1+\sqrt2}>6$. Therefore no coordinatewise nondecreasing function of the tree-price profile of the input, even over all weighted trees, can give the required square prices. This conclusion also holds at every finite place for every $\lambda>0$ with unit coefficients. It includes pointwise infima, suprema and positive averages of these prices. It leaves open constructions that examine the tensor itself or change the input before comparing prices.
+
+\paragraph{Testing an additional tensor.}
+Let $\Sg$ be the compact set of spectral points with the normalized square metric. For nonzero $S,T$ define $c(S,T)$ as the infimum of $\limsup_{k\to\infty} k^{-1}\log M_k$ over sequences of integers $M_k\ge1$ with
+$\D_{M_k}\bo S^k\rc T^k$. Strict comparison gives
+\[
+ c(S,T)=\max\{0,\max_F\log(F(T)/F(S))\}.
+\]
+Indeed monotonicity gives the lower bound. For the other direction use a block of length $b$ with an integer multiplicity just above the exponential of $b$ times the right side. Strict comparison gives a fixed extra multiplicity for all powers of this block. A bounded remainder can be supplied using a further fixed diagonal, since every nonzero tensor restricts to a scalar and every tensor has finite rank. Let $b$ grow.
+
+\begin{corollary}\label{selector}
+Write $\eta=B_0-A_0>0$. For every nonzero four-party tensor $Z$,
+\begin{align*}
+ \lim_{n\to\infty}[c(X^n,Y^n\bo Z)-n\eta]&=\max_{F\in\Sg}\log F(Z),\\
+ \lim_{n\to\infty}[n\eta-c(X^n\bo Z,Y^n)]&=\min_{F\in\Sg}\log F(Z).
+\end{align*}
+\end{corollary}
+\begin{proof}
+For large $n$ truncation is inactive. First maximize
+$n(\log(F(Y)/F(X))-\eta)+\log F(Z)$. Restriction to $\Sg$ gives the lower bound. At maximizers the penalty divided by $n$ tends to zero since $\log F(Z)$ is bounded. Compactness of the joint range of the two log values and \eqref{peak} give the upper limit. Use $-\log F(Z)$ in the same argument for the second expression.
+\end{proof}
+The range concerns geometric spectral points on the four parties. Membership in $\Sg$ alone makes no assertion about extending those points to a Euclidean plane or choosing local adelic prices. Multiplying the normalized log values by two restores the unit square scale.
+
+\section{Diagonal wires and a retained common label}
+Say $(s,g)$ is achievable if for source lengths tending to infinity one can restrict $X_q^n$ to $D_{r_n}\bo\D_{m_n}$ with $n^{-1}\log r_n\to s$ and $n^{-1}\log m_n\to g$. We include limits by diagonal selection. Both rates are nonnegative. Put
+\[
+ G_q(s)=\min_F\{\log F(X_q)-s w\}.
+\]
+Then precisely $0\le g\le G_q(s)$ is achievable, with an empty interval for negative $G_q(s)$. Necessity follows from monotonicity. For sufficiency, reduce both proposed rates by a common factor $1-\epsilon$. This gives uniform strict slack since $\log F(X_q)\ge\log2$. Round the output dimensions down in a large fixed block and apply strict comparison and $X_q\rc\D_2$ as before. Let the block size grow and $\epsilon$ decrease.
+
+\begin{theorem}\label{frontier}
+For $q\ge3$ and $0\le s\le(\log q)/\sqrt2$,
+\[
+ G_q(s)=\log(2q)-\sqrt2\,s .
+\]
+For $q=2$ and all $s\ge0$, with $L=\log2$,
+\[
+ G_2(s)=\min_{0\le z\le1}
+ \{\log4+\log\cosh(Lz)-s\sqrt{2+2z^2}\}.
+\]
+The minimizing rectangle is a square for $s\le L^2/\sqrt2$, a segment for $s\ge L\tanh L$, and otherwise a unique intermediate shape up to swapping sides.
+\end{theorem}
+\begin{proof}
+For $q\ge3$, \eqref{radial} gives a lower bound $\log2+(\log q-\sqrt2 s)R$, minimized at $R=1$. The square attains it.
+
+For $q=2$, fix $w\le2$. If $w\le\sqrt2$, the square has at most the source cost and at least that $w$. Otherwise put $r=w/\sqrt2\in(1,\sqrt2]$. By Lemma~\ref{metric}, $z\ge\sqrt{\max(0,r^2-t^2)}$. At fixed $t$ substitute this lowest possible value into \eqref{source} for a lower bound. For $1\le t<r$ its derivative in $t$, writing $z_*=\sqrt{r^2-t^2}$, is
+\[
+ L-Lt\,\tanh(Lz_*)/z_*\ \ge\ L(1-Lt)>0 ,
+\]
+since $\sqrt2\log2<1$. For $t\ge r$ the bound is increasing as well. Hence the least cost is achieved at $t=1,z=\sqrt{r^2-1}$ by a rectangle. All inequalities here concern log values. The elementary estimate $\log2<7/10$ follows from the first four terms of the exponential series at $7/10$.
+
+For $z>0$ the derivative of the stated objective has the sign of
+\[
+ \frac{L\sqrt{1+z^2}\tanh(Lz)}{\sqrt2\,z}-s.
+\]
+The first term increases strictly on $(0,1]$. Its log derivative is positive if $\sinh(2Lz)/(2Lz)<1+z^2$. The power series bounds its excess over one by $z^2(\sinh(2L)/(2L)-1)<z^2$ since $\sinh(2L)=15/8$ and $\log2>1/2$. Evaluating at the two ends proves the claim.
+\end{proof}
+In particular the binary source has maximum equal diagonal rate $(\log5)/2$ when no additional common label is required. This follows by evaluating the segment expression at $s=(\log5)/2>L\tanh L$. The range $q\ge3$, $s>(\log q)/\sqrt2$ is not determined here.
+
+\section{Arithmetic scope}
+On any expression built from scalar leaves by grouped products and fully labelled sums on active subsets (with only product spectators outside), the price axioms already prescribe a deterministic evaluation. At finite places each sum on $I$ uses
+$W(I)\log\sum_j\exp(P_j/W(I))$ for $W(I)>0$, with maximum at zero width. At infinity replace $W(I)$ by $W(I)+\lambda/2$. The geometric rule uses $W(I)$ and zero for nonzero scalar leaves. On the square, the widths of sides, diagonals, triangles and the full set are respectively $1,\sqrt2,1+1/\sqrt2,2$.
+
+For a fixed expression with nonzero scalars in a totally imaginary number field, this gives the comparison bounds directly. Use normalized local weights $n_v=[K_v:\mathbb Q_{v_0}]/[K:\mathbb Q]$, absolute values extending the usual ones, and scalar values $\lambda\log|c|_v$. In a sum use a maximizing geometric block law $p$. At every place the Gibbs formula gives
+\[
+ P_v-H\ge\sum_j p_j(P_{vj}-H_j)+\mathbf1_{v\mid\infty}\tfrac{\lambda}{2}h(p).
+\]
+Products add, so the lower comparison follows from the product formula. Outside finitely many places all leaves are units. For the upper comparison, split the Gibbs objective into a geometric part bounded by $H$ and a norm part bounded by $\lambda$ times the log coefficient norm, using the maximum at finite places and the Euclidean sum of squares at infinity. This is induction on expressions. Existence of prices independent of presentation comes from \cite{adelic}. The explicit tree formula of \cite{smith} does not supply a square formula on general tensors. Neither the conversion rate nor Corollary~\ref{selector} establishes uniqueness there.
+
+\begin{thebibliography}{9}\small
+\bibitem{oa} OpenAI, \href{https://github.com/openai/math/tree/main/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026}{Euclidean geometry in the asymptotic spectrum of tensors}, especially Theorem 1.1 and Sections 2--6.
+\bibitem{adelic} OpenAI, \href{https://github.com/openai/math/blob/main/preprints/Adelic-comparison-for-tensors-and-Hodge-filtrations-December-11-2026/build/main.tex}{Adelic comparison for tensors and Hodge filtrations}, theorem labelled \texttt{thm:Aprices}.
+\bibitem{explicit} \href{https://hexagonmath.org/pdf/2612.01168v1}{Known explicit points of the asymptotic spectrum give only tree metrics on wires, and the rank metric that decides Anthropic's contracting hypothesis is CAT(0) but not Euclidean}, Theorem A and Section 2.
+\bibitem{fls} T. Foertsch, A. Lytchak and V. Schroeder, \href{https://arxiv.org/abs/0705.1042}{Non-positive curvature and the Ptolemy inequality}.
+\bibitem{smith} \href{https://github.com/kasper0406/math/tree/main/preprints/Smith-costs-on-trees-and-adelic-comparison-December-13-2026}{Smith costs on trees and adelic comparison}, AI-assisted research note, 13 December 2026.
+\end{thebibliography}
+\end{document}

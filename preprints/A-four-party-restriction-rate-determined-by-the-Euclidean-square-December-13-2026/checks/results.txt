@@ -1,0 +1,12 @@
+Exact ranks over F2 {'A': (6, 5), 'B': (6, 5), 'C': (6, 5), 'D': (6, 5), 'AB': (10, 9), 'BC': (10, 9), 'AC': (18, 3)}
+Exact polynomial and square inequalities passed
+Asymptotic X to Y rate 0.970961372525
+Binary s=0.000000000 z=0.000000000 G=1.386294361
+Binary s=0.339731584 z=0.000000000 G=0.905841347
+Binary s=0.360000000 z=0.439188880 G=0.875878209
+Binary s=0.380000000 z=0.651643064 G=0.843580432
+Binary s=0.400000000 z=0.844554402 G=0.808228135
+Binary s=0.415888308 z=1.000000000 G=0.777661296
+Binary s=0.693147181 z=1.000000000 G=0.223143551
+Binary s=0.804718956 z=1.000000000 G=0.000000000
+5151 relaxed parameter pairs passed
