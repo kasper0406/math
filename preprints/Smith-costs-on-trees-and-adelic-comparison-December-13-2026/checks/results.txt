@@ -1,0 +1,23 @@
+180 Smith spectra matched independent minor calculations.
+864 middle gauges and 864 joint gauges checked over 2, 3 and 5.
+Negative control improved the unbalanced exp(price) by a factor 9/10
+X A/M/D masses (4, 1) (4, 1) (1, 1)
+2 leaf bases x 2 middle bases; 6 nonempty leaf subsets tested against worst middle basis; 1 tight proper cases.
+6 leaf bases x 2 middle bases; 18 nonempty leaf subsets tested against worst middle basis; 0 tight proper cases.
+Y A/M/D masses (1, 1) (16, 1) (1, 1)
+6 leaf bases x 2 middle bases; 18 nonempty leaf subsets tested against worst middle basis; 0 tight proper cases.
+6 leaf bases x 2 middle bases; 18 nonempty leaf subsets tested against worst middle basis; 0 tight proper cases.
+XX A/M/D masses (16, 4, 4, 1) (16, 4, 4, 1) (1, 1, 1, 1)
+192 leaf bases x 192 middle bases; 2880 nonempty leaf subsets tested against worst middle basis; 96 tight proper cases.
+20160 leaf bases x 192 middle bases; 302400 nonempty leaf subsets tested against worst middle basis; 0 tight proper cases.
+XY A/M/D masses (4, 4, 1, 1) (64, 4, 16, 1) (1, 1, 1, 1)
+576 leaf bases x 64 middle bases; 8640 nonempty leaf subsets tested against worst middle basis; 36 tight proper cases.
+20160 leaf bases x 64 middle bases; 302400 nonempty leaf subsets tested against worst middle basis; 0 tight proper cases.
+Negative control failed Hall as expected.
+200 two-ended pairing tests passed at every strict gap and at full rank.
+Identity of size two: top slope 1, sum of one-ended top slopes 2.
+X 100 exact Smith derivatives agree with gap ranks and support optima, 1 flat.
+Y 100 exact Smith derivatives agree with gap ranks and support optima, 2 flat.
+XX 100 exact Smith derivatives agree with gap ranks and support optima, 0 flat.
+XY 100 exact Smith derivatives agree with gap ranks and support optima, 0 flat.
+Negative control derivative divided by 2 log(2): -3/10

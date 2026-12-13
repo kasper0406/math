@@ -4,6 +4,8 @@
 
 AI-assisted preprint for review. Drafted 12 December 2026, released 13 December. No external peer review or priority claim.
 
+**Follow-up.** [Smith costs on trees and adelic comparison](../Smith-costs-on-trees-and-adelic-comparison-December-13-2026/) gives the finite-place construction and compares it to this complex formula.
+
 **Question.** Can an asymptotic measurement across several compatible quantum cuts be computed on one copy? A tree lets the cuts carry internal changes of basis. Matching the two densities on every bond certifies a minimum. The matching equations survive tensor products, even when the new bond basis can mix both factors.
 
 For a finite complex tree with positive edge lengths $a_e$, choose any root. Realize the tensor $X$ by a root vector $R$ and one map $A_e$ on each edge from the incoming bond to local output and child bonds. For $\lambda>0$ the price in nats is

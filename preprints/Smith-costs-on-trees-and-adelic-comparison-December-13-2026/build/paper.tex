@@ -1,0 +1,326 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,lmodern,microtype}
+\usepackage[T1]{fontenc}
+\usepackage{xcolor}
+\definecolor{ink}{RGB}{16,65,101}
+\usepackage[colorlinks=true,linkcolor=ink,urlcolor=ink,citecolor=ink,pdftitle={Smith costs on trees and adelic comparison}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\bo}{\boxtimes}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\rank}{\mathrm{rank}}
+\newcommand{\GL}{\mathrm{GL}}
+\newcommand{\C}{\mathbb C}
+\newcommand{\R}{\mathbb R}
+\newcommand{\vp}{\varphi}
+\newcommand{\norm}[1]{\left\lVert #1\right\rVert}
+\newcommand{\supp}{\operatorname{supp}}
+\raggedbottom
+\allowdisplaybreaks
+\begin{document}
+\begin{center}
+{\small\color{ink}\textsc{Research note \quad / \quad 13 December 2026}}\\[10pt]
+{\LARGE\bfseries Smith costs on trees and adelic comparison}\\[6pt]
+{\large A finite-place formula for compatible tensor cuts}\\[8pt]
+{\small AI-assisted preprint. Proofs for review. No priority claim.}
+\end{center}
+\begin{abstract}
+A tensor on a weighted tree can be factored into vertex tensors joined by matrices. At a finite place charge the maximum coefficient norm at each vertex and a power sum of absolute Smith factors on each edge. We prove that the infimum is multiplicative on grouped products, allowing arbitrary finite extensions. The key local fact is that the simultaneous first variation of an edge splits between its two ends, even at repeated Smith factors. We then identify a support formula for the geometric tree functional and prove the two adelic comparisons for this particular choice of prices. The arithmetic lower bound uses the tensor semistability theorem of Chen and Yuan on branching trees. On paths it needs only ordinary slope inequalities. The first example beyond a star is the path on four sites.
+\end{abstract}
+
+\section{The formula}
+Take a finite tree with positive edge lengths $a_e$ and physical coordinate spaces $H_x$ at its vertices. A vertex may carry a scalar space. Work with finite-dimensional spaces, using the extension of a local absolute value without a further power. Fix $\lambda>0$, set $p_e=\lambda/a_e$, and use natural logs. At a finite place work over a finite extension of $\mathbb Q_\ell$ and use the maximum norm, with $|\ell|_v=\ell^{-1}$ over a rational prime $\ell$. At a complex place use Hilbert norms and the usual modulus. For a matrix set
+\[
+ |M|_{p,v}=\left(\sum_i s_i(M)^p\right)^{1/p}.
+\]
+The $s_i$ are singular values at infinity and absolute values of nonzero Smith entries at finite places. Order them decreasingly. There is no assumption $p\ge1$.
+
+Root the tree. At the root take a vector $R$ in its physical space times its outgoing bond spaces. At every other vertex take a matrix $A_e$ from the incoming bond to the physical space times the outgoing bonds. All products of spaces are tensor products. Over all exact realizations of $X\ne0$ by contraction, put
+\[
+ N_v(X)=\inf \norm R_v\prod_e |A_e|_{p_e,v},
+ \qquad P_v(X)=\lambda\log N_v(X).
+\]
+Bond dimensions are free and finite. At a finite place allow all finite extensions of the local field, also for the matrices. Set $N_v(0)=0$, $P_v(0)=-\infty$.
+
+\paragraph{Four sites.}
+For a path $A$--$B$--$C$--$D$ of lengths $a,b,c$, first restrict $A,D$ to their flattening images in orthonormal coordinates. At a finite place the formula is simply
+\begin{equation}\label{path}
+ N_v(X)=\inf_{L,J}
+ |L|_{\lambda/a,v}\,|Y_{AB\mid CD}|_{\lambda/b,v}\,|J|_{\lambda/c,v},
+ \qquad Y=(L^{-1}\otimes I\otimes I\otimes J^{-1})X,
+\end{equation}
+where $L,J$ are arbitrary invertibles. Indeed, after minimal compression below, fix these two leaf maps and root at $B$. The middle flattening factors as $UV^\mathsf T$, with cost $\norm U_{\op}|V|_{\lambda/b,v}$ since the maximum entry is the operator norm. The ideal inequality gives the lower bound and Smith decomposition attains it. Thus the middle bond is already optimized in \eqref{path}. The question of changing the leaf coordinates jointly across copies remains.
+
+\paragraph{Geometric value.}
+For a number-field tensor use any complex embedding. On $n$ copies, on one side of each cut $e$ project onto the symmetric group isotypic space of partition $\mu_e\vdash n$ for simultaneous permutations of the copies on that side. Choose descendant sides. The projections commute by nesting or disjointness and preserve simultaneous invariants. Write $X_\mu$ for their joint result on $X^{\otimes n}$. Put
+\[
+ H(X)=\sup_{n,\ \mu:X_\mu\ne0} h_\mu,\qquad
+ h_\mu=\sum_e a_e h(\mu_e/n),
+\]
+with Shannon entropy $h$. These projectors have rational coefficients, so nonvanishing is independent of embedding. The two sides of a cut give the same projection on simultaneous invariants. This is the logarithmic noncrossing upper quantum functional with unnormalized lengths \cite{cvz,vz}. From the complex tree formula \cite{tree} we use
+\begin{equation}\label{complex}
+ \lim_{\lambda\downarrow0}P_\infty(X)=H(X),\qquad
+ P_\infty(X)\le H(X)+\lambda\log\norm X_\infty .
+\end{equation}
+
+\begin{theorem}\label{main}
+At every finite place the value is independent of root and
+\[
+ P_v(X\bo Y)=P_v(X)+P_v(Y)
+\]
+for products grouped at all vertices, without restrictions on mixed bond bases. For sums with separate physical block labels at a set of vertices whose minimal spanning subtree is the entire tree and $W=\sum_e a_e>0$,
+\[
+ P_v(\bigoplus_i X_i)=W\log\sum_i \exp(P_v(X_i)/W).
+\]
+For a nonzero tensor over a totally imaginary number field $K$, let
+$n_v=[K_v:\mathbb Q_{v_0}]/[K:\mathbb Q]$. Then
+\begin{equation}\label{comparisons}
+ P_v(X)\le H(X)+\lambda\log\norm X_v,\qquad
+ \sum_v n_v\big(P_v(X)-H(X)\big)\ge0 .
+\end{equation}
+Only finitely many summands are nonzero. Moreover $P_v(X)\to H(X)$ as $\lambda\downarrow0$ at every place.
+\end{theorem}
+
+The upper comparison is at each place, using the maximum or Euclidean coefficient norm as appropriate. The complex product and labelled sum laws are in \cite{tree}, with sum scale $W+\lambda/2$. We treat a fixed tree, including arbitrary finite subsets of a line. No identification is asserted with the plane system of \cite{adelic}.
+
+\section{Separating the two ends of a bond}
+A realization can be compressed to dimension $r_e=\rank_e X$ at each cut. Indeed factor that flattening as $UV$ through the bond. Project off $\ker U$ by a contraction $Q$ and take $J$ isometric onto $\operatorname{im}(QV)$, of dimension $r_e$. Use $(UJ)(J^\dagger QV)$, with $J^\dagger$ a contractive left inverse. These changes apply at the two incident vertices. They do not increase costs, since pre- and post-composition by contractions decrease every ordered singular number by min--max. At a finite place use integral orthonormal bases adapted to the subspaces, available by elimination. Repeat on every edge. In a minimal realization every subtree map is a basis of a fixed flattening image. Once these bases are specified the vertex matrices are determined by injectivity of the tensor product of child maps. Thus all minimal realizations differ by invertible bond changes.
+
+Give the two ends of each edge $e=xy$ separate spaces $V_{xe},V_{ye}$ of dimension $r_e$. Fix a minimal realization with vertex tensors $T_x\in H_x\otimes\bigotimes_{e\ni x}V_{xe}$ and perfect bilinear pairings $B_e$ of the two ends. One can start with identity pairings. Vary a norm independently on each end, Hermitian or split ultrametric, in the latter case given by an invertible matrix over a finite extension. Compute all costs in orthonormal coordinates. Regard $B_e$ as a matrix of coefficients in dual spaces. Let $c_x$ be the operator norm of $T_x$ viewed as a map from the dual of its incoming end to the physical and outgoing factors. At the root use the vector norm. Then
+\begin{equation}\label{split}
+ N_v(X)=\inf\ \prod_x c_x\prod_e |B_e|_{p_e,v}.
+\end{equation}
+Absorb each pairing into the child and use the ideal inequality for one direction. For the other, factor each injective child matrix as an isometric inclusion times an invertible square matrix by singular decomposition. Put the latter on the edge. This gives exactly the original cost. All minimal split descriptions are related by independent changes at the ends, by absorbing the pairings first and using minimal uniqueness. At finite places $c_x$ is just the maximum coefficient in every orientation. This proves root independence there.
+
+\paragraph{Attainment for the proof.}
+Use the field $L$ of bounded sequences in the algebraic closure of the local field modulo sequences tending to zero along a fixed nonprincipal ultrafilter, with the ultralimit absolute value, as in \cite[Section 6]{filtered}. A nonzero class admits inversion on an ultrafilter-large set. A monic polynomial lifts with uniformly bounded roots, giving algebraic closure. The residue field is algebraically closed and all positive radii occur. The value in \eqref{split} is unchanged over $L$: invertible basis changes lift to uniformly bounded matrices with bounded inverses on a large set, and minors compute products of leading singular numbers. Each lifted tuple uses just a finite extension. Conversely normalize the largest Smith number of each child matrix in a minimizing sequence to one, moving scalars towards the root. All child costs are at least one, so the root stays bounded. The resulting minimal realization over $L$ still contracts to $X$, hence has full cut ranks, and attains the infimum by the minor identities. Split it as above. This does not claim attainment over a finite extension.
+
+\section{Local optimality and products}
+We use two results of the filtered product note \cite[Theorem 2 and Section 7]{filtered}, based on Barez \cite{barez}. To state the input, hold all norms fixed except those at a vertex $x$, varying only its ends of incident edges. Each opposite norm induces a reference norm on $V_{xe}$ by pairing with its opposite unit ball. Diagonalize the reference norm in a current orthonormal basis, and list the resulting lengths $s_j$ increasingly. They are the edge singular numbers in reverse order. Define
+\[
+ \pi_{ej}=\frac{s_j^{p_e}}{\sum_i s_i^{p_e}}.
+\]
+Filter the current residue space by the spans up to each strict increase in $\pi$, including the two endpoints. These are intrinsic reductions of intersections with reference balls. Normalize $T_x$ to maximum one and reduce it. Its physical space is passive.
+\begin{itemize}
+\item The one-vertex optimization in \eqref{split} is exactly the single-tensor dual of \cite{filtered}. It is minimal at the given norms precisely when in every set of bases adapted to these increasing flags the residue support carries a probability law with the indicated incident marginals. Call this balance.
+\item Balance is preserved by grouped products with product flags, including arbitrary triangular changes and new ties. The labelled-sum argument of \cite[Section 8]{filtered} also gives balance for concatenated lists $\theta_i\pi_e^{(i)}$ on labelled blocks with common positive masses $\sum_i\theta_i=1$.
+\end{itemize}
+For degree at least two the active legs alone distinguish the blocks. At a vertex of degree one balance is simply full active flattening rank: split a proper image and the probability flag simultaneously to see necessity, and full rank makes every coordinate available. Full rank survives products and also sums since the physical leaf carries a label. A single isolated vertex has no balancing condition.
+
+\begin{lemma}\label{joint}
+In \eqref{split} at a finite place over $L$, simultaneous optimality is equivalent to balance at every vertex.
+\end{lemma}
+\begin{proof}
+Necessity follows by varying one vertex. For sufficiency join the norms to any competitors by interpolating log lengths linearly in a common orthogonal basis on each end. Such bases exist by Smith decomposition. Each $\log c_x$ is a maximum of affine functions. For an edge write $l_1\ge\cdots\ge l_r$ for the log singular numbers and
+$D_k=\sum_{i\le k}l_i$. Each $D_k$ is the maximum log magnitude among rescaled $k$-minors. Thus it is convex and piecewise affine, and $D_r$ is affine. Majorization and convexity of the symmetric log-sum-exp give convexity of $\log|B_e|_{p_e,v}$ along the path.
+
+At time zero use right derivatives, and set $b_i=e^{p_e l_i}/\sum_j e^{p_e l_j}$, $b_{r+1}=0$. Then
+\begin{equation}\label{abel}
+ (\log|B_e|_{p_e,v})'=\sum_{k=1}^r (b_k-b_{k+1})D_k'.
+\end{equation}
+Only $k=r$ or a strict gap $l_k>l_{k+1}$ matters. In either case normalize the matrix of $\bigwedge^k B_e$ to maximum one. Its reduction has rank one: in Smith bases exactly one product of $k$ singular numbers is maximal, and changes of orthonormal bases preserve residue rank. Thus in the initial orthonormal path bases the maximizing minors form a Cartesian product of row sets and column sets. Each minor's log slope is a row contribution plus a column contribution. The maximum over this Cartesian product is exactly the sum of the two separate maxima. Hence $D_k'$ splits into the derivatives from the two ends. Equation \eqref{abel} eliminates all other $k$, including the interior of every tie.
+
+Consequently the simultaneous derivative equals the sum of the derivatives obtained by moving all ends at one vertex at a time. Each is nonnegative by balance. Path convexity proves the claim.
+\end{proof}
+
+\paragraph{Consequences.}
+Tensor two minimal split minimizers over the same $L$. Cut ranks multiply. On every end both the current and reference norms tensor, so the lengths and probabilities are pairwise products. The induced flag is the product flag. At each vertex the normalized residue is a grouped product. The filtered product theorem and Lemma~\ref{joint} prove optimality against all changes of basis. The costs multiply. In addition the ordered $\pi_e$ are intrinsic: between any two minima, convexity forces equality in the log-sum-exp interpolation bound on each edge. Strict convexity modulo scalar shifts of the log list forces the endpoint probabilities to agree.
+
+Omit zero summands before choosing block masses, using isometric inclusion and contractive projection on physical coordinates. For a labelled sum, each cut separates labels on both sides, so cut ranks add. Normalize each block's edge costs and nonroot vertex norms to one, moving scalars to the root. Write $Z=\sum_i e^{P_i/W}$ and $\theta_i=e^{P_i/W}/Z$. In block $i$ multiply the pairing on each edge by a scalar of absolute value $\theta_i^{a_e/\lambda}$ and compensate at the root. Now the root norm in each block is $Z^{W/\lambda}$. On taking direct sums of the ends and the corresponding vertex tensors, each edge cost is one, with concatenated probabilities $\theta_i\pi_e^{(i)}$. Every block survives reduction at each vertex. The labelled balance argument and Lemma~\ref{joint} give the asserted equality.
+
+\section{One probability law on a tree}
+Choose bases of the ends in which each pairing matches equal labels $j=1,\ldots,r_e$, with coefficients $d_{ej}\ne0$ on this diagonal. Call these matched bases. At $x$ write $T_{x,I}$ for the physical vector at the tuple $I$ of incident labels. Let $\mathcal D$ be the set of entire edge labellings $\omega$ such that each $T_{x,\omega|x}\ne0$. For a law $q$ on $\mathcal D$ write $q_e$ for its marginal on edge $e$. Define
+\[
+ A(q)=\sum_e a_e h(q_e),\qquad
+ b_v(\omega)=\sum_x\log\norm{T_{x,\omega|x}}_v+
+                  \sum_e\log|d_{e,\omega_e}|_v .
+\]
+Equivalently one can work with laws on the local supports whose marginals agree at the ends of each edge. They glue by sampling from the root outwards, conditioning on the incoming label. Zero-probability conditions can be ignored.
+
+\begin{proposition}\label{support}
+At a finite place,
+\begin{equation}\label{one}
+ P_v(X)=\inf_{\text{matched bases}}\ \max_{q\text{ on }\mathcal D}
+                 \{A(q)+\lambda\,\mathbb E_q b_v\}.
+\end{equation}
+Use arbitrary bases over finite extensions in a fixed minimal split realization. Over a number field the geometric formula is
+\begin{equation}\label{geo}
+ H(X)=\min_{\text{matched bases over }\overline K}
+           \ \max_{q\text{ on }\mathcal D} A(q).
+\end{equation}
+\end{proposition}
+\begin{proof}
+For \eqref{one} every tuple of norms in \eqref{split} has matched orthonormal bases by independent Smith decomposition on the edges. Conversely fix matched bases and allow arbitrary log lengths $-\alpha_{xe,j}/\lambda$ there, by density. Write
+\[
+ m_x=\min_{I:T_{x,I}\ne0}\ \sum_{e\ni x}\alpha_{xe,I_e},\qquad
+ u_{ej}=\alpha_{xe,j}+\alpha_{ye,j}\quad(e=xy).
+\]
+In these bases $\lambda$ times the log cost is
+\[
+ \sum_x\max_{I:T_{x,I}\ne0}
+ \left(\lambda\log\norm{T_{x,I}}_v-\sum_{e\ni x}\alpha_{xe,I_e}\right)
+ +\sum_e a_e\log\sum_j \exp\left((u_{ej}+\lambda\log|d_{ej}|_v)/a_e\right).
+\]
+Write the maxima using local laws and the log sums using Gibbs' variational identity with edge laws. Interchange the infimum in $\alpha$ and maximum in the laws by convex minimax (compact product of simplexes on the maximizing side). Minimizing the linear terms enforces exactly the marginal constraints. Gluing proves \eqref{one}. At $\lambda=0$ the same elementary optimization gives
+\begin{equation}\label{dual}
+ \max_{q\text{ on }\mathcal D} A(q)
+ =\inf_\alpha\left(-\sum_x m_x+\sum_e a_e\log\sum_j e^{u_{ej}/a_e}\right).
+\end{equation}
+
+We show $H(X)\le\max A(q)$ for every matched system over $\C$. Take a nonzero joint Schur sector. Move its projectors onto the bonds in the powered network, starting with the largest descendant subtrees nearest the root, since every powered subtree map intertwines simultaneous permutations with permutations on its input. In the contraction of the resulting network at least one summand in coordinates is nonzero. Across each edge the projector preserves word content, and the matching diagonal pairing does too. The two words thus have the same counts $nq_{ej}$. These counts are majorized by $\mu_e$: the weights of the Schur module are contents of semistandard tableaux, where any $k$ letters fill at most the first $k$ rows' worth of boxes by column strictness. At each vertex the empirical law of its $n$ tuples is supported on the local support. Glue these laws. Schur concavity gives $A(q)\ge h_\mu$, as required.
+
+For the converse use complex minimizing norms in \eqref{split} along a sequence $\lambda\downarrow0$. Fix reference Euclidean coordinates at the ends. Diagonalize each varying norm in a reference-orthonormal basis, with lengths $e^{-\alpha_{xe,j}/\lambda}$ and $\alpha$ in decreasing order. By compactness pass to limiting reference bases. The weights themselves need not converge.
+
+In the limiting bases perform fixed upper triangular changes separately at each end to make the pairings monomial, by the two-flag decomposition (equivalently Bruhat decomposition of an invertible matrix). Indeed with ordered bases the pairing changes by a lower triangular factor on the left and upper triangular on the right. Relabel the matches if necessary, carrying the weights along. Perform those same fixed changes on the moving bases. Declaring the changed bases orthogonal with the old lengths distorts norms by bounded factors: each column acquires only vectors of smaller or equal length, and the inverse is triangular too. The operator norms and each ordered edge singular number thus change by bounded factors, changing the objective by $O(\lambda)$ uniformly even for small $p_e$.
+
+Use the support and matching of the limit, but the weights of the current member of the sequence. Every nonzero limiting physical coefficient stays bounded away from zero in these bases. Thus $\lambda\log c_x\ge-m_x-O(\lambda)$, using that an operator norm bounds every entry. For the edge let $l_j$ denote the ordered log singular numbers in the changed norms. The minor on any $k$ matched pairs is nonzero in the limit before length rescaling. Selecting the $k$ largest matched sums gives
+\[
+ \lambda\sum_{j\le k}l_j\ge\sum_{j\le k}u_{ej}^{\downarrow}-O(\lambda),
+ \qquad 1\le k\le r_e .
+\]
+The bound follows from the operator norm of the exterior power, without a claim that the moving matrix is monomial. By weak majorization, adding a common $O(\lambda)$ to every $\lambda l_j$ suffices for the increasing convex symmetric log-sum-exp comparison. Hence the complex objective is at least the expression in \eqref{dual} up to $O(\lambda)$. Equation \eqref{complex} proves equality for the limiting matched bases. Realizability of this finite support and matching pattern is a system of polynomial equations and inequations over $K$, using basis matrices and their inverses. The Nullstellensatz gives the same pattern over $\overline K$. This proves \eqref{geo}.
+\end{proof}
+
+\paragraph{Local upper bound.}
+For a finite place, embed the minimizing algebraic pattern of \eqref{geo} into a finite extension and use \eqref{one}. This gives $\limsup_{\lambda\downarrow0}P_v(X)\le H(X)$. To pass to all $\lambda$ we need convexity, which does not follow just by taking an infimum in \eqref{one}.
+
+In fact $P_v(X)$ is convex in $\lambda>0$. Join two tuples of norms by the simultaneous log-length paths of Lemma~\ref{joint}. At $\lambda=(1-t)\lambda_0+t\lambda_1$, take path parameter $t\lambda_1/\lambda$. Convexity of the vertex log maxima gives the required interpolation of $\lambda\log c_x$. Convexity of the leading log minor sums gives majorization of the list $\lambda l$ by $(1-t)\lambda_0 l^{(0)}+t\lambda_1 l^{(1)}$. Apply convex symmetric log-sum-exp on each edge, then minimize. This is valid over the same field $L$ throughout.
+
+In a minimal tree with isometric subtree bases all child maps are isometries, since the tensor product of the child subtree maps is isometric. The root norm is $\norm X_v$. Therefore
+\[
+ 0\le P_v(X)-\lambda\log\norm X_v\le\sum_e a_e\log r_e,
+\]
+the lower bound following by contraction. A convex function bounded above on the positive half-line is nonincreasing. This proves the finite upper comparison.
+
+\section{Adelic lower bound}
+Here we use the tensor semistability theorem of Chen and Yuan \cite[Theorem 1.2]{cy}. We give the details because a Frobenius norm in place of a vertex operator norm would lose the constant we need.
+
+\paragraph{Arithmetic conventions.}
+Use a minimal split realization over $K$, with identity pairings. Fix a finite set $S$ containing the infinite places and all places where some vertex maximum or $\norm X_v$ differs from one. At each place in $S$ choose arbitrary end norms as in \eqref{split}, and use the original coordinate norms elsewhere. One may perform this step over a common finite extension $F/K$. Indeed at each chosen finite place the basis entries can be approximated arbitrarily closely by elements algebraic over $K$ inside the local algebraic closure, by approximation of separable polynomials and continuity of simple roots. Sufficiently close bases give exactly the same norm after common extension, since their transition matrix and its inverse are integral. Take a common finite Galois extension containing the resulting number-field data. All completions above a given place are isomorphic over it, so copy the choices to each, using conjugation at complex embeddings as needed. The weights above each place sum to the original weight. We write $S$ also for its inverse image and $n_v$ for the normalized weights over $F$.
+
+These norms make each end an adelic vector bundle. Use degree equal to minus the weighted sum of log determinant norms of a basis, and slope equal to degree divided by dimension. Give subspaces and quotients the induced norms. Use the Harder--Narasimhan flags, in order of decreasing slopes $\alpha_{xe,j}$ repeated with multiplicity. Each grade is semistable, meaning that its subspaces have slope at most its own, or equivalently that its quotients have slope at least its own. The dual of a semistable grade is semistable of opposite slope. Physical coordinate spaces are semistable of slope zero by the product formula on a nonzero Pl\"ucker coordinate. Tensor products of semistable grades are semistable of the sum slope by \cite{cy}.
+
+Choose global bases adapted to these flags in which all pairings are monomial, matching the labels as in Section 4. Use $m_x,u_{ej}$ from that section with the slope weights. Write $c_{xv}$ for the vertex operator norms and $l_{ev,j}$ for the decreasing log singular numbers of the pairings.
+
+\begin{lemma}\label{arith}
+With these choices,
+\begin{align}
+ \sum_{v\in S}n_v\log c_{xv}&\ge -m_x,\label{vx}\\
+ \sum_{v\in S}n_v\sum_{j\le k}l_{ev,j}&\ge
+             \sum_{j\le k}u_{ej}^{\downarrow}
+       \quad(1\le k\le r_e).\label{edge}
+\end{align}
+\end{lemma}
+\begin{proof}
+A useful observation about filtered tensors is that a nonzero component of \emph{minimum} total weight passes to the prescribed tuple of grades. A basis change preserving decreasing flags only adds terms of higher weight or changes bases in a tied grade. Hence at minimum total weight the selected component is intrinsic. Locally choose orthogonal splittings of the flags. Reading this component is a block restriction and projection, contractive for the operator norm of any flattening. This also applies to the dual flags, given by annihilators in reverse order with the negatives of the original weights.
+
+At a vertex choose a nonzero such component of total weight $m_x$. It gives a nonzero map from the dual of the incoming grade to the tensor product of physical and outgoing grades, with trivial source at the root. Both sides are semistable. For any nonzero map $f:D\to E$ between semistable bundles,
+\[
+ \sum_v n_v\log\norm{f}_{\op,v}\ge \operatorname{slope}(D)-\operatorname{slope}(E).
+\]
+Indeed pass to the quotient by the kernel and to the image, and bound the induced determinant norm by the operator norm to the power of the rank. The quotient slope is at least the source slope and the image slope at most the target slope. The slope difference here is $-m_x$. Contractivity and $c_{xv}=1$ outside $S$ prove \eqref{vx}.
+
+For a path we can dispense with the tensor semistability theorem. Choose a leaf root from the start. In the minimum-weight component keep one physical coordinate giving a nonzero map. This projection is contractive at every place, and the target now consists of at most one outgoing grade, with the scalar line used when there is none. The source and target are semistable by definition of the grades. No product of semistable bundles is needed.
+
+For \eqref{edge} the left polygon is concave in $k$, starting at zero. It suffices to check the strict drops of $u_e^\downarrow$ and the endpoint. At such a $k$, expand $\bigwedge^k B_e$ as a tensor of dual exterior spaces in the matched bases. It has a unique term of minimum total dual weight, from the unique subset of the $k$ largest matched sums. In the corresponding graded block it is a scalar times a product of decomposable exterior forms, one for each participating grade at the two ends. With orthogonal splittings, exterior powers of direct sums decompose isometrically by the numbers of factors from the grades, using wedge bases and determinant norms. Thus this rank-one block has operator norm the product of the form norms times the scalar magnitude, bounded by the full operator norm $\exp(\sum_{j\le k}l_{ev,j})$. There is no factorial factor.
+
+On a semistable primal grade of slope $\alpha$ a nonzero decomposable $j$-form is a volume form on the quotient by its annihilator. Its norm is the same there by orthogonal splitting. The weighted sum of its log norms is the degree of the quotient, at least $j\alpha$. Sum over the selected forms and apply the product formula to the scalar. Since all $l_{ev,j}=0$ outside $S$, this proves \eqref{edge}. It uses no semistability assertion about exterior powers.
+\end{proof}
+
+Choose a law $q$ maximizing $A(q)$ for these matched bases. By Proposition~\ref{support}, $A(q)\ge H(X)$. Each vertex has average incident weight at least its minimum, so
+\begin{equation}\label{cancel}
+ \sum_e\langle q_e,u_e\rangle\ge\sum_x m_x .
+\end{equation}
+At each place Gibbs' inequality gives
+\[
+ a_e\log\sum_j \exp(p_e l_{ev,j})
+ \ \ge\ a_e h(q_e)+\lambda\langle q_e^\downarrow,l_{ev}\rangle.
+\]
+By partial summation against the decreasing list $q_e^\downarrow$, \eqref{edge} and rearrangement,
+\[
+ \sum_{v\in S} n_v \langle q_e^\downarrow,l_{ev}\rangle
+ \ \ge\ \langle q_e^\downarrow,u_e^\downarrow\rangle
+ \ \ge\ \langle q_e,u_e\rangle .
+\]
+Thus \eqref{vx} and \eqref{cancel} prove that the weighted sum over $S$ of the local log objectives in \eqref{split}, multiplied by $\lambda$, is at least $\sum_{v\in S}n_v H(X)$. Independently approximate each local infimum. This proves the claimed lower bound on every such finite set.
+
+\paragraph{Equality outside finitely many places.}
+Enlarge the exceptional set so that every simultaneous pattern of supported vertex tuples and matched pairings realizable in residue characteristic is realizable over $\overline K$. This is possible because there are only finitely many patterns. For each impossible one clear denominators in a Nullstellensatz certificate of the unit ideal, encoding nonvanishing with inverse variables (for a vector $t$ require $z\cdot t=1$ for some row $z$). Exclude also denominators in the starting split model.
+
+At any remaining place choose arbitrary competitor norms over a finite extension and reference-orthonormal bases diagonalizing them. Mark each basis vector by $\alpha=-\log(\text{competitor length})$ in decreasing order. Over the residue field triangularize the pairings to monomials as before. They are invertible modulo the maximal ideal in the reference bases. Lift the triangular changes by integral triangular matrices with unit diagonal entries in the sense of invertible residues. Both norms are preserved, since the changes and their inverses mix each vector only with shorter or equal ones. Use the reduced pattern in characteristic zero and take a maximizing law there. Every retained vertex tuple has some unit coefficient before length rescaling, hence $\log c_{xv}\ge-m_x$. Every minor on matched pairs is a unit before rescaling, so $\sum_{j\le k}l_{ev,j}\ge\sum_{j\le k}u_{ej}^{\downarrow}$. The same Gibbs and cancellation argument gives $P_v(X)\ge H(X)$ locally. The upper bound with $\norm X_v=1$ gives equality.
+
+This proves finite support and the weighted comparison. For any fixed $v$ take an admissible finite $S$ containing it. The upper bounds at all other places imply
+\[
+ n_v(P_v(X)-H(X))\ge-\lambda\sum_{w\in S,\ w\ne v}n_w\log\norm X_w .
+\]
+Together with the upper bound this gives the claimed limit and completes Theorem~\ref{main}.
+
+\section{Checks and further consequences}
+\paragraph{An obstruction to a shorter proof.}
+For the $2$-by-$2$ identity scale the first row and the second column separately by factors of log magnitude $t$. Either operation alone gives right slope one for the top log singular number. Together the slope is one, not two. At this tie the coefficient of $D_1'$ in \eqref{abel} vanishes, and the full power-sum derivative does split. Dimension one cannot exhibit this failure.
+
+\paragraph{A four-site example over $\mathbb Q(i)$.}
+Let $\gamma=3(2+i)$, take lengths $(1,2,1)$ and write bit strings for basis tensors in $ABCD$ order. Set
+\[
+ X=0000+0011+\gamma^2\,0110+\gamma^3\,1010 .
+\]
+Then $H(X)=4\log 2$ and, for $t=|\gamma|_v$ at any finite place,
+\[
+ P_v(X)=3\log(1+t^\lambda)+\log 2.
+\]
+To see this use leaf filters $\operatorname{diag}(1,\gamma)$ and $I$. In $AB\mid DC$ order the stripped middle matrix is
+$U\operatorname{diag}(1,\gamma^2)V^\mathsf T$, with
+$U=(e_{00},e_{10}+e_{01})$, $V=(e_{00}+e_{11},e_{01})$.
+Both have orthonormal columns for the maximum norm. The left and middle probability lists are proportional to $(1,t^\lambda)$, the right list uniform. For $t<1$ the allowed changes on coefficients at $U$ are invertible lower triangular in this high-mass-first order. Both diagonal active pairs survive: the first is a nonzero multiple of the passive $e_0$, and the second either has a nonzero $e_1$ component or retains a nonzero $e_0$ component from the second column. The diagonal law works. At $V$ the first middle column has full leaf rank and stays so, while the other column meets at least one leaf coordinate. Assign its mass there and fill the remaining demands from the first. At $t=1$ each vertex has an invertible passive slice, hence a permutation matching in every basis. The physical leaf maps in the split description can be taken to be identities. Lemma~\ref{joint} proves the price. All three cut ranks are two, and projecting to $B=0,C=1$ leaves a rank-two wire between $A,D$, giving the geometric value by monotonicity and the wire law. The two places over 5 have $t=1/5,1$ respectively and weight $1/2$ each. The inert place over 3 has $t=1/3$ and weight one.
+
+\paragraph{Compatibility.}
+At a finite place inserting an empty degree-two vertex splitting a length $a+b$ preserves the price. For two successive matrices, exterior operator norms give weak log-majorization of the product singular numbers by the paired products in decreasing order. Apply the increasing convex exponential to the log lists and then scalar H\"older with exponents $(a+b)/a,(a+b)/b$ to obtain
+\[
+ |UV|_{\lambda/(a+b),v}\le |U|_{\lambda/a,v}|V|_{\lambda/b,v}.
+\]
+Use the positive ranks up to $\rank(UV)$ on the left. Conversely split a Smith diagonal into factors of absolute values $s^{a/(a+b)},s^{b/(a+b)}$ over $L$. This realizes equality. Scalar exterior branches can be pruned by contraction and reinserted at unit cost. Thus a two-site wire at distance $w$ has finite price $w\log\sum_i s_i^{\lambda/w}$, and a single-site vector has price $\lambda\log\norm X_v$. On a star the leaf maps may be restricted to the flattening images, recovering the single-tensor dual of \cite{filtered}.
+
+Local contractions cannot increase the price by the ideal inequality at the physical output. Moving a $d$-dimensional factor across an edge of length $a$ costs at most $a\log d$ in either direction: orient away from its old vertex, include that index in the bond and tensor the child matrix with the identity of dimension $d$. Use root independence for reversal. On a line the result is translation invariant.
+
+At a finite place ordinary addition is a local contraction of a labelled sum, folding each physical block into the same output by the maximum norm inequality. For fixed tree length $W>0$ this gives
+\[
+ |e^{P_v(X)/W}-e^{P_v(Y)/W}|\le e^{P_v(X-Y)/W}.
+\]
+Together with the rank bound it gives continuity off zero and the extended limit at zero. Scalars shift the price by $\lambda\log|c|_v$ for $c\ne0$.
+
+\paragraph{Why take an infimum over extensions?}
+Place the wire $\operatorname{diag}(1,\ell)$ at the two ends of the four-site path over $\mathbb Q_\ell$, with scalar middle sites. By \eqref{path} the optimization is over factorizations into three invertible two-by-two matrices. Write $x_e$ for the log ratio of larger to smaller Smith number in each factor and $W=\sum_e a_e$. Let $f(z)=\log(2\cosh(z/2))$. Multiplying determinants shows that $\lambda$ times the log cost is
+\[
+ -\tfrac{\lambda}{2}\log\ell+\sum_e a_e f(\lambda x_e/a_e).
+\]
+Since the operator condition number is submultiplicative, $\sum_e x_e\ge\log\ell$. Strict convexity and strict increase of $f$ on the nonnegative axis give the wire price by Jensen, with equality precisely at $x_e=(a_e/W)\log\ell$. Diagonal factorizations with rational fractions of the valuation summing to one approximate this split. If any $a_e/W$ is irrational, no finite extension attains it, since every $x_e/\log\ell$ there is rational.
+
+For three unit lengths the minimum over the ground field alone is
+\[
+ 2\log 2+\log(1+\ell^{-\lambda})>3\log(1+\ell^{-\lambda/3}).
+\]
+Indeed each $x_e/\log\ell$ is then a nonnegative integer and at least one is positive. Two identities and the wire attain the left side. A cube root of $\ell$ suffices for the right side. This obstruction concerns discrete bond factorizations. In \eqref{one} the continuous length optimization has already been performed.
+
+\paragraph{Uniform increase.}
+Let $M$ be a nonzero linear map on the sites, with coefficient tensor $C_M$ grouped by site, each input dual paired with its local output. Allow arbitrary local spectator spaces and put $\widetilde M=M\otimes I$. At a finite place,
+\[
+ \sup_{X\ne0,\ \mathrm{spectators}}\big[P_v(\widetilde M X)-P_v(X)\big]=P_v(C_M).
+\]
+Indeed local evaluations are contractions in the maximum norm, so product equality gives the upper bound. Input a product of local unnormalized identity pairs between inputs and spectators. Its price is zero and the output is $C_M$. For a number-field map this gives an upper bound $H(C_M)+\lambda\log\norm M_{\op,v}$. The complex increase bound is in \cite{tree}. Spectator-only vertices have identity factors and may be dropped from $C_M$ by local inclusion and projection.
+
+\paragraph{Scope.}
+The two-site and geometric laws have extensive precedents \cite{cvz,vz,zhou,adelic}. The point here is the explicit finite-place optimization and comparison with the complex tree formula, including a one-law support description for matched internal bases. The argument relies on the earlier paper proofs \cite{filtered,tree}. It gives no theorem for crossing cuts, and no new proof of tensor semistability. It leaves open whether the deterministic values on a line are forced by the planar axioms.
+
+\begin{thebibliography}{9}\small
+\bibitem{adelic} OpenAI, \href{https://github.com/openai/math/blob/main/preprints/Adelic-comparison-for-tensors-and-Hodge-filtrations-December-11-2026/build/main.tex}{Adelic comparison for tensors and Hodge filtrations}, theorem labelled \texttt{thm:Aprices}.
+\bibitem{barez} S. Barez, \href{https://hexagonmath.org/pdf/2612.01299v1}{Tensor semistability and asymptotic slice rank over arbitrary fields}, especially Sections 2--5.
+\bibitem{cy} H. Chen and Y. Yuan, \href{https://arxiv.org/abs/2611.28474}{On the tensor product of semistable Hermitian adelic vector bundles over an adelic curve}, Theorem 1.2 and Corollary 7.3.
+\bibitem{cvz} M. Christandl, P. Vrana and J. Zuiddam, \href{https://arxiv.org/abs/1709.07851}{Universal points in the asymptotic spectrum of tensors}.
+\bibitem{vz} P. Vrana and J. Zuiddam, \href{https://arxiv.org/abs/2611.34664}{The asymptotic spectrum of tensors is connected}, Theorem 6.8.
+\bibitem{zhou} H. Zhou, \href{https://arxiv.org/abs/2611.38525}{Asymptotic spectral geometry and the complexity of tensors}.
+\bibitem{filtered} \href{https://github.com/kasper0406/math/tree/main/preprints/Filtered-tensor-products-and-finite-place-prices-December-12-2026}{Filtered tensor products and finite-place prices}, AI-assisted research note, 12 December 2026.
+\bibitem{tree} \href{https://github.com/kasper0406/math/tree/main/preprints/Tree-prices-and-coherent-routing-December-12-2026}{Tree prices and coherent routing}, AI-assisted research note, 13 December 2026.
+\end{thebibliography}
+\end{document}
