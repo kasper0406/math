@@ -2,6 +2,8 @@
 
 ## 13 December 2026
 
+Proved [local and global equivalence](lean/docs/006.md#all-coordinates-of-a-fixed-network) in Lean for arbitrary changes of coordinates at every bond endpoint of a fixed loop-free network with divisible log value group.
+
 Added a [Gaussian sign prediction example](preprints/Square-prices-and-hypergraph-elimination-December-13-2026/gaussian-signs.md) on the limits of interpreting the square rank threshold as a compression rule. The example has a paper proof and small numerical checks.
 
 Extended the [Smith formalization](lean/docs/006.md) through square diagonalization, uniqueness, power sums, the two-ended first variation and the local-to-global inequality for a common coordinate chart. A separate [mixed-basis theorem](lean/SmithMixed.lean) assumes separation of the charged support. The general tree product and adelic comparison remain paper proofs.

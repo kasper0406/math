@@ -37,7 +37,7 @@ The paper uses the [filtered product theorem](../Filtered-tensor-products-and-fi
 
 ## Reproduction and limits
 
-Run the [five Python scripts](checks/README.md) with assertions enabled. They check exact finite instances, including 1,728 changes of basis, a weighted Hall test covering 5,234,728 adapted basis pairs over the two-element field, 600 derivative cases, a product-formula example and two negative controls. These computations cannot exclude every improvement over all extensions. The [Lean development](../../lean/docs/006.md) checks square Smith diagonalization, the two-ended first variation, a minimum bound in a common coordinate chart and a restricted mixed-basis theorem. General tree additivity and adelic comparison remain paper proofs.
+Run the [five Python scripts](checks/README.md) with assertions enabled. They check exact finite instances, including 1,728 changes of basis, a weighted Hall test covering 5,234,728 adapted basis pairs over the two-element field, 600 derivative cases, a product-formula example and two negative controls. These computations cannot exclude every improvement over all extensions. The [Lean development](../../lean/docs/006.md) checks square Smith diagonalization, the two-ended first variation, local and global optimality over arbitrary invertible changes on a fixed loop-free network with divisible log value group and a restricted mixed-basis theorem. General tree additivity and adelic comparison remain paper proofs.
 
 To rebuild the PDF, run the following in this directory.
 

@@ -17,5 +17,7 @@ roots = [
   "SquarePhase", "SmithGap", "SmithPivot", "SmithCompound",
   "SmithMax", "SmithReduction", "SmithPrefix", "SmithReductionSort",
   "SmithReductionSpectrum", "SmithVariation", "SmithTangent", "SmithEdge",
-  "SmithChart", "SmithEndpoints", "SmithMixed"
+  "SmithChart", "SmithEndpoints", "SmithMixed",
+  "SmithGauge", "SmithGaugeSite", "SmithGaugeTime", "SmithGaugeNetwork",
+  "SmithGaugeDense"
 ]

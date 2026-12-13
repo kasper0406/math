@@ -33,6 +33,7 @@ lake env lean SquareProjection.lean
 lake env lean SquarePhase.lean
 lake env lean SmithGap.lean
 lake env lean SmithChart.lean
+lake env lean SmithGaugeDense.lean
 lake env lean SmithEndpoints.lean
 lake env lean SmithMixed.lean
 ```
