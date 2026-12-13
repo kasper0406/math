@@ -21,5 +21,9 @@ roots = [
   "SmithGauge", "SmithGaugeSite", "SmithGaugeTime", "SmithGaugeNetwork",
   "SmithGaugeDense", "SmithGaugeExtension",
   "GrowthRank", "GrowthExact", "GrowthCompact", "GrowthGap", "GrowthTranspose",
+  "GrowthAlignment", "GrowthAligned", "GrowthSpan", "GrowthCut", "GrowthSum",
+  "GrowthError", "GrowthQuantitative", "GrowthRobust", "GrowthFrame",
+  "GrowthProjection", "GrowthOverlap", "SmithGaugeFinite", "SmithContraction",
+  "SmithOrbit", "SmithCostBound", "SmithProduct",
   "Certificates"
 ]

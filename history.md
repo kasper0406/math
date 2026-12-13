@@ -2,6 +2,10 @@
 
 ## 13 December 2026
 
+Verified [a quantitative growth gap and two error tradeoffs](lean/docs/010.md) in Lean, including the polynomial implication at a product budget with fourth power at most $L n^9$. The exact gap improves the earlier linear coefficient from $8$ to $6$. Verified [additional covariance lemmas](lean/docs/009.md) separately.
+
+Verified [contraction, finite-stage infima and tensor subadditivity](lean/docs/006.md#contraction-and-finite-stages) for fixed networks. The unrestricted reverse inequality is still open in Lean.
+
 Added [complete Lean proofs](lean/docs/009.md) of strict and robust growth gaps at a fixed product budget. Added partial transpose identities and a conditional scalar estimate as separate intermediate lemmas. Added [guarded axiom reports](lean/Certificates.lean).
 
 Verified [transport of network costs and descent of optimality certificates](lean/docs/006.md#isometric-extensions) along isometric field embeddings.

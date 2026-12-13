@@ -178,14 +178,11 @@ private theorem sum_active (p : τ → Prop) [DecidablePred p] {E : Type*} [AddC
   rwa [sum_eq_zero (s := univ) (f := fun t : {x // ¬p x} => f t)
       (fun t _ => hf t t.property),add_zero] at e
 
-/-- Any exact bilinear multiplication formula using fewer than n³ terms
-strictly exceeds classical Euclidean coefficient growth. The factors
-can have arbitrary scales and zero summands are allowed. -/
-theorem strict (A B C : τ → Matrix ι ι 𝕜)
-    (hid : ∑ t, term (A t) (B t) (C t) = 1)
-    (hr : Fintype.card τ < Fintype.card ι ^ 3) :
-    (Fintype.card ι : ℝ)^3 < ∑ t, ‖A t‖ * ‖B t‖ * ‖C t‖ := by
-  classical
+theorem dropZeros (A B C : τ → Matrix ι ι 𝕜)
+    [DecidablePred fun t => A t ≠ 0 ∧ B t ≠ 0 ∧ C t ≠ 0] :
+    let p t := A t ≠ 0 ∧ B t ≠ 0 ∧ C t ≠ 0
+    (∑ t : Subtype p, term (A t) (B t) (C t)) = ∑ t, term (A t) (B t) (C t) ∧
+    (∑ t : Subtype p, ‖A t‖ * ‖B t‖ * ‖C t‖) = ∑ t, ‖A t‖ * ‖B t‖ * ‖C t‖ := by
   let p := fun t => A t ≠ 0 ∧ B t ≠ 0 ∧ C t ≠ 0
   have ht := sum_active p (fun t => term (A t) (B t) (C t)) (by
     intro t h
@@ -204,6 +201,18 @@ theorem strict (A B C : τ → Matrix ι ι 𝕜)
     · simp [hb]
     have hc : C t = 0 := Classical.byContradiction fun hc => h ⟨ha,hb,hc⟩
     simp [hc])
+  exact ⟨ht,hg⟩
+
+/-- Any exact bilinear multiplication formula using fewer than n³ terms
+strictly exceeds classical Euclidean coefficient growth. The factors
+can have arbitrary scales and zero summands are allowed. -/
+theorem strict (A B C : τ → Matrix ι ι 𝕜)
+    (hid : ∑ t, term (A t) (B t) (C t) = 1)
+    (hr : Fintype.card τ < Fintype.card ι ^ 3) :
+    (Fintype.card ι : ℝ)^3 < ∑ t, ‖A t‖ * ‖B t‖ * ‖C t‖ := by
+  classical
+  let p := fun t => A t ≠ 0 ∧ B t ≠ 0 ∧ C t ≠ 0
+  obtain ⟨ht,hg⟩ := dropZeros A B C
   rw [← hg]
   exact strict_of_nonzero (fun t : Subtype p => A t) (fun t => B t) (fun t => C t)
     (fun t => t.property) (ht.trans hid) (lt_of_le_of_lt (Fintype.card_subtype_le p) hr)

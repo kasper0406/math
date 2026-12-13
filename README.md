@@ -6,8 +6,8 @@ AI-assisted research notes with proofs, source files and reproducible checks. Ea
 
 The [verification file](lean/Certificates.lean) checks axiom reports and displays theorem statements. [Build and replay instructions](lean/README.md) use the pinned toolchain.
 
-* [Matrix multiplication at fixed product count](lean/docs/009.md) proves a strict growth gap for exact multiplication and a uniform positive margin for sufficiently accurate formulas at each fixed size and budget below the classical count. The proof gives no asymptotic rate.
-* [Smith costs on a fixed network](lean/docs/006.md#all-coordinates-of-a-fixed-network) proves a local criterion for global optimality over fields with divisible log value groups. [Transport along isometric field embeddings](lean/docs/006.md#isometric-extensions) also gives descent of a certificate to a ground field. The full tree price remains partially formalized.
+* [Quantitative growth and coefficient error](lean/docs/010.md) proves $\Gamma\ge n^3+n^3/(256\sqrt R)$ for exact real or complex matrix multiplication with $n\ge1$ and $2R\le n^3$. It also gives explicit tradeoffs for approximate formulas. [Fixed-budget growth](lean/docs/009.md) includes the qualitative argument for every $R<n^3$.
+* [Smith costs on a fixed network](lean/docs/006.md#all-coordinates-of-a-fixed-network) proves a local criterion for global optimality over fields with divisible log value groups. [Contraction and finite stages](lean/docs/006.md#contraction-and-finite-stages) gives boundedness and approximation over finite extensions. [Grouped products](lean/docs/006.md#tensor-products-of-fixed-networks) gives subadditivity and a local test for equality when both input minima are attained. The full tree price remains partially formalized.
 
 ## Catalogue
 
