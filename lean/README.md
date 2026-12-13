@@ -32,6 +32,9 @@ lake env lean SquareFibre.lean
 lake env lean SquareProjection.lean
 lake env lean SquarePhase.lean
 lake env lean SmithGap.lean
+lake env lean SmithChart.lean
+lake env lean SmithEndpoints.lean
+lake env lean SmithMixed.lean
 ```
 
 The version files pin [Lean 4.34.1](https://github.com/openai/math/blob/main/lean/lean-toolchain) and [Mathlib `d13f23b723b8`](https://github.com/leanprover-community/mathlib4/commit/d13f23b723b8a846827a245b89c10fc7d3f11612), matching the [OpenAI math manifest](https://github.com/openai/math/blob/main/lean/lake-manifest.json). The modules can also be checked directly with Lean when the compiled dependencies are on `LEAN_PATH`. The axiom reports in these files use only `propext`, `Classical.choice` and `Quot.sound`. No external comparator run is claimed.

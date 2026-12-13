@@ -9,4 +9,13 @@ rev = "d13f23b723b8a846827a245b89c10fc7d3f11612"
 
 [[lean_lib]]
 name = "MatrixGrowth"
-roots = ["Growth", "Grid", "Price", "Ballot", "WeightedFiltration", "PathBalance", "Routing", "Compression", "Recall", "TreeSmith", "Square", "SquareRate", "SquareBinary", "SquareSelection", "SquareFibre", "SquareProjection", "SquarePhase", "SmithGap"]
+roots = [
+  "Growth", "Grid", "Price", "Ballot",
+  "WeightedFiltration", "PathBalance", "Routing", "Compression",
+  "Recall", "TreeSmith", "Square", "SquareRate",
+  "SquareBinary", "SquareSelection", "SquareFibre", "SquareProjection",
+  "SquarePhase", "SmithGap", "SmithPivot", "SmithCompound",
+  "SmithMax", "SmithReduction", "SmithPrefix", "SmithReductionSort",
+  "SmithReductionSpectrum", "SmithVariation", "SmithTangent", "SmithEdge",
+  "SmithChart", "SmithEndpoints", "SmithMixed"
+]
