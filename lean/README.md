@@ -7,6 +7,7 @@
 * [005. Noisy recall at a random read time](docs/005.md)
 * [006. Smith costs on trees and adelic comparison](docs/006.md)
 * [007. A four-party restriction rate determined by the Euclidean square](docs/007.md)
+* [008. Square prices and hypergraph elimination](docs/008.md)
 
 With Elan installed, run the following commands in this directory.
 
@@ -24,6 +25,13 @@ lake env lean PathBalance.lean
 lake env lean Recall.lean
 lake env lean TreeSmith.lean
 lake env lean Square.lean
+lake env lean SquareRate.lean
+lake env lean SquareBinary.lean
+lake env lean SquareSelection.lean
+lake env lean SquareFibre.lean
+lake env lean SquareProjection.lean
+lake env lean SquarePhase.lean
+lake env lean SmithGap.lean
 ```
 
 The version files pin Lean and Mathlib 4.19.0. The modules can also be checked directly with Lean when the compiled dependencies are on `LEAN_PATH`. The axiom reports in these files use only `propext`, `Classical.choice` and `Quot.sound`. No external comparator run is claimed.

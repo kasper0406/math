@@ -1,0 +1,230 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,lmodern,microtype}
+\usepackage[T1]{fontenc}
+\usepackage{xcolor}
+\definecolor{ink}{RGB}{16,65,101}
+\usepackage[colorlinks=true,urlcolor=ink,linkcolor=ink,citecolor=ink,pdftitle={Square prices and hypergraph elimination}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\bo}{\boxtimes}
+\newcommand{\Sg}{\mathcal S}
+\newcommand{\D}{\Delta}
+\newcommand{\R}{\mathbb R}
+\newcommand{\cat}{\mathrm{CAT}(0)}
+\newcommand{\co}{\operatorname{conv}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\per}{\operatorname{per}}
+\raggedbottom
+\begin{document}
+\begin{center}
+{\small\color{ink}\textsc{Research note \quad / \quad 13 December 2026}}\\[10pt]
+{\LARGE\bfseries Square prices and hypergraph elimination}\\[6pt]
+{\large Simultaneous projection of shared labels and a rank constraint}\\[8pt]
+{\small AI-assisted preprint. Proofs for review. No priority claim.}
+\end{center}
+\begin{abstract}
+Does prescribing the wire distances of a Euclidean square determine a spectral point? We prove agreement on a class of asymptotic optimization problems. For a network of shared indices with four terminals, the best log price per copy after contracting the auxiliary parties is the minimum of a sum of planar half-perimeters. The key step is one projection controlling all shared-label prices at once, extending the graph elimination argument of Zhou for this boundary. For matrices with duplicated row and column indices this gives an exact rank-constrained capacity with a breakpoint at rank exponent $1/\sqrt2$. We also give a planar reduction for individual lower prices and convergent bounds for general tensors. Uniqueness for all tensors remains open here.
+\end{abstract}
+
+\section{What is fixed}
+Work over any field $k$, using natural logarithms. A spectral point $F$ is a nonnegative function on tensors at a fixed set of parties, monotone under local linear maps, multiplicative under products grouped by party, additive under direct sums with separate blocks at every party, and normalized on zero and one. Put $H=\log F$, with value $-\infty$ at zero. Let $\D_I(q)$ share one $q$-valued index at the parties in $I$, with scalar factors elsewhere. Write $\delta(I)=H(\D_I(2))/\log2$. Then $H(\D_I(q))=\delta(I)\log q$ by comparison of powers. In particular a pair gives a wire with distance $\delta(ij)$.
+
+Let $\Sg$ consist of all points with wire distances of the square $Q=[0,1/2]^2$ on the four cyclically ordered terminals $A,B,C,D$. These points exist by \cite{eu}. Their set is compact in the pointwise topology. Write
+\[
+ W(P)=\tfrac12\per(\co P)
+\]
+for a finite planar set $P$, counting a segment twice in the perimeter. Thus $W(Q)=1$ by the convention of taking its vertices. For prices at unit side length multiply all normalized log prices by two. This paper concerns geometric prices, with no positive local arithmetic parameter.
+
+Take a finite hypergraph with the four terminals and any number of auxiliary parties. Each hyperedge $e$ carries an independent shared label of dimension $q_e\ge1$. Write $U=\bo_e\D_e(q_e)$. For any $F\in\Sg$ define
+\[
+ \beta_F(U)=\sup_{n\ge1,\ell}\frac1n\log F\big(\ell(U^{\bo n})\big).
+\]
+Here $\ell$ takes one arbitrary linear functional at each auxiliary party, which may mix all copies there. The terminal parties receive the remaining tensor.
+
+\begin{theorem}\label{main}
+Fix the terminal positions at the corners of $Q$. For every $F\in\Sg$,
+\begin{equation}\label{form}
+ \beta_F(U)=\min_{p_i\in Q\ {\rm for\ auxiliary}\ i}
+  \sum_e (\log q_e)\, W(\{p_i:i\in e\}).
+\end{equation}
+The same formula applies to finite expressions made from shared labels by grouped products and fully labelled direct sums, replacing the objective by the corresponding sums and log-sums of exponentials. One common placement is used throughout.
+\end{theorem}
+
+For edges of size two this is Zhou's metric network elimination theorem \cite[Theorem 3.19]{zhou}. For larger edges a metric projection only controls the wires. A shared label requires a simultaneous inequality for entire subsets. The minimum in \eqref{form} is a convex optimization on a compact set. Indeed the perimeter is an integral of projection lengths, each a maximum minus a minimum of linear forms. For a polygon the formula follows by summing absolute projected edge lengths, twice the length of the projection, and integrating over directions. Log-sum-exp is increasing and convex.
+
+\section{The flat patch}
+We state the inputs to the proof. By \cite[Sections 2--5]{eu} and \cite[Theorems 3.14 and 3.15]{zhou}, prices can be studied in a geodesic $\cat$ spectral space. All fixed tensor prices are convex along simultaneous constant-speed geodesics. The shared label is monotone under adding points. Adding a point $z$ when copies are already at $a,b$ costs at most
+\begin{equation}\label{copy}
+ \tfrac12(d(a,z)+d(z,b)-d(a,b))
+\end{equation}
+in $\delta$ units. The function $\delta$ is submodular on intersecting sets. All these assertions apply with coincident sites by grouping indices. The exact extension theorem \cite{ext} identifies $\beta_F(U)$ with the minimum of $\log\widehat F(U)$ over spectral extensions preserving $F$ on padded terminal tensors. These extensions have $\delta(\mathrm{all})=\delta(ABCD)=1$.
+
+The four terminals span an isometric Euclidean square in every such realization. Indeed the squared quadrilateral inequality is tight. Applying the squared midpoint bound to the diagonals shows that their midpoints coincide. In each triangle of three corners, the opposite corner thus attains its Euclidean comparison distance to the diagonal midpoint. The median divides that triangle into two triangles with right comparison angles at the midpoint. The two actual angles there sum to at least a straight angle, so both comparisons are tight. The flat triangle lemma makes the two halves flat and hence gives equality at a base vertex of the original triangle as well. Applying the lemma again shows that the four corner angles are right angles, so the flat quadrilateral theorem gives the square \cite[II.2.9 and II.2.11]{bh}.
+
+\begin{lemma}\label{flat}
+On every finite subset of this square, $\delta=W$.
+\end{lemma}
+\begin{proof}
+A point of the convex hull can be inserted for free by convexity in its position and free duplication at the given sites. Thus the value depends only on the convex hull. Inserting vertices into a cyclic tour by \eqref{copy}, starting with a segment traversed twice, gives the half-perimeter upper bound. Equality holds on $Q$ by normalization. If a straight cut splits a convex polygon $K$ with equality into $K_1,K_2$ with common chord $J$, include the chord endpoints in both lists. Then
+\[
+ W(K)+|J|\le\delta(K_1)+\delta(K_2)
+ \le W(K_1)+W(K_2)= W(K)+|J|.
+\]
+Here the first inequality uses intersecting submodularity, and any extra points on the chord are free. Equality propagates to both pieces. Successive cuts give any inscribed convex polygon. Segments and points follow directly.
+\end{proof}
+
+\section{One projection for all the labels}
+\begin{lemma}\label{proj}
+Given the terminal square and finitely many sites $y_i$ in any same-scale extension, there are planar points $p_i$ in $Q$ fixing the terminals, such that for every nonempty $I$
+\[
+ W(\{p_i:i\in I\})\le\delta(\{y_i:i\in I\}).
+\]
+\end{lemma}
+\begin{proof}
+On the interior of the flat square take
+$f_i(x)=d(x,y_i)^2/2$. These functions are convex and locally Lipschitz. Choose a common differentiability point $o$ by almost-everywhere differentiability. Set $v_i=-\nabla f_i(o)$, $p_i=o+v_i$. These definitions fix all sites already on the square. For now allow $p_i$ anywhere in the plane.
+
+Fix $I$. If the convex hull of its $v_i$ is a point, the claim holds. Otherwise keep one representative of each extreme vertex, relabelled cyclically $v_1,\ldots,v_k$, and put $W=W(\{v_i\})$. Dropping sites only decreases $\delta$. For a segment take the two vertices in a tour going both ways.
+
+For small $\epsilon>0$ put $q_i=o+\epsilon v_i$ and $s=\epsilon^2$. Let $z_i$ be at fraction $s$ on the segment from $q_i$ to $y_i$. For any fixed unit vector $u$ and fixed $l>0$, set $a=q_i+\epsilon l u$. All planar comparison points used below are inside the patch for small $\epsilon$. We have
+\begin{equation}\label{dis}
+ d(z_i,a)\le \epsilon l-s\langle v_i,u\rangle+o(s).
+\end{equation}
+Indeed, writing $D=d(z_i,a)$, the squared $\cat$ comparison gives
+\[
+ D^2\le(1-s)(\epsilon l)^2+2s(f_i(a)-f_i(q_i))+2s^2 f_i(q_i).
+\]
+Differentiability gives $f_i(a)-f_i(q_i)=-\epsilon l\langle v_i,u\rangle+o(\epsilon)$. Use $D\le x+(D^2-x^2)/(2x)$ with $x=\epsilon l$. The last squared term contributes $O(s^2/\epsilon)=o(s)$. Only finitely many directions are needed.
+
+Let $L_z$ be the length of the tour through the $z_i$. For a consecutive pair $i,j$ write $u=(v_j-v_i)/|v_j-v_i|$. Extend its flat segment outwards to $q_i-\epsilon u$ and $q_j+\epsilon u$. The distance between these two fixed comparison points, minus the two endpoint distances estimated by \eqref{dis}, gives
+\[
+ d(z_i,z_j)\ge \epsilon |v_j-v_i|+
+     s\langle v_j-v_i,u\rangle+o(s).
+\]
+In particular $L_z\ge 2\epsilon W+2sW+o(s)$. This uses the triangle inequality even though the moving points need not be planar.
+
+Now choose a strict supporting line at each $v_i$ meeting the hull only there. On it put two anchors $v_i\pm l_i u_i$, for sufficiently small fixed $l_i>0$ and unit tangent $u_i$. They form a convex polygon in this cyclic order, choosing the sign order within each pair appropriately. Indeed for small lengths each pair is an exposed edge, since all other anchors are strictly on its inner side. The pairs retain the cyclic order about any interior point. For a segment take perpendicular supporting lines at its ends, giving a rectangle.
+Scale all anchors by $\epsilon$ about the origin and translate by $o$. Let $L_a$ denote their polygon perimeter. Insert $z_i$ between its two anchors, forming a tour of length $L_+$. The two applications of \eqref{dis} at each pair have opposite linear terms. Thus
+\[
+ L_+\le L_a+o(s).
+\]
+Starting instead with the $z$ tour, insert the anchors into its gaps to get that very same tour. By \eqref{copy} the increments telescope. Lemma~\ref{flat} and monotonicity now give
+\[
+ \tfrac12 L_a\le\delta(\{z_i\}\cup\{\text{anchors}\})
+ \le\delta(\{z_i\})+\tfrac12(L_+-L_z).
+\]
+Consequently $\delta(\{z_i\})\ge\epsilon W+sW+o(s)$. Convexity bounds the same quantity above by $(1-s)\epsilon W+s\delta(\{y_i\})$. Divide the difference by $s$ and let $\epsilon$ tend to zero to get $\delta(\{y_i\})\ge W$.
+
+The construction of $p_i$ was independent of $I$. Apply the result to all sites. Their projected convex hull contains $Q$ and has half-perimeter at most one. A strict enlargement strictly increases width, by strict increase of projection length on an open set of directions. Thus all $p_i$ lie in $Q$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+For any extension, Lemma~\ref{proj} gives a single placement with objective bounded by its log price. Conversely place all auxiliary parties in the original square patch. By Lemma~\ref{flat} these give extensions with exactly the displayed objective, since the total scale remains one. Take the minimum and use the exact extension theorem. Products and fully labelled sums propagate the inequalities by monotonicity of addition and log-sum-exp.
+\end{proof}
+
+\section{A sharp rank constraint for copied matrices}
+For a matrix $M$ define the four-party tensor
+\[
+ C_M=\sum_{i,j} M_{ij}\,e_i^A\otimes e_i^B\otimes e_j^C\otimes e_j^D.
+\]
+Thus equal labels sit on opposite sides $AB$ and $CD$ respectively. This is the matrix construction of \cite{fourier} after permuting the site names.
+For $d\ge2$ an integer and $\rho\ge0$, let
+\[
+ B_F(\rho)=\lim_{n\to\infty}
+ \frac{\sup\{\log F(C_M):M\in k^{d^n\times d^n},\ 1\le\rank M\le d^{n\rho}\}}
+ {n\log d}.
+\]
+\begin{theorem}\label{rank}
+For every $F\in\Sg$ the limit exists, and
+\[
+ B_F(\rho)=
+ \begin{cases}
+ (1+\rho+\sqrt{1-\rho^2})/2,&0\le\rho\le1/\sqrt2,\\
+ (1+\sqrt2)/2,&\rho\ge1/\sqrt2.
+ \end{cases}
+\]
+The right side also bounds $\log F(C_M)/\log N$ from above at every finite dimension $N\ge2$ with $\rank M\le N^\rho$. No assertion of equality for each such $M$ is intended.
+\end{theorem}
+\begin{proof}
+First take $\rho=a/b$ rational with integers $a\ge0,b\ge1$. Use auxiliary sites $P,R$, labels of size $d^b$ on $ABP$ and $CDR$, and a wire of size $d^a$ on $PR$. On $j$ copies the two auxiliary functionals supply precisely factorizations $M=UV^{\mathsf T}$ through dimension $d^{aj}$ for matrices of side $d^{bj}$. By Theorem~\ref{main}, the answer per $b\log d$ is
+\[
+ \min_{P,R\in Q}\{W(ABP)+W(CDR)+\rho|P-R|\}.
+\]
+Take $AB$ as the bottom side. Average over left-right reflection and top-bottom reflection with exchange of $P,R$. Convexity allows a symmetric optimum. Thus $P=(1/4,x/4)$, $R=(1/4,1/2-x/4)$, with $0\le x\le2$. Values above one cannot improve the objective, since replacing $x$ by $2-x$ decreases both triangle terms while preserving the wire. The minimum becomes
+\[
+ \frac12\left(1+\min_{0\le x\le1}
+ \{\sqrt{1+x^2}+\rho(1-x)\}\right).
+\]
+Differentiation gives the unique scalar minimizer $\rho/\sqrt{1-\rho^2}$ up to the breakpoint, and one thereafter. This gives the formula.
+
+At any finite size $N$ one may use the same upper construction inside the square with label dimensions $N,N$ and wire dimension $\rank M$. This gives the finite bound. For fixed real $\rho$ the numerator defining the limit is superadditive in $n$ by Kronecker products, so its normalized limit is its supremum and equals the limit on any subsequence of multiples of $b$. The rational case therefore applies. Approximate real $\rho$ by rationals using monotonicity and continuity of the formula.
+\end{proof}
+
+For example, at rank budget $N^{3/5}$ the capacity is $6/5$. The unrestricted capacity is already reached at exponent $1/\sqrt2$, strictly below full rank. The unrestricted upper bound and equality for character tables in a homogeneous spectral plane are in \cite{fourier}. The distinction here is the budget on matrix rank, including over fields without available character tables.
+
+\paragraph{One sequence for all square points.}
+The capacity can be witnessed uniformly, without knowing which spectral point is used. We detail this because equality of the suprema in Theorem~\ref{rank} alone does not interchange a minimum with a maximum.
+
+For each $n$ let $m_n(F)$ denote the numerator in Theorem~\ref{rank}. Given any $\epsilon>0$, for each $F$ choose a block size and matrix giving normalized value above the limit minus $\epsilon$. The same strict inequality holds on a neighborhood. Take a finite subcover by compactness. At each sufficiently large $n$, powers of each of these finitely many matrices, padded by zeros to side $d^n$, incur only bounded rounding loss. This proves uniform convergence of $m_n(F)/(n\log d)$.
+
+For an explicit sequence use the power-span method of Kaski and Micha\l ek \cite{km}. Fix $\rho>0$. Write $N=d^n$, $h=N^4$, and choose matrices $M_i$ of the allowed size and rank whose $h$th Kronecker powers form a basis for the span of all such powers. Their count $J$ is at most $(h+1)^{N^2}$ by entry multiplicities. One can enumerate a grid in the two factors $U,V$ with inner dimension $\lfloor N^\rho\rfloor$. Use $h+1$ distinct field elements or the whole field if smaller. Each coordinate of the power is polynomial of degree at most $h$ separately in each factor variable. Interpolation, or enumeration of the whole field, gives the required span.
+
+Set $M_*=\bigoplus_i M_i^{\otimes h}$ as an ordinary block diagonal matrix. Its copied tensor is the full direct sum. Every eligible powered tensor is a linear combination of the selected powers up to a common regrouping. An ordinary sum is a restriction of the labelled sum, so
+\[
+ h m_n(F)\le \log F(C_{M_*})\le h m_n(F)+\log J .
+\]
+The lower bound uses the whole direct sum to supply any such linear combination. The side and rank of $M_*$ are at most $JN^h$ and $JN^{h\rho}$. Pad to side $d^{n'}$ with
+$n'=hn+\lceil\max(1,1/\rho)\log_d J\rceil$.
+Since $\log J=o(hn)$, both extremal normalized log prices of this sequence tend to the same capacity. At $\rho=0$ the all-ones matrix works directly. The construction can be enormous.
+
+\section{Individual tensors and the remaining uniqueness question}
+\begin{proposition}\label{tangent}
+Every $F\in\Sg$ dominates on $Q$ the prices of a homogeneous translation-invariant spectral plane obtained by shrinking about an interior point. For every tensor the smallest price in $\Sg$ is attained by such a plane. If any tensor's normalized price strictly drops on shrinking, there are continuously many distinct square points.
+\end{proposition}
+\begin{proof}
+Use the flat square patch of $F$. For a finite planar placement $x=(x_i)$ and sufficiently small $t>0$ define
+\[
+ H_t(T;x)=t^{-1} H(T;(o+t(x_i-o))_i).
+\]
+For nonzero $T$ this is nondecreasing in $t$ by convexity and the value zero at a common site. It is nonnegative and locally bounded, so the limit as $t\downarrow0$ exists. By Lemma~\ref{flat} the scale after division by $t$ is exactly $W$ at each nontrivial placement. Thus pointwise limits preserve the spectral laws on every finite set. The limit is jointly convex, homogeneous about $o$, and invariant under translations by convexity and the uniform bound from sending each leg from the first site. This is the small-scale version of the argument of \cite[Section 5]{eu} applied to a bounded patch.
+
+On the original four sites, $0<t\le1$ gives points in $\Sg$ after rescaling, with $t=1$ the original point. The path is continuous for each tensor by the movement bound and the limit just proved. Apply it to a minimizer, which exists by compactness. Any strict decrease on any test gives an interval of different evaluations.
+\end{proof}
+
+\paragraph{A pointwise consequence.}
+Suppose $M$ is a full character table of an abelian group of order $N$ invertible in $k$, with the characters available over $k$. Then every square point has
+\[
+ \log F(C_M)=\tfrac12(1+\sqrt2)\log N.
+\]
+Indeed pass if needed to an algebraic closure preserving the original spectral evaluations \cite[Section 2]{eu}. The limit plane in Proposition~\ref{tangent} satisfies the hypotheses used in the character-table proof of \cite{fourier}, including the copying inequality and closed spectral sublevels. That proof gives the lower value on the plane. The finite upper bound in Theorem~\ref{rank} gives the reverse inequality. This is an application of the existing Fourier theorem. A permutation matrix of the same size instead gives the full shared label, of log value $\log N$.
+
+\paragraph{Finite bounds for an arbitrary tensor.}
+For a countable effectively presented field with decidable equality the following hierarchy is independent of the geometry proof. Enumerate four-tensor arrays $T$ and real variables $f_T$ in $[1,m_T]$ for nonzero $T$, where $m_T$ is the product of the dimensions, and set $f_0=0$. A sum of elementary tensors gives this upper bound. Enforce normalization, all direct-sum and product equations, and monotonicity for each tuple of local linear maps. Include isomorphic representatives, dimension changes and zero maps in the enumeration. At stage $j$ impose the first $j$ constraints together with nested rational enclosures of width tending to zero for the six binary wire values $2^{d_{ij}}$. Include the desired test variable from the start.
+
+Each finite system is compact semialgebraic with rational coefficients. Real quantifier elimination gives its extreme test values to arbitrary precision. Their intervals decrease by inclusion and converge to the exact minimum and maximum on $\Sg$. Indeed in the product of all coordinate intervals the nested closed feasible sets intersect in precisely $\Sg$. Intersecting also with a closed test bound and using compactness proves convergence of both extrema. The same construction recovers finite joint ranges by imposing further closed rational tests. This gives a terminating algorithm for any requested precision on a test known to have equal extrema, by waiting for a sufficiently small outer interval. It gives no general stopping rule for detecting a positive limiting gap. Over $\mathbb Q(i)$ all tensor and scalar data in the enumeration are effective.
+
+\paragraph{A second criterion.}
+For the comparison tensors $X,Y$ of \cite{rate}, let
+$g(F)=\log F(Y)-\log F(X)$ and
+$\eta=\log(1+2^{1+\sqrt2})-\log6$. On the full four-party spectrum the maximizers of $g$ are exactly $\Sg$. For $h(F)=\log F(T)$, put
+\[
+ C_n(h)=\max\{0,\max_F(ng(F)+h(F))\}.
+\]
+The intervals $[n\eta-C_n(-h), C_n(h)-n\eta]$ are nested, contain all square values and converge to their extremal interval by compactness. Indeed each centered upper bound is the maximum of $-n\eta$ and the supremum of $h-n(\eta-g)$. Its limit follows by compactness of the joint range of $(g,h)$. Apply this also to $-h$. Thus the fibre is a singleton exactly when the limiting widths vanish for every tensor. The companion Lean files prove these compact optimization implications with the explicit scalar gap, assuming the metric constraints and a square witness.
+
+Neither hierarchy proves that all widths vanish. In particular \eqref{form} fixes the best regularized contraction value, while a specified contraction can have smaller value. The arithmetic Smith formula on trees and the question of selecting finite-place prices on a square are separate problems.
+
+\newpage
+\begin{thebibliography}{9}\small
+\bibitem{eu} OpenAI, \href{https://github.com/openai/math/tree/main/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026}{Euclidean geometry in the asymptotic spectrum of tensors}.
+\bibitem{ext} OpenAI, \href{https://github.com/openai/math/blob/main/preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026/build/prices.tex}{The matrix multiplication exponent is nine fourths}, exact price extension.
+\bibitem{zhou} H. Zhou, \href{https://arxiv.org/abs/2611.38525v3}{Asymptotic spectral geometry and the complexity of tensors}, version 3, Theorems 3.14, 3.15, 3.19 and Remark 3.21.
+\bibitem{bh} M. Bridson and A. Haefliger, \emph{Metric Spaces of Non-Positive Curvature}, Springer, 1999, Chapter II.2.
+\bibitem{fourier} OpenAI, \href{https://github.com/openai/math/blob/main/preprints/The-logarithmic-exponent-of-finite-Fourier-transforms-November-24-2026/build/geometry.tex}{The logarithmic exponent of finite Fourier transforms}, section on the spectral price of a character table.
+\bibitem{km} P. Kaski and M. Micha\l ek, \href{https://doi.org/10.4230/LIPIcs.ITCS.2025.64}{A universal sequence of tensors for the asymptotic rank conjecture}, ITCS 2025.
+\bibitem{rate} \href{https://github.com/kasper0406/math/tree/main/preprints/A-four-party-restriction-rate-determined-by-the-Euclidean-square-December-13-2026}{A four-party restriction rate determined by the Euclidean square}, AI-assisted research note, 13 December 2026.
+\end{thebibliography}
+\end{document}

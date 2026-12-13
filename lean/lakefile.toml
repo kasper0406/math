@@ -9,4 +9,4 @@ rev = "v4.19.0"
 
 [[lean_lib]]
 name = "MatrixGrowth"
-roots = ["Growth", "Grid", "Price", "Ballot", "WeightedFiltration", "PathBalance", "Routing", "Compression", "Recall", "TreeSmith", "Square"]
+roots = ["Growth", "Grid", "Price", "Ballot", "WeightedFiltration", "PathBalance", "Routing", "Compression", "Recall", "TreeSmith", "Square", "SquareRate", "SquareBinary", "SquareSelection", "SquareFibre", "SquareProjection", "SquarePhase", "SmithGap"]

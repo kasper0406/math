@@ -1,0 +1,13 @@
+F2 size=2, inner=1, matrices including zero=10
+F2 size=2, inner=2, matrices including zero=16
+F2 size=3, inner=1, matrices including zero=50
+F2 size=3, inner=2, matrices including zero=344
+Exact scalar optima passed for four rational parameters
+rho=0.00000000 x=0.00000000 capacity=1.00000000
+rho=0.25000000 x=0.25819889 capacity=1.10912292
+rho=0.60000000 x=0.75000000 capacity=1.20000000
+rho=0.70000000 x=0.98019606 capacity=1.20707142
+rho=0.70710678 x=1.00000000 capacity=1.20710678
+rho=0.75000000 x=1.00000000 capacity=1.20710678
+rho=1.00000000 x=1.00000000 capacity=1.20710678
+24 anchor-tour estimates passed in Euclidean 3-space

@@ -2,6 +2,8 @@
 
 ## 13 December 2026
 
+Released [Square prices and hypergraph elimination](preprints/Square-prices-and-hypergraph-elimination-December-13-2026/) with simultaneous projection, a sharp asymptotic rank budget for copied matrices and [partial Lean proofs](lean/docs/008.md). Added Lean proofs for [Smith gaps](lean/docs/006.md) and [square rate and selection estimates](lean/docs/007.md).
+
 Released [A four-party restriction rate determined by the Euclidean square](preprints/A-four-party-restriction-rate-determined-by-the-Euclidean-square-December-13-2026/) with an exact rate, a comparison invisible to all tree prices, tradeoffs for retaining shared labels and [partial Lean proofs](lean/docs/007.md).
 
 Released [Smith costs on trees and adelic comparison](preprints/Smith-costs-on-trees-and-adelic-comparison-December-13-2026/) with a four-site example over the Gaussian rationals, a proof for finite weighted trees, obstructions to ground-field optimization and finite attainment, and [partial Lean proofs](lean/docs/006.md).
