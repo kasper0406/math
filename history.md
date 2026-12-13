@@ -2,6 +2,10 @@
 
 ## 13 December 2026
 
+Added [complete Lean proofs](lean/docs/009.md) of strict and robust growth gaps at a fixed product budget. Added partial transpose identities and a conditional scalar estimate as separate intermediate lemmas. Added [guarded axiom reports](lean/Certificates.lean).
+
+Verified [transport of network costs and descent of optimality certificates](lean/docs/006.md#isometric-extensions) along isometric field embeddings.
+
 Proved [local and global equivalence](lean/docs/006.md#all-coordinates-of-a-fixed-network) in Lean for arbitrary changes of coordinates at every bond endpoint of a fixed loop-free network with divisible log value group.
 
 Added a [Gaussian sign prediction example](preprints/Square-prices-and-hypergraph-elimination-December-13-2026/gaussian-signs.md) on the limits of interpreting the square rank threshold as a compression rule. The example has a paper proof and small numerical checks.

@@ -2,6 +2,13 @@
 
 AI-assisted research notes with proofs, source files and reproducible checks. Each note records which statements Lean checks. The notes have not undergone external peer review. Corrections and pointers to earlier work are welcome through issues.
 
+## Lean certificates
+
+The [verification file](lean/Certificates.lean) checks axiom reports and displays theorem statements. [Build and replay instructions](lean/README.md) use the pinned toolchain.
+
+* [Matrix multiplication at fixed product count](lean/docs/009.md) proves a strict growth gap for exact multiplication and a uniform positive margin for sufficiently accurate formulas at each fixed size and budget below the classical count. The proof gives no asymptotic rate.
+* [Smith costs on a fixed network](lean/docs/006.md#all-coordinates-of-a-fixed-network) proves a local criterion for global optimality over fields with divisible log value groups. [Transport along isometric field embeddings](lean/docs/006.md#isometric-extensions) also gives descent of a certificate to a ground field. The full tree price remains partially formalized.
+
 ## Catalogue
 
 | Date | Manuscript | Artifacts |

@@ -19,5 +19,7 @@ roots = [
   "SmithReductionSpectrum", "SmithVariation", "SmithTangent", "SmithEdge",
   "SmithChart", "SmithEndpoints", "SmithMixed",
   "SmithGauge", "SmithGaugeSite", "SmithGaugeTime", "SmithGaugeNetwork",
-  "SmithGaugeDense"
+  "SmithGaugeDense", "SmithGaugeExtension",
+  "GrowthRank", "GrowthExact", "GrowthCompact", "GrowthGap", "GrowthTranspose",
+  "Certificates"
 ]
