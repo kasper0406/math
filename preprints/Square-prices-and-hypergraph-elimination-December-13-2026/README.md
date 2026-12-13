@@ -32,6 +32,8 @@ Copy the row and column of a matrix $M$ to opposite sides of the square, giving 
 
 The finite-size upper bound holds for every matrix. The matching lower bound is an asymptotic statement about the best matrices in the family. A single sequence witnesses the limit uniformly over the square spectral points. The basis enumeration giving that sequence can be very large.
 
+An [exact Gaussian sign prediction example](gaussian-signs.md) shows why the plateau does not imply a universal rank rule for neural network compression.
+
 ## Checklist
 
 * **Proved in the manuscript** — simultaneous projection, hypergraph elimination, the rank curve and uniform witnesses.

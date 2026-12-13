@@ -2,6 +2,8 @@
 
 ## 13 December 2026
 
+Added a [Gaussian sign prediction example](preprints/Square-prices-and-hypergraph-elimination-December-13-2026/gaussian-signs.md) on the limits of interpreting the square rank threshold as a compression rule. The example has a paper proof and small numerical checks.
+
 Extended the [Smith formalization](lean/docs/006.md) through square diagonalization, uniqueness, power sums, the two-ended first variation and the local-to-global inequality for a common coordinate chart. A separate [mixed-basis theorem](lean/SmithMixed.lean) assumes separation of the charged support. The general tree product and adelic comparison remain paper proofs.
 
 Updated the [Lean project](lean/) to Lean 4.34.1 and the Mathlib revision in OpenAI's math library. Added the [inverse rank bound and a concrete rank test](lean/docs/008.md) for the scalar square curve and a [checklist of Smith proof coverage](lean/docs/006.md).
