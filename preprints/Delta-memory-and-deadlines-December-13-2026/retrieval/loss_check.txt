@@ -1,0 +1,3 @@
+negative sign optimum (0.5623351446188084, 0.75)
+positive sign witness (0.47023125494747586, 0.75)
+all checks passed

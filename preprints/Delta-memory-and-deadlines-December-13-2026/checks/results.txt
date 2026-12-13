@@ -1,0 +1,4 @@
+Rational scalar checks and finite mixed witness 998/481 > 2 passed
+Soft exceptional eigenvalue, all partitions, cut and cache bounds passed
+Mixed-axis and parallel scalar lower constructions passed
+270 dynamic cache comparisons, suffix and endpoint checks passed

@@ -1,0 +1,240 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newcommand{\R}{\mathbb R}
+\newcommand{\OPT}{\mathsf{OPT}}
+\newcommand{\cache}{\mathsf C}
+\newcommand{\tr}{\operatorname{tr}}
+\title{When does a delta memory beat a cache?\\[3pt]
+\large Weighted recall at a random read time}
+\author{AI-assisted research note}
+\date{13 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+A stream of independent standard Gaussian values enters a gated delta memory. At one randomly chosen deadline a noisy read must recover a specified past value. Routing is planned before the request. We compare reduction in squared error with storing whole values in an optimal offline cache subject to the same decay and read noise. One deadline or no decay gives exact caching. For keys confined to coordinate axes, caching is optimal for every workload precisely when the noise variance is at least $1/8$. In dimension at least two, some workloads favor non-axis hard writes over every soft axis schedule at every positive noise level. For dimension $d$ the sharp worst-case hard-write ratio is
+$1+(1-1/d)(\sqrt{1+v}-\sqrt v)^2$, where $v$ is the read noise variance. This is also the sharp unrestricted ratio for $v\ge1/8$. Two adjacent deadlines suffice to approach the worst ratio. The proof combines a response bound at each cut with an interval flow. The benchmark concerns linear value storage with fixed routing. It does not imply a performance advantage for trained language models.
+\end{abstract}
+
+\section{Model and result}
+For a finite horizon $n$ and $d\ge1$, let $X_i$ be independent standard real Gaussians. The state starts at zero and evolves as
+\[
+ S_t=a_t(I-\beta_t k_t k_t^\top) S_{t-1}+\beta_t k_t X_t,
+ \qquad 0<a_t\le1,\quad \|k_t\|=1,\quad 0\le\beta_t\le1 .
+\]
+This is one value channel of a gated delta rule \cite{gdn}. The decays are given. The schedule of keys and gates may depend on the workload and decays but is fixed before the values or actual request are known. Independent randomization cannot improve the expected optimum. Hard writes use $\beta_t\in\{0,1\}$. An axis schedule uses a single fixed orthonormal basis, with either sign allowed. A hard axis schedule is a cache with optional admission. It may overwrite a slot or skip a write. Evicting a value without reusing its slot is unnecessary.
+
+A single request $(i,t)$, $1\le i\le t\le n$, reveals both indices to the decoder and gives it
+$Y_t=S_t+\sqrt v Z$ with $v>0$ and $Z\sim N(0,I_d)$ independent of the stream.
+The request is independent of the values and the noise. There are no earlier observations, feedback, or process noise. Let
+\[
+ R_{it}=1-\min_f \mathbb E[(X_i-f(Y_t))^2],\qquad
+ g_{it}=\prod_{\ell=i+1}^t a_\ell,\qquad
+ u_{it}=\frac{g_{it}^2}{g_{it}^2+v}.
+\]
+The decoder knows the schedule. An unoverwritten cache entry earns $u_{it}$, and an absent entry earns zero. Given nonnegative weights $p_{it}$, maximize $\sum_{i\le t}p_{it}R_{it}$. We permit unnormalized weights since multiplying by a common scalar preserves every ratio. Write $\cache$ for the cache optimum, $\OPT_h$ for the optimum over all hard schedules and $\OPT$ for the unrestricted optimum. A workload is nonzero, so $\cache>0$.
+
+\begin{theorem}\label{main}
+Put $c_v=(\sqrt{1+v}-\sqrt v)^2$.
+\begin{enumerate}
+\item With one possible read time, or with all $a_t=1$, $\OPT=\cache$.
+\item The optimal axis schedule with soft gates equals $\cache$ on all workloads and decay sequences if $v\ge1/8$. For every $0<v<1/8$ there is a strict improvement already in dimension one.
+\item For every $d$ and $v>0$,
+\[
+ \sup_{n,a,p}\frac{\OPT_h}{\cache}=1+(1-1/d)c_v,\qquad
+ \frac{\OPT}{\cache}\le 1+c_v .
+\]
+The second bound is sharp as a supremum allowing dimension to vary. For every $d\ge2$ and $v>0$ some hard non-axis schedule strictly beats every soft axis schedule.
+\end{enumerate}
+\end{theorem}
+The same statement about the universal threshold in part 2 holds for each fixed $d$. To lift the scalar example, reserve the other $d-1$ slots by requesting $d-1$ additional distinct items at the early cut, each with unit normalized reward. Insert them immediately before that cut with no added decay. All desired intervals cross the cut.
+
+\section{A schedule from a monotone bound}
+\begin{lemma}\label{flow}
+Suppose numbers $x_{it}\in[0,1]$ decrease weakly in $t$ for each $i$, and $\sum_{i\le t}x_{it}\le d$ at every cut. Then
+$\sum p_{it}u_{it}x_{it}\le\cache$.
+\end{lemma}
+\begin{proof}
+Set $x_{i,n+1}=0$. A fractional assignment of mass $x_{ij}-x_{i,j+1}$ to interval $[i,j]$ earns that mass times $\sum_{t=i}^j p_{it}u_{it}$. Use nodes $1,\ldots,n+1$ and send $d$ units from $1$ to $n+1$. Zero-profit idle arcs go from $i$ to $i+1$ with capacity $d$. Each $i$ has a private auxiliary node with a single entry arc from $i$ of capacity one and zero profit. Exits to $j+1$, $j\ge i$, carry interval profit and capacity one. The assignment fits the private entry capacities. Across each time step fill unused capacity with idle flow, which gives conservation by differencing adjacent cuts. Integer capacities and supplies give an integral optimum by flow integrality. Its paths are $d$ slots, with at most one copy admitted at any start. Leaving expired values in idle slots can only improve profit. Conversely every cache gives such paths. See also the use of interval flows in caching \cite{berger}.
+\end{proof}
+Thus it suffices to bound
+\[
+ x_{it}=\max_{t\le s\le n} R_{is}/u_{is}
+\]
+by one individually and by $dK$ in sum at each cut, then apply Lemma~\ref{flow} to $x/K$ for $K\ge1$. The maximum over future read times is essential. A bound on the instantaneous sum alone need not describe a schedule.
+
+\section{Responses through a cut}
+Write $S_t=M_t X_{1:t}$, $M_t=B_t\operatorname{diag}(g_{it})$, and let $b_i$ denote column $i$ of $B_t$ at the cut under discussion. Removing decay gives
+$B_t=[(I-\beta_t k_tk_t^\top)B_{t-1},\beta_t k_t]$. Hence $B_t B_t^\top\preceq I$ by induction, since
+$(I-\beta kk^\top)^2+\beta^2 kk^\top=I-2\beta(1-\beta)kk^\top$.
+Gaussian conditioning gives
+\[
+ R_{it}=[M_t^\top(M_tM_t^\top+vI)^{-1}M_t]_{ii}.
+\]
+The matrix in brackets equals $I-(I+M_t^\top M_t/v)^{-1}$ and is bounded above by $\operatorname{diag}(u_{it})$ by inverse order. After congruence by $\operatorname{diag}(u_{it}^{-1/2})$ it is a positive contraction of rank at most $d$. Thus $R_{it}/u_{it}\le1$ and the instantaneous sum is at most $d$. At a single deadline store the $d$ largest $p_{it}u_{it}$, or all if fewer. With no decay, later observations can be simulated from earlier ones by contracting the observed state and adding independent future writes and enough independent Gaussian noise to restore noise covariance $vI$. Thus $R_{it}$ cannot increase and $u_{it}$ is constant. Lemma~\ref{flow} gives part 1.
+
+Fix $t$ and abbreviate $A_i=g_{it}^2$ and $C=M_tM_t^\top$. At a later time $s$ the contribution of the old state is $\sqrt\lambda Q S_t$, where $\lambda=g_{ts}^2$ and $\|Q\|\le1$. The remaining signal from new writes is independent of the old values. An observation of $S_t$ with noise variance $w=v/\lambda$ suffices to simulate $Y_s$ by applying $\sqrt\lambda Q$, adding the new signal and independent Gaussian noise with covariance $v(I-QQ^\top)$. Therefore
+\[
+ \frac{R_{is}}{u_{is}}\le (A_i+w)b_i^\top(C+wI)^{-1}b_i .
+\]
+In an eigenbasis of $C$ write $\lambda_j=\sum_i b_{ji}^2 A_i$. Each ratio $(A_i+w)/(\lambda_j+w)$ is monotone in $w$, so
+\begin{equation}\label{env}
+ x_{it}\le \sum_{j=1}^d b_{ji}^2
+  \max\left\{1,\frac{A_i+v}{\lambda_j+v}\right\}.
+\end{equation}
+This inequality uses the two endpoints of a range of effective noise levels. It does not assume that one common endpoint maximizes every term.
+
+For a fixed row $j$, let $H=\{i:A_i>\lambda_j\}$, $P=\sum_{i\in H}b_{ji}^2$, $Q_0=\sum_{i\notin H}b_{ji}^2$ and $U=\sum_{i\in H} b_{ji}^2 A_i$. Its total contribution in \eqref{env} is at most
+\[
+ Q_0+\frac{U+vP}{U+v}\le Q_0+\frac{P(1+v)}{P+v}
+\]
+because $\lambda_j\ge U$, $U\le P\le1$ and the fraction increases with $U$.
+
+\paragraph{Axis schedules.}
+Use the coordinate eigenbasis since $C$ is diagonal. Every row of $B_t$ has $\ell_1$ norm at most one by the scalar gate recursion. Thus $Q_0\le(1-\sqrt P)^2$. With $z=\sqrt P$, subtracting one from the last row bound and multiplying by $v+z^2$ gives
+\[
+ z(1-z)\bigl[z(1-z)-2v\bigr].
+\]
+This is nonpositive when $v\ge1/8$. Sum over rows and use Lemma~\ref{flow}.
+For sharpness take two writes in one slot with gates $1,1/2$. Let $a_2=\sqrt\epsilon$, and at time 3 skip a write with $a_3=\sqrt\epsilon$. Request $(2,2)$ or $(1,3)$, each with weight $1/u_{it}$. The cache earns at most one. The soft reward tends as $\epsilon\downarrow0$ to
+\[
+ \frac{1+v}{1+4v}+\frac14,
+\]
+which exceeds one precisely for $v<1/8$. Small positive $\epsilon$ suffices. This proves part 2.
+
+\paragraph{Unrestricted directions.}
+Here $Q_0\le1-P$. Thus each eigenline costs at most
+\[
+ 1+\frac{P(1-P)}{P+v}\le1+c_v.
+\]
+Indeed $c_v(P+v)-P(1-P)=(P+v-\sqrt{v(1+v)})^2$.
+For hard schedules there is a pure eigenline at every nonempty cut. The latest admitted key is orthogonal to the surviving earlier signals and carries only its own value. Choose it in the eigenbasis, including in the case of repeated eigenvalues. Its contribution is one. Empty cuts have zero cost. Summing and applying Lemma~\ref{flow} gives both upper bounds.
+
+\section{Matching construction and a finite example}
+For $d=1$ the hard bound is equality. For $d\ge2$ start with $d-1$ orthogonal writes, called old values, and a spare direction. At the next write apply decay $\sqrt\epsilon$, $0<\epsilon<1$, to all old values. All other decays up through the early cut are one. Put
+\[
+ P=\sqrt{v(1+v)}-v\in(0,1).
+\]
+For each old value in turn, let $e$ be its axis and $f$ the current spare axis. Write a new value along $f$. Then write a filler along
+$h=-\sqrt P\,e+\sqrt{1-P}\,f$.
+The orthogonal direction $l=\sqrt{1-P}\,e+\sqrt P\,f$ now carries exactly
+\[
+ \sqrt{(1-P)\epsilon}\,X_{\rm old}+\sqrt P\,X_{\rm new}.
+\]
+It is untouched thereafter. Take $h$ as the next spare. The next new write overwrites that filler. After all pairs, the final filler remains on its own axis. This is the early cut $t$. At $t+1$ use decay $\sqrt\epsilon$ with a skipped write.
+
+Request each new value or the last filler at $t$, or any old value at $t+1$. Each request has weight $1/u_{is}$ for its own time $s$. These weights are fixed in advance for each positive $\epsilon$. Every requested item must have been present at $t$ to score in a cache. Thus $\cache=d$. The filler contributes one. Put $D=P+(1-P)\epsilon$. The two requests per pair contribute in total
+\[
+ \frac{P(1+v)}{D+v}
+ +\frac{(1-P)(\epsilon^2+v)}{\epsilon D+v}
+ \longrightarrow \frac{P(1+v)}{P+v}+1-P=1+c_v .
+\]
+This proves sharpness in Theorem~\ref{main}. The limiting comparison permits very rare early requests after normalizing weights to probabilities. A large ratio need not give a large absolute reduction in mean error.
+
+For a finite witness take $d=2$, $v=1$, $\epsilon=1/4$ and $P=1/2$ in the same design. The early new value contributes $8/13$, the filler one, and the late old value $17/37$. The sum $998/481$ exceeds two. Both early and late read noise have the same variance. The reduced signal at the late read changes which member of a mixture is relatively most recoverable. This strict improvement is over all soft axis schedules by part 2. For instance, a prescribed sequence that cycles through signed orthonormal directions is an axis schedule. The non-axis construction uses freely chosen directions, not a prescribed positional rotation or learned content network.
+
+\section{A finite-dimensional refinement for soft writes}\label{soft}
+Let
+\[
+ f(p)=\frac{p(1-p)}{p+v},\quad h(x)=2x(1-x),\qquad
+ m_v=\max_{0\le x\le1}\{f(x^2)-h(x)\}.
+\]
+Thus $0\le m_v\le c_v$ and $m_v=0$ exactly when $v\ge1/8$, by the scalar factorization above.
+\begin{theorem}\label{extra}
+For every $d$,
+\[
+ \frac{\OPT}{\cache}\le 1+\frac{(d-1)c_v+m_v}{d}.
+\]
+For $v\ge1/8$ this bound is sharp as a supremum for every $d$. For $d=1$ it is sharp for every $v>0$.
+\end{theorem}
+
+Two refinements are needed. First we choose a single endpoint per item. Second, the coupling of erasure and writing forces a loss on one eigenvalue of the selected Gram matrix.
+
+\begin{lemma}\label{loss}
+At a cut, partition the columns of $B=B_t$ arbitrarily into two groups $J$ and its complement. Put $E=B_J B_J^\top$ and $D=I-BB^\top$. Some eigenvalue $p$ of $E$ satisfies $\tr D\ge h(\sqrt p)$.
+\end{lemma}
+\begin{proof}
+Use induction with this partition restricted to each prefix. Initially $E=0$. For a write with gate $b$ and key $k$ put $A=I-bkk^\top$. Primes denote the next cut. Then
+\[
+ E'=AEA+\delta b^2kk^\top,\qquad
+ D'=ADA+h(b)kk^\top,\qquad
+ \tr D'\ge (1-b)^2\tr D+h(b),
+\]
+where $\delta$ indicates membership in $J$. Write $x$ for the square root of the eigenvalue given by induction. We need some square root of an eigenvalue of $E'$ with $h$ at most $(1-b)^2 h(x)+h(b)$.
+
+If $b\ge1/2$ and $\delta=1$, the largest square root is at least $b$. For $\delta=0$, the smallest is at most $1-b$ by testing on $k$. Either suffices. Suppose $b<1/2$. For $x\le1/2$, the smallest square root is at most $x+b$. Indeed $\lambda_{\min}(AEA)\le\lambda_{\min}(E)$ by the minimum singular value of $AE^{1/2}$, and the added term has norm at most $b^2$. If $x+b\le1/2$, use monotonicity on the lower half and
+\[
+ (1-b)^2 h(x)+h(b)-h(x+b)=4b x^2+b^2 h(x)\ge0 .
+\]
+Otherwise $h(x)\ge h(1/2-b)$, so substitute $1/2-b$ for $x$ in this identity. The right side of the desired bound is then at least $1/2$, the global maximum of $h$.
+
+For $x\ge1/2$ the largest square root is at least $(1-b)x$, since $\|AE^{1/2}\|\ge (1-b)\|E^{1/2}\|$ in operator norm. If $(1-b)x\ge1/2$, use monotonicity on the upper half and
+\[
+ (1-b)^2 h(x)+h(b)-h((1-b)x)=2b(1-b)(1-x)\ge0 .
+\]
+Otherwise substitute $1/(2(1-b))$ for $x$. This larger argument decreases $h(x)$ and again proves the bound is at least $1/2$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{extra}]
+For a fixed column let $F_i(w)=(A_i+w)b_i^\top(C+wI)^{-1}b_i$.
+Subtract $F_i(\infty)=\|b_i\|^2$. For $w\ge v$ each summand in
+\[
+ F_i(w)-F_i(\infty)=\sum_j b_{ji}^2
+  \frac{A_i-\lambda_j}{\lambda_j+v}\frac{\lambda_j+v}{\lambda_j+w}
+\]
+is bounded above by replacing the last fraction with $\theta=(A_i+v)/(A_i+w)$. Indeed that fraction increases with $\lambda_j$ and the preceding factor changes sign at $A_i$. Hence $F_i(w)\le\theta F_i(v)+(1-\theta)F_i(\infty)$.
+
+Let $J$ collect columns choosing $v$ and use Lemma~\ref{loss} for this partition. Put $X=\sum_{i\in J}A_i b_i b_i^\top$. Then $X\preceq C$ and $X\preceq E$. The total bound for $J$ is
+\begin{align*}
+ \tr\big[(C+vI)^{-1}(X+vE)\big]
+ &\le \tr\big[(X+vI)^{-1}(X+vE)\big]\\
+ &=d-v\tr\big[(X+vI)^{-1}(I-E)\big]\\
+ &\le (1+v)\tr\big[(E+vI)^{-1}E\big].
+\end{align*}
+The inequalities use inverse order inside traces against positive semidefinite matrices. The other columns contribute $\tr(BB^\top-E)$. Thus the total is at most $d-\tr D+\sum_j f(p_j)$ for the eigenvalues $p_j$ of $E$. Use Lemma~\ref{loss} for one eigenvalue and $f\le c_v$ for the others, then round as before. For $v\ge1/8$ use the hard construction. In dimension one, repeat the two-write scalar construction with second gate $x$ instead of $1/2$. The limiting two-item reward becomes
+$(1-x)^2+x^2(1+v)/(x^2+v)=1+f(x^2)-h(x)$.
+\end{proof}
+
+For axis schedules in any dimension the sharp ratio is $1+m_v$. The scalar row estimate gives the upper bound. For the lower bound first write $d$ old values on the $d$ axes. Apply the first small decay and write $d$ fresh values on the same axes with the maximizing gate $x$, without further decay until the early cut. Then skip with the second small decay. Request each fresh value early and each old value late with the same inverse-isolated weighting. The cache earns $d$ and the $d$ scalar experiments run independently. In particular for unrestricted writes the ratio is at least the larger of this axis ratio and the hard ratio.
+
+To complete the strict comparison in Theorem~\ref{main}, consider again the hard construction with $d-1$ pairs and one final filler. In an axis schedule at most $d-1$ coordinates carry the requested old writes. On a remaining coordinate only early requests can contribute, for a normalized sum at most one by the instantaneous bound. Every other coordinate earns at most $1+m_v$ by the scalar envelope, since each requested item has unit isolated reward and is requested just once. The axis reward is therefore at most $d+(d-1)m_v$. But $m_v<c_v$ by compactness, since $h$ is positive in the interior and $f$ vanishes at the endpoints. Thus the hard construction beats all axis schedules for sufficiently small positive $\epsilon$.
+
+\paragraph{Two deadlines suffice.}
+In fact, for any of the three classes (axis, hard or unrestricted), the supremum of its optimal reward divided by $\cache$ is exactly
+\[
+ \sup_{t,\,a,\,\text{admissible prefix}}\frac1d
+   \sum_{i\le t}\max\{R_{it}/u_{it},\|b_i\|^2\}.
+\]
+This expression is at least one by $d$ orthogonal writes. The common endpoint argument and Lemma~\ref{flow} bound the ratio above by it. Conversely, fix a prefix and add one skipped write with decay $\sqrt\epsilon$. For each item request it once, at the cut for the first endpoint or just after it for the second, whichever is larger. Weight each by the reciprocal of its isolated gain at its request. The late normalized responses tend to $\|b_i\|^2$ since no new signal is added. Every requested interval crosses the cut so a cache earns at most $d$. Taking the limit gives the reverse inequality.
+
+\paragraph{Strictness below the threshold.}
+For fixed $d>1$ and $0<v<1/8$, even the supremum is strictly below the bound in Theorem~\ref{extra}. First observe that for a suffix of columns, Lemma~\ref{loss} holds for the \emph{largest} eigenvalue of the suffix Gram matrix. Start the induction just before the suffix with $E=0$ and the actual $D\succeq0$. Now $\delta=1$ throughout. Track the largest square root $x$. In the low case the new largest square root is at most $\sqrt{x^2+b^2}\le x+b$ by contraction. The high case and the case $b\ge1/2$ already use the largest root.
+
+Suppose a sequence of prefixes has two-deadline expression tending to the upper bound in Theorem~\ref{extra}. Use the maximizing endpoint partition for each. Pass to a convergent subsequence of the bounded $d$-by-$d$ matrices $E,X,C,D$ and of the eigenvalues, designating one as in Lemma~\ref{loss}. Since every inequality must become tight, the other $d-1$ eigenvalues tend to $p_*=\sqrt{v(1+v)}-v<1/4$, the unique maximizer of $f$. The designated one tends to $x_0^2$, where $f(x_0^2)-h(x_0)=m_v>0$, and $\tr D\to h(x_0)$. We have $0<x_0<\sqrt{p_*}$. Indeed the numerator $x(1-x)[x(1-x)-2v]$ of the scalar gap over $x^2+v$ is invariant under reflection, so a positive maximum above $1/2$ is impossible. On $[\sqrt{p_*},1/2]$ the gap decreases and its derivative is strictly negative already at the left endpoint.
+
+In the limit $E$ and $I-E$ are positive definite. Equality in the two trace inequalities forces $C=X=E$, since the positive semidefinite differences of inverses have zero trace against the positive definite weights $X+vE$ and $I-E$, respectively. At each cut form $G$ from all columns with $A_i\ge1/2$ by summing $b_i b_i^\top$. These indices form a suffix since $A_i$ increases weakly with $i$. The operator norm of $G-E$ is bounded by
+$2\tr(E-X)+2\tr(C-X)$ by summing over the two types of misclassified columns. Hence $\|G\|\to p_*$, as $d>1$. The suffix bound now gives
+$h(x_0)\ge h(\sqrt{p_*})$, a contradiction.
+
+\section{Context and limitations}
+Total linear memory capacity and task-weighted readout are established topics \cite{dambre,hulser,rome}. The backward products of orthogonal projections in hard delta writes are related to the Kaczmarz and Bessel sequence correspondence \cite{szwarc}. Gaussian broadcasting studies linear superposition for receivers at different noise levels \cite{bross}. Here the comparison uses the power a single write can retain at its specified age. The coefficient $c_v$ is also the sharp Hilbert-metric to total-variation coefficient at log likelihood span $\log((1+v)/v)$ \cite{cohen}. Indeed, append a dummy mass at $A=0$ to complete each row of squares to a probability vector. Its tilt by $A+v$ gives a second distribution. The dummy can only increase the row bound. The sum of coordinatewise maxima for the two distributions is $1+\tfrac12\|\mu-\nu\|_1$. With the full $\ell_1$ convention in \cite{cohen}, Theorem 5.1 gives the excess bound $\tanh(\log((1+v)/v)/4)=c_v$.
+
+Our contribution is the deadline-dependent comparison with an offline whole-item cache for this particular gated update, including the scalar threshold and matching hard construction. We make no priority claim for the component inequalities or for rotary memories. The dimension-$d$ optimum with unrestricted fractional gates for $0<v<1/8$ at fixed finite $d>1$ is not determined here. Values correlated with routing, multiple observations, hidden access to old inputs, finite precision, trainability and nonlinear networks fall outside the result. In particular these bounds do not predict a language-model benchmark.
+
+\begin{thebibliography}{9}
+\bibitem{gdn} S. Yang, J. Kautz and A. Hatamizadeh. \href{https://arxiv.org/abs/2412.06464}{Gated Delta Networks: Improving Mamba2 with Delta Rule}.
+\bibitem{berger} D. S. Berger, N. Beckmann and M. Harchol-Balter. \href{https://arxiv.org/abs/1711.03709}{Practical bounds on optimal caching with variable object sizes}.
+\bibitem{dambre} J. Dambre et al. \href{https://doi.org/10.1038/srep00514}{Information processing capacity of dynamical systems}.
+\bibitem{hulser} T. H\"ulser et al. \href{https://pmc.ncbi.nlm.nih.gov/articles/PMC11501742/}{Deriving task specific performance from the information processing capacity of a reservoir computer}.
+\bibitem{rome} L. Cui, K. Nakajima and K. Aihara. \href{https://arxiv.org/abs/2603.21666}{Optimal Memory Encoding Through Fluctuation-Response Structure}.
+\bibitem{szwarc} R. Szwarc. \href{https://arxiv.org/abs/math/0509236}{Kaczmarz algorithm in Hilbert space and tight frames}.
+\bibitem{bross} S. Bross, A. Lapidoth and S. Tinguely. \href{https://arxiv.org/abs/0710.5376}{Broadcasting correlated Gaussians}.
+\bibitem{cohen} S. N. Cohen and E. Fausti. \href{https://arxiv.org/abs/2309.02413}{Hyperbolic contractivity and the Hilbert metric on probability measures}.
+\end{thebibliography}
+\end{document}

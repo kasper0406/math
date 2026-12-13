@@ -1,0 +1,8 @@
+{
+ "phase": 0.006,
+ "selective": 0.006,
+ "rope": 0.006,
+ "dense": 0.006,
+ "fixed": 0.006,
+ "attention": 0.006
+}

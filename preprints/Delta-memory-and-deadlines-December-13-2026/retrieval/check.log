@@ -1,0 +1,9 @@
+dense max absolute forward and gradient errors 5.551115123125783e-16 1.249000902703301e-16
+rope max absolute forward and gradient errors 4.440892098500626e-16 2.220446049250313e-16
+phase max absolute forward and gradient errors 5.551115123125783e-16 1.3183898417423734e-16
+fixed max absolute forward and gradient errors 4.718447854656915e-16 1.1102230246251565e-16
+selective max absolute forward and gradient errors 4.440892098500626e-16 1.1102230246251565e-16
+hybrid max absolute forward and gradient errors 4.440892098500626e-16 8.326672684688674e-17
+attention max absolute forward and gradient errors 0.0 0.0
+94592 unique address sequences, comparing first 64, at all splits/seeds
+Exact binary sign identity and Gaussian check 0.0023751424533140497

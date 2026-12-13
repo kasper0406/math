@@ -2,6 +2,8 @@
 
 ## 13 December 2026
 
+Released [When does a delta memory beat a cache?](preprints/Delta-memory-and-deadlines-December-13-2026/) with a sharp hard-write ratio, [partial Lean proofs](lean/docs/005.md), and separate experiments on binary retrieval and next-byte prediction.
+
 Released [Tree prices and coherent routing](preprints/Tree-prices-and-coherent-routing-December-12-2026/), drafted 12 December, with two supplements on [exact preparation](preprints/Tree-prices-and-coherent-routing-December-12-2026/preparation.md) and [certified computation](preprints/Tree-prices-and-coherent-routing-December-12-2026/algorithm.md). [Lean](lean/docs/004.md) checks the routing entropy maximum and scalar iteration estimates.
 
 Added the [exponential smoothing curve](preprints/Tree-prices-and-coherent-routing-December-12-2026/smoothing.md) for a central edge with attached leaves. This includes a rate theorem with prescribed infidelity in the coherent supply model and a [partial compression proof](lean/Compression.lean) in Lean.
