@@ -1,5 +1,9 @@
 # Revision history
 
+## 13 December 2026
+
+Released [Tree prices and coherent routing](preprints/Tree-prices-and-coherent-routing-December-12-2026/), drafted 12 December, with two supplements on [exact preparation](preprints/Tree-prices-and-coherent-routing-December-12-2026/preparation.md) and [certified computation](preprints/Tree-prices-and-coherent-routing-December-12-2026/algorithm.md). [Lean](lean/docs/004.md) checks the routing entropy maximum and scalar iteration estimates.
+
 ## 12 December 2026
 
 Initial research preprint on [product count and coefficient growth](preprints/Rank-and-growth-in-matrix-multiplication-December-12-2026/paper.pdf). Includes real coefficient inequalities and scalar grid estimates in Lean. The projection and stochastic-rounding proofs are in the manuscript.

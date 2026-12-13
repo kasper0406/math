@@ -1,0 +1,265 @@
+\documentclass[11pt]{article}
+\usepackage[hmargin=1in,vmargin=0.93in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,xcolor}
+\definecolor{ink}{RGB}{16,65,101}
+\usepackage[colorlinks=true,linkcolor=ink,urlcolor=ink,citecolor=ink,
+pdftitle={Tree prices and coherent routing}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\bo}{\boxtimes}
+\newcommand{\Tr}{\operatorname{tr}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\norm}[1]{\left\lVert #1\right\rVert}
+\newcommand{\ket}[1]{\lvert #1\rangle}
+\newcommand{\bra}[1]{\langle #1\rvert}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\C}{\mathbb C}
+\newcommand{\ph}{\varphi}
+\raggedbottom
+\allowdisplaybreaks
+\begin{document}
+\begin{center}
+{\small\color{ink}\textsc{Research note \quad / \quad December 2026 \quad / \quad Version 1}}\\[12pt]
+{\LARGE\bfseries Tree prices and coherent routing}\\[6pt]
+{\large A single-copy formula for compatible Schur measurements}\\[9pt]
+{\small AI-assisted preprint. Proofs for review. No priority claim.}
+\end{center}
+\begin{abstract}
+We express the positive-parameter commuting Schur observable for a weighted tree as a minimum over exact realizations of one tensor. Matching densities on the internal edges give tensor multiplicativity for all positive parameters. The maximum over sectors at copy number $n$ approximates the log price with a uniform $O(\log(n+1)/n)$ error. We prove a branchwise bound for linear operations, with arbitrary finite local spectators. For a unitary that selects one of three adjacent swaps coherently, the joint path price has assisted gain $2\log d+5\log\ph+O(d^{-2})$, where $\ph$ is the golden ratio. We bound the deficit on both sides. Supplements give a certified parallel iteration for open chains and an operational interpretation using coherent Bell-pair allocations.
+\end{abstract}
+
+\section{The object being computed}
+Fix a finite tree with positive edge lengths $a_e$ and $W=\sum_e a_e>0$.
+Put a finite-dimensional complex Hilbert space $H_v$ at each vertex, using scalars at unoccupied vertices. All factors at the same vertex are grouped. A site may have an arbitrary extra local factor, called a spectator. Products $X\bo Y$ are grouped at every vertex. All logarithms are natural. Write $h$ for Shannon entropy in nats. Set $\lambda>0$, $\delta=\lambda/2$ and $p_e=\lambda/a_e$. Use $\norm{A}_p=(\sum_j s_j(A)^p)^{1/p}$ for all $p>0$, including the quasi-norm range.
+
+Deleting $e$ defines a cut. On $n$ copies take the Schur isotypic projector indexed by a partition $\mu_e\vdash n$ for the permutations of the factors on one side of the cut. Orient the tree away from a root and use the descendant sides. They are nested or disjoint, so these projectors commute. Indeed a projector on the smaller side is central there and commutes with the diagonal permutation action on the larger side. Each preserves the subspace invariant under simultaneous permutation of all copies. On that subspace the two sides of a cut have the same projector, since one side acts on an invariant vector as the inverse permutation on the other and symmetric group characters are real. Hence on $X^{\otimes n}$ the joint projector $\Pi_\mu$ is independent of root.
+
+Put $X_\mu=\Pi_\mu X^{\otimes n}$, $h_\mu=\sum_e a_e h(\mu_e/n)$ and
+\[
+ B_n(X)=\max_{X_\mu\ne0}\left(h_\mu+\frac{\lambda}{n}\log\norm{X_\mu}_2\right),
+ \qquad H(X)=\sup_{n,\mu:X_\mu\ne0} h_\mu .
+\]
+Here and below the 2-norm of a vector is Euclidean. The second quantity is the scaled log noncrossing upper quantum functional \cite{CVZ,VZ}. Our positive-parameter object is
+\begin{equation}\label{observable}
+ \lim_{n\to\infty}\frac{\lambda}{2n}
+ \log\sum_\mu e^{2nh_\mu/\lambda}\norm{X_\mu}_2^2.
+\end{equation}
+This limit is the commuting specialization of the observables of Bug\'ar and Vrana \cite{BV}. We give the normalization explicitly in Section~\ref{prior}. Values of log prices at zero are $-\infty$.
+
+\paragraph{One-copy formulation.}
+Use a finite-dimensional Hilbert space $E_e$ on each edge. At the root $r$ take a vector $R\in H_r\otimes\bigotimes_{f\text{ out of }r} E_f$. At any other vertex $v$ take a map
+\[
+ A_v:E_{e(v)}\longrightarrow H_v\otimes\bigotimes_{f\text{ out of }v} E_f
+\]
+from its incoming edge. Applying these maps in order from the root gives a tensor on the physical spaces. Over all exact realizations of $X$, including all choices of bond dimensions, set
+\begin{equation}\label{variational}
+ N(X)=\inf \norm{R}_2\prod_{v\ne r}\norm{A_v}_{p_{e(v)}},
+ \qquad P(X)=\lambda\log N(X).
+\end{equation}
+Each factor controls its operator norm, so $N(X)\ge\norm X_2$. With a central root on a star this is the usual infimum over a core vector and one Schatten factor per leaf. A four-site path includes an additional variable on the middle cut.
+
+\begin{theorem}\label{main}
+The infimum is attained and $N(X\bo Y)=N(X)N(Y)$. The value $P(X)$ equals \eqref{observable} and is independent of root. For $X\ne0$ and all $n\ge1$,
+\[
+ 0\le P(X)-B_n(X)\le K\,\frac{\log(n+1)}{n}.
+\]
+If $d_e$ is the smaller physical dimension across cut $e$ (a product on each side), one may take
+\[
+ K=\sum_e a_e\binom{d_e}{2}
+   +\left(\delta+\sum_e\max(a_e,\delta)\right)\sum_e(d_e-1).
+\]
+In particular $P(X)\le H(X)+\lambda\log\norm{X}_2$ and $P(X)\to H(X)$ as $\lambda\downarrow0$.
+\end{theorem}
+
+\section{Minimal realizations and matching densities}
+Every tensor has a realization, for example by sending the entire descendant physical space down each edge. Across a bond, write the physical flattening as $UV$ through the bond space. Here $U$ is the whole subtree map and $V$ comes from the rest of the tree, with dual spaces in the domain of $V$. Let $Q$ be the orthogonal projection away from $\ker U$ and $J$ an isometry onto $\operatorname{im}(QV)$. Then
+\[
+ UV=(UJ)(J^*QV),\qquad \dim\operatorname{dom}J=\rank(UV).
+\]
+On the bond precompose the child matrix by $J$ and postcompose the corresponding parent output by $J^*Q$. Both are contractions and cannot increase individual singular values, by the min--max principle. Repeat for all bonds. Thus the dimensions may be fixed to the flattening ranks. Call such a realization minimal.
+
+For nonzero $X$, each minimal subtree map is injective with image the given flattening image. Its local matrix is injective too. Any two minimal realizations differ by invertible changes on the bonds. In fact their subtree maps are bases of the same images, and specifying these bases determines every local matrix by injectivity of the tensor product of its child subtree maps. Normalize each nonroot cost to one, carrying the scalar to the parent, starting at the leaves. On a minimizing sequence the root norm is then bounded. Compactness in these fixed dimensions and continuity of contraction give a minimizer, still minimal by the cut ranks.
+
+Treat the root as a column with exponent 2. For each matrix $A$ of exponent $p$, let
+\[
+ \rho_{\rm in}(A)=\frac{(A^*A)^{p/2}}{\Tr (A^*A)^{p/2}},\qquad
+ \rho_{\rm out}(A)=\frac{(AA^*)^{p/2}}{\Tr (A^*A)^{p/2}} .
+\]
+\begin{lemma}\label{balance}
+A minimal realization minimizes \eqref{variational} if and only if, on every bond, the parent's output density reduced to that bond equals the child's input density.
+\end{lemma}
+\begin{proof}
+A bond transformation acts by $g$ on the parent output and by $g^{-1}$ on the child input. Unitary changes preserve the costs, so polar decomposition reduces comparison with any other realization to simultaneous paths $g_e(t)=e^{tD_e}$ for Hermitian $D_e$. At each vertex the matrix has form $e^{tB}Ae^{-tD}$ with $B$ a sum of generators on distinct output factors and $D$ the incoming generator or zero.
+
+The sums of the largest $k$ log singular values through the column rank are convex along the path. They are log operator norms on exterior powers, and three lines applies on each strip since imaginary parameters act by unitaries. Thus the log singular vector is weakly majorized by the interpolated endpoint vectors. The symmetric convex function $z\mapsto p^{-1}\log\sum_j e^{pz_j}$ is increasing in every coordinate, so the log cost is convex for every $p>0$. No convexity of the Schatten quasi-norm is required.
+
+Differentiate the log cost at zero. The result is $\Tr(B\rho_{\rm out})-\Tr(D\rho_{\rm in})$, by differentiating the trace power of the positive definite input Gram matrix. Summing over vertices gives precisely the pairings of all bond generators against the density differences. Vanishing is necessary and, by convexity along every such path, sufficient.
+\end{proof}
+
+Tensor products of minimal realizations remain minimal by the rank formula for Kronecker products. Densities, partial traces and costs factor under the grouped product. The equations of Lemma~\ref{balance} therefore hold for the product of minimizers, even against generators mixing the paired spaces. This proves product equality. The zero case follows directly.
+
+\section{The finite-copy estimate}
+We use two elementary upper bounds. First choose orthonormal bases for all subtree images. The child maps then identify tensor products of these spaces isometrically with subspaces of the descendant physical spaces. It follows by expressing each subtree basis in these coordinates that the local nonroot maps are isometries, while the root has norm $\norm{Y}_2$. Hence
+\begin{equation}\label{rank}
+ P(Y)\le\lambda\log\norm{Y}_2+\sum_e a_e\log\rank_e Y.
+\end{equation}
+Second, for an ordinary sum on identical physical spaces,
+\begin{equation}\label{sum}
+ P\left(\sum_{j=1}^m Y_j\right)\le\max_j P(Y_j)+c\log m,
+ \qquad c=\delta+\sum_e\max(a_e,\delta).
+\end{equation}
+Omit zero terms. Normalize each summand's nonroot costs to one. Use the direct sum of the corresponding bond spaces and send each block into the matching outgoing blocks. The root vectors are orthogonal since the root has at least one outgoing bond, costing at most $\sqrt m$ times the largest normalized root norm. At a nonroot vertex the combined matrix $A$ is a horizontal concatenation of embedded blocks $A_j$. Thus $AA^*=\sum_j A_j A_j^*$. For $p\ge2$ the Schatten triangle inequality at $p/2$ gives $\norm A_p\le\sqrt m$. For $0<p<2$, trace subadditivity at $p/2$ gives $\norm A_p\le m^{1/p}$ \cite{BH}. This also handles leaves where the physical outputs overlap.
+
+\paragraph{Sector lower estimate.}
+Insert the projector for $\mu_e$ on each internal bond of the powered realization. The result is $X_\mu$. Indeed each powered subtree map intertwines the permutation of its input copies with simultaneous permutation of its output copies. Move the physical projectors onto the bonds one at a time, applying the outermost subtree projection first and descending recursively.
+
+On the $\nu$-isotypic subspace of its input the norm of $A^{\otimes n}$ is bounded by $\prod_j s_j(A)^{\nu_j}$, for singular values in decreasing order. To see this, reduce by singular value decomposition. In Schur--Weyl duality, weights of the Schur module are contents of semistandard tableaux of shape $\nu$. The number of entries from any $l$ symbols is bounded by the total number of boxes in the first $l$ rows, by strictness down columns. Thus every diagonal eigenvalue is bounded by the indicated product. For $p>0$, Gibbs' inequality with probabilities proportional to $s_j^p$ gives
+\[
+ \prod_j s_j^{\nu_j}\le \norm A_p^n\exp(-n h(\nu/n)/p).
+\]
+Multiplying over all bonds and using the root norm yields
+$\norm{X_\mu}_2\le N(X)^n e^{-nh_\mu/\lambda}$. This proves $B_n\le P$ without a polynomial loss.
+
+\paragraph{Reverse estimate.}
+The number of possible tuples on nonzero sectors is at most $(n+1)^L$, $L=\sum_e(d_e-1)$, by the row bounds on both sides of each cut. The smaller side of cut $e$ is supported on the isotypic subspace for $\mu_e$. Its dimension is at most
+\[
+ (n+1)^{\binom{d_e}{2}}\exp(nh(\mu_e/n)).
+\]
+Indeed each factor in the Weyl dimension formula is at most $n+1$, and the dimension of the symmetric group module is bounded by the number of row tabloids, at most the indicated exponential by the multinomial bound. Use \eqref{rank} for each sector, reassemble with \eqref{sum}, and divide by $n$ using product equality. This proves the claimed $K$. For four qubits on a unit path at $\lambda=1/2$, it is $97/4$.
+
+The log of a sum in \eqref{observable} differs from its maximum version by at most $\delta L\log(n+1)/n$. Thus the limit exists, equals $P$ and is independent of root. Since $\norm{X_\mu}_2\le\norm X_2^n$, taking $n\to\infty$ proves the upper comparison. For any fixed nonzero sector the lower estimate gives $\liminf_{\lambda\downarrow0}P(X)\ge h_\mu$. Taking the supremum proves the endpoint and completes Theorem~\ref{main}.
+
+\section{Consistency and operations}
+The formula respects inserting or removing a degree-two empty vertex with the corresponding split of lengths, since the two projectors for the repeated cut coincide on the symmetric subspace. Empty exterior branches can be removed since a cut with a trivial side has only the one-row shape. For one vertex define $N(X)=\norm X_2$. Thus the construction applies consistently on a metric tree by taking finite subtrees.
+
+\paragraph{Regularity.}
+For a fixed format $B_n$ is plurisubharmonic, being a finite maximum of constants plus positive multiples of log norms of holomorphic polynomial maps. It is continuous away from zero since at least one sector is nonzero there. The uniform error estimate gives both properties for $P$ off zero. The upper comparison and the rank bound on $H$ show $P(X)\to-\infty$ at zero, where the submean inequality is automatic. On a real line translation preserves the construction exactly.
+
+\paragraph{Labelled direct sums.}
+Suppose every summand has a separate block at every site of a finite set $S$ containing its nontrivial sites. Prune to the minimal subtree spanning $S$ and write $W_S$ for its total length. Then
+\begin{equation}\label{ds}
+ P(\bigoplus_j X_j)=b\log\sum_j e^{P(X_j)/b},\qquad b=W_S+\delta .
+\end{equation}
+For a singleton this is the squared Euclidean sum. Otherwise root at a labelled vertex and omit zero summands. Write $Z=\sum_j N(X_j)^{\lambda/b}$ and $\pi_j=N(X_j)^{\lambda/b}/Z$. Take minimal minimizers with all nonroot costs one. On edge $e$ take the direct sum of the bonds and scale the child's matrix in block $j$ by $\pi_j^{a_e/\lambda}$. The output ranges are orthogonal because at least one outgoing bond or the physical vertex carries the label. Thus each combined nonroot cost is one. Divide root block $j$ by $\pi_j^{W_S/\lambda}$ to compensate. Its squared norm is $Z^{2b/\lambda}\pi_j$.
+
+Every cut separates labelled sites, so ranks add and the realization is minimal. All nonroot input and output densities are block diagonal with block masses $\pi_j$. The same masses occur in the root reductions, where tracing out the physical root kills cross terms. Lemma~\ref{balance} gives \eqref{ds}. At the geometric endpoint the scale is $W_S$ by passage to the limit. In particular a normalized wire of dimension $d$ between two vertices has price equal to the path length times $\log d$.
+
+\paragraph{Movement.}
+For a leg of dimension $d$ moved across an edge $e$, orient the edge from the old to the new site. Include that index in the bond space. The parent matrix is unchanged up to reordering output indices, and the child matrix is tensored with a $d$-dimensional identity. Thus the increase is at most $a_e\log d$. Root independence allows reversal. Iteration along the path bounds either change by distance times $\log d$.
+
+\paragraph{An inequality for several outcomes.}
+For a map $L$ on the sites let $C_L$ be its coefficient tensor grouped at each site as a local input dual times output. Allow a spectator space at every vertex, with arbitrary initial entanglement. Abbreviate $\widetilde L=L\otimes I$.
+
+\begin{theorem}\label{instrument}
+For finitely many nonzero linear maps $L_b$ with common domain and possibly differing output spaces,
+\[
+ \sum_b e^{-2H(C_{L_b})/\lambda}N(\widetilde L_b X)^2
+ \le\norm{\sum_b L_b^*L_b}_{\op}N(X)^2 .
+\]
+In particular a single nonzero map has uniform increase at most $H(C_L)+\lambda\log\norm L_{\op}$. For a separable instrument with product Kraus maps and $\sum_b L_b^*L_b\le I$, the sum of $N^2$ on normalized pure outputs weighted by unconditional branch probabilities is at most $N^2$ on the normalized input.
+\end{theorem}
+\begin{proof}
+We use that $H$ is additive on products, monotone under tensor restrictions and bounded by $\sum_e a_e\log\rank_e$ by \cite[Theorem 6.8]{VZ}. Alternatively these facts follow here by taking $\lambda\downarrow0$ in product equality, local monotonicity up to $\lambda\log\norm L_{\op}$ for a single-site map (postcompose the local matrix), and \eqref{rank}. Extra scalar cuts may be dropped. Evaluating a coefficient tensor on an input is a tensor restriction of their product. In fact the geometric uniform increase equals $H(C_L)$, since a product of local unnormalized maximally entangled pairs has geometric price zero and yields $C_L$ on output.
+
+For a word $w$ of $n$ outcomes write $M_w=\bigotimes_j\widetilde L_{w_j}$ and $h_w=\sum_j H(C_{L_{w_j}})$. Then
+\[
+ H(M_w X_\mu)\le h_w+H(X_\mu)\le h_w+nh_\mu+D\log(n+1),
+ \qquad D=\sum_e a_e\binom{d_e}{2}.
+\]
+Apply the upper comparison to each image and reassemble the sectors by \eqref{sum}. With $K$ from Theorem~\ref{main} on the input format, we obtain
+\[
+ e^{-2h_w/\lambda}N(M_w X^{\otimes n})^2
+ \le (n+1)^{2K/\lambda}\sum_\mu e^{2nh_\mu/\lambda}\norm{M_w X_\mu}_2^2.
+\]
+After summing over words the left is the $n$th power of the desired left side by product equality. On the right, $\sum_w M_w^*M_w$ has norm $\norm{\sum_b L_b^*L_b}_{\op}^n$. The sector lower estimate bounds each $e^{2nh_\mu/\lambda}\norm{X_\mu}_2^2$ by $N(X)^{2n}$. Only polynomially many sectors occur. Take $n$th roots and let $n$ tend to infinity. Spectator dimensions are fixed for this limit and disappear from the conclusion. For product Kraus maps all geometric charges vanish and $N(cX)=|c|N(X)$ yields the final assertion.
+\end{proof}
+
+\section{Application to coherent routing}
+Place a $d$-level register at each vertex of the path $A$--$B$--$C$--$D$ with unit edge lengths, and add a three-level control at $B$. For $d\ge2$ set
+\[
+ U_d=\sum_{j=1}^3\big(\ket j\bra j\big)_{\rm ctrl}\otimes\operatorname{SWAP}_{e_j},
+ \qquad (e_1,e_2,e_3)=(AB,BC,CD).
+\]
+The notation for each projector refers to the control alone. Each branch exchanges the two data registers on its edge and fixes the others. Let $C_d(\lambda)$ be the supremum of $P(\widetilde U_d X)-P(X)$ over nonzero complex inputs and all finite local spectators. This is a joint compatible-cut price for a fixed gate. We distinguish it from the maximum of single-cut entropy gains as in \cite{QSC}.
+
+\begin{theorem}\label{gate}
+Let $R=d^2$, $q=R-1$, $\ph=(1+\sqrt5)/2$. For every $\lambda>0$,
+\[
+ \boxed{\quad
+ \log q+5\log\ph-\frac{\lambda}{2}\log(R/q)
+ \ \le\ C_d(\lambda)\ \le\ H(C_{U_d})=\log q+5\log\ph .\quad}
+\]
+Consequently for fixed $\lambda$ the deficit from $2\log d+5\log\ph$ is of order $d^{-2}$. At $\lambda=1/2$ it lies between $\log(R/q)$ and $\tfrac54\log(R/q)$.
+\end{theorem}
+
+\paragraph{The separate-rank benchmark.}
+The operator ranks across the three cuts are $(R,R+1,R)$. Fixing the relevant control gives the lower bound $R$ at either endpoint and the endpoint operator dimension gives equality. Across the middle, varying the $AB$ coefficient functional in the second control block supplies all of $\operatorname{End}(C)\otimes I_D$ on the right. The first block adds no direction, and the third adds the independent exchange on $CD$. Thus Theorem~\ref{instrument} and the geometric rank bound alone give $2\log R+\log(R+1)$. The gain in the upper bound of Theorem~\ref{gate} is $4\log d-5\log\ph+o(1)$. For $d=2$ the benchmark is $\log 80$ and the new upper bound is $\log(3\ph^5)$. The single-cut bounds in \cite{KM} concern individual R\'enyi entropies. Summing them would not by itself prove a bound for the joint price.
+
+\begin{proof}[Proof of Theorem~\ref{gate}]
+Choose Hermitian matrices $E_0,\ldots,E_q$ orthonormal for the Hilbert--Schmidt inner product, with $E_0=I/\sqrt d$. Then $\operatorname{SWAP}=\sum_{i=0}^q E_i\otimes E_i$ by trace duality. Split $C_{U_d}$ into four tensors, the three branches restricted to nonzero exchanged labels, and one blank letter containing all three zero-label terms. The latter is a product with the control identity at $B$.
+
+In the $n$th power group words by the frequencies $(a,b,c,t)$ of these four letters. The ranks of the sum for one type are bounded respectively by
+\[
+ \binom{n}{na}q^{na},\qquad
+ \binom{n}{n(a+t),nb,nc}q^{nb},\qquad
+ \binom{n}{nc}q^{nc}.
+\]
+Indeed at $A,D$ specify the positions and values of the nonzero labels. At the middle cut the first and blank letters have the same right factor up to scalar. Each second-letter position gives $q$ choices, and the third letter has a single fixed right tensor. Apply the geometric rank estimate to each type, reassemble by the $\lambda\downarrow0$ limit of \eqref{sum} and divide by $n$. The polynomial number of types gives
+\[
+ H(C_{U_d})\le\max\{h_2(a)+h_2(c)+h(a+t,b,c)+(1-t)\log q\},
+\]
+where $h_2$ is binary entropy, and the maximum is on the probability simplex. Put $x=\ph^{-2}$ and $y=\ph^{-3}$, so $1-x=\ph^{-1}$ and $2x+y=1$. Gibbs' inequality with reference laws $(x,1-x)$ and $(x,y,x)$ gives
+\[
+ h_2(a)\le(1+a)\log\ph,\quad h_2(c)\le(1+c)\log\ph,\quad
+ h(a+t,b,c)\le(2+b)\log\ph .
+\]
+Thus the objective is at most $(5-t)\log\ph+(1-t)\log q$, with the maximum $5\log\ph+\log q$ attained at $(x,y,x,0)$. Theorem~\ref{instrument} bounds the assisted gain since the gate is unitary.
+
+For the converse, prepare a normalized maximally entangled pair locally between each data register and its own spectator, and put the control in the superposition with positive amplitudes $\sqrt{x},\sqrt{1-2x},\sqrt{x}$. This unit input is a product across sites, hence has price zero. Write $Z$ for its output. Under the local isometry identifying a matrix with its vectorization, label $i$ denotes the unit vector associated to $E_i$. The unchanged pair is label zero. An exchanged pair of sites carries $R$ correlated labels of equal amplitude $1/d$, by the swap expansion.
+
+Let $Z_+$ retain only the terms with nonzero exchanged label. Its squared norm is $q/R$. To justify this deletion let $Q_v$ project onto the nonzero-label space at site $v$, tensored with the control identity if needed. On $n$ copies put $K_n=\sum_{v,j}Q_v^{(j)}$. All subtree permutations commute with $K_n$. Each retained word has exactly two nonzero labels per copy, and each deleted letter has none. Hence
+\[
+ Z_+^{\otimes n}=\one_{\{2n\}}(K_n) Z^{\otimes n},
+ \qquad \norm{\Pi_\mu Z_+^{\otimes n}}_2\le\norm{\Pi_\mu Z^{\otimes n}}_2 .
+\]
+Taking the limit gives $P(Z_+)\le P(Z)$. No monotonicity under arbitrary coefficient deletion is assumed.
+
+For $Y=Z_+/\norm{Z_+}_2$, the two endpoint spectra are $1-x$ and $q$ copies of $x/q$. The middle spectrum consists of $x,x$ and $q$ copies of $(1-2x)/q$. In fact the three branches are orthogonal on both sides of the middle cut, by control on the left and distinct zero versus nonzero patterns on the right. Their cut entropy sum is $2h_2(x)+h(x,1-2x,x)+\log q=5\log\ph+\log q$.
+
+For a normalized state $Y$, $P(Y)$ dominates the weighted sum of its cut entropies. Indeed the Schur shapes divided by $n$ converge in probability to the respective marginal spectra by spectrum estimation \cite{KW}. A union bound for the commuting measurements gives simultaneous concentration. At fixed accuracy, some joint shape in the typical region has at least inverse polynomial probability, since only polynomially many tuples occur. Use the sector lower estimate and then send the accuracy to zero. It follows that
+\[
+ C_d(\lambda)\ge P(Z)\ge P(Y)+\delta\log(q/R)
+ \ge 5\log\ph+\log q-\delta\log(R/q).
+\]
+The upper bound $C_d(\lambda)\le H(C_{U_d})$ holds at every $\lambda$, so letting $\lambda\downarrow0$ in this last lower bound proves equality for the geometric coefficient price as well.
+\end{proof}
+
+\section{Relation to prior work and scope}\label{prior}
+Let $\theta_e=a_e/W$ and $\alpha=\lambda/(\lambda+2W)$. The upper functional of \cite[Theorem 4.5, (89), Example 4.10, (118)--(120)]{BV} uses an observable on the symmetric subspace. For the weighted geometric mean on commuting cuts its eigenvalue on the joint sector is $e^{nh_\mu/W}$ in natural-log notation. Equation (89) raises this observable to $(1-\alpha)/\alpha=2W/\lambda$. Thus \eqref{observable} equals $W$ times their logarithmic functional after converting to nats. We use the defining equations here. In the displayed expansion (121) of the cited preprint, retaining the outer power $\alpha/(1-\alpha)$ as printed inside the expectation would give a different exponent. A single cut with a normalized maximally entangled vector checks the normalization directly.
+
+For singleton cuts see \cite{Vr}. For the broader geometric-mean construction, \cite[Corollary 5.5]{BV} proves multiplicativity on the subsemiring generated by states with flat nonzero spectra on every cut for $\alpha\ge1/2$. Here we restrict the cut family to compatible cuts, allow all input states and all $0<\alpha<1$, and identify the value with a single realization problem. The geometric endpoint is already covered by \cite[Theorem 6.8 and Corollary 6.12]{VZ}. The obstruction of \cite{Botero} to using a single local filter for lower quantum functionals is consistent with the extra internal-bond variables in \eqref{variational}.
+
+Related variational problems include virtual marginal matching for tensor networks \cite{AC} and nested Schatten factorizations \cite{Koch}. For comparison, in a path description by successive positive factors on $A$ and $AB$, the candidate reciprocal indices of a three-index expression on the $ABC$ reduction are $1+2(a+b+c)/\lambda,1+2(b+c)/\lambda,1+2c/\lambda$ for gaps $a,b,c$. On the unit path at $\lambda=1/2$ these are $13,9,5$. Their spread is eight, outside the compatibility condition in \cite[Definition 2]{Koch}. This comparison alone establishes no novelty. Our proof does not need a mixed-norm interchange theorem.
+
+The instrument estimate concerns prescribed weighted tree geometry. Compare the uniform increase property in the adelic comparison theorem \cite{OpenAI}, which treats the whole plane for a system chosen there. On a line the subtree length in \eqref{ds} is the diameter, as required by the mean-width normalization. A general Euclidean distance matrix need not be a tree metric. We obtain neither a compatible construction on the whole plane nor a finite-place tree product theorem here. The exact finite-$d$ value of $C_d(\lambda)$ and the limiting coefficient of its $d^{-2}$ deficit remain open here. The companion notes specify the algorithmic hypotheses and the distinct resource model for coherent state preparation.
+
+\begin{thebibliography}{99}
+\setlength{\itemsep}{1pt}
+\setlength{\parskip}{0pt}
+\small
+\bibitem{AC} A. Acuaviva et al., \href{https://arxiv.org/abs/2209.14358}{The minimal canonical form of a tensor network}.
+\bibitem{Botero} A. Botero et al., \href{https://arxiv.org/abs/2604.18283}{On quantum functionals for higher-order tensors}.
+\bibitem{BH} J.-C. Bourin and F. Hiai, \href{https://arxiv.org/abs/1012.5171}{Norm and anti-norm inequalities for positive semi-definite matrices}, Theorem 2.1.
+\bibitem{BV} D. Bug\'ar and P. Vrana, \href{https://arxiv.org/abs/2208.14438}{Interpolating between R\'enyi entanglement entropies for arbitrary bipartitions via operator geometric means}.
+\bibitem{CVZ} M. Christandl, P. Vrana and J. Zuiddam, \href{https://arxiv.org/abs/1709.07851}{Universal points in the asymptotic spectrum of tensors}.
+\bibitem{KW} M. Keyl and R. F. Werner, \href{https://arxiv.org/abs/quant-ph/0102027}{Estimating the spectrum of a density operator}.
+\bibitem{KM} M. Kian and M. S. Moslehian, \href{https://arxiv.org/abs/2610.09794}{Operator Schmidt rank and the geometry of Schmidt profiles}, Theorem 3.3 and Remark 3.4.
+\bibitem{Koch} J. Kochanowski, \href{https://arxiv.org/abs/2610.04023}{Multi-indexed Schatten quasi- and anti-norms and additivity of conditional R\'enyi entropies}.
+\bibitem{OpenAI} OpenAI, \href{https://github.com/openai/math/blob/main/preprints/Adelic-comparison-for-tensors-and-Hodge-filtrations-December-11-2026/build/main.tex}{Adelic comparison for tensors and Hodge filtrations}, theorem labelled \texttt{thm:Aprices}.
+\bibitem{QSC} X. Qiu, Z. Song and L. Chen, \href{https://arxiv.org/abs/2410.15253}{Multipartite entangling power by von Neumann entropy}, Definition 5.
+\bibitem{Vr} P. Vrana, \href{https://arxiv.org/abs/2008.11108}{A family of multipartite entanglement measures}.
+\bibitem{VZ} P. Vrana and J. Zuiddam, \href{https://arxiv.org/abs/2611.34664}{The asymptotic spectrum of tensors is connected}.
+\end{thebibliography}
+\end{document}

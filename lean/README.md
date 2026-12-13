@@ -3,6 +3,7 @@
 * [001. Product count and coefficient growth](docs/001.md)
 * [002. Finite-place product law](docs/002.md)
 * [003. Uniform increase](docs/003.md)
+* [004. Tree prices and coherent routing](docs/004.md)
 
 With Elan installed, run the following commands in this directory.
 
@@ -14,6 +15,8 @@ lake env lean Grid.lean
 lake env lean Price.lean
 lake env lean Ballot.lean
 lake env lean WeightedFiltration.lean
+lake env lean Routing.lean
+lake env lean PathBalance.lean
 ```
 
 The version files pin Lean and Mathlib 4.19.0. The modules can also be checked directly with Lean when the compiled dependencies are on `LEAN_PATH`. The axiom reports in these files use only `propext`, `Classical.choice` and `Quot.sound`. No external comparator run is claimed.
