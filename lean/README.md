@@ -16,6 +16,7 @@ lake env lean Price.lean
 lake env lean Ballot.lean
 lake env lean WeightedFiltration.lean
 lake env lean Routing.lean
+lake env lean Compression.lean
 lake env lean PathBalance.lean
 ```
 

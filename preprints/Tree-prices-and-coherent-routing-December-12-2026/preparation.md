@@ -2,6 +2,8 @@
 
 A second application of [Tree prices and coherent routing](paper.pdf). This is a proposed resource model. Classical communication and local computation are free. The coherence across allocations is part of the supplied resource. We count the label explicitly and also give a version with a subexponential label alphabet. All logarithms are natural.
 
+See the [rate at prescribed exponential infidelity](smoothing.md) for the corresponding approximate preparation problem on trees with one central edge and attached leaves.
+
 ## Resource and result
 
 On a finite weighted tree with at least two vertices put $W=\sum_e a_e$, $\delta=\lambda/2>0$. All vertices are parties, including intermediate vertices with trivial target spaces. Given a probability law $p_j>0$ on finitely many labels and integers $r_{ej}\ge1$, supply the normalized pure state
@@ -27,6 +29,8 @@ Here $P$ is the single-copy Schatten minimum in the paper, $d_e$ the smaller of 
 Put $b=W+\delta$, $w_j=p_j^{\delta/b}\exp(s_j/b)$ and $z_j=e^{-\ell_j}$. The sum inside the logarithm is $\sum_j z_j(w_j/z_j)^{b/\delta}$. By convexity it is at least $(\sum_j w_j)^{b/\delta}$, attained by $z_j=w_j/\sum_k w_k$. The result after taking $\delta\log$ is exactly $P(\Omega)$ by the labelled direct-sum law, scalar covariance and the Bell-pair values in the paper. Rounding the optimal lengths up to multiples of $\log 2$ would cost less than $W\log 2$ extra by Kraft's theorem. For the upper bound we can avoid even that penalty.
 
 The instrument inequality of the paper gives $\sum_i N(M_i\Omega)^2\le N(\Omega)^2$ for the refined product Kraus outcomes of any such LOCC protocol. If the output is a fixed pure state, each nonzero vector is proportional to it. Local discarded systems can be measured in product bases to refine the branches, since the reduced output has rank one. Thus $P(\Omega)\ge P(X^{\boxtimes n})=nP(X)$.
+
+The converse needs only a finite product Kraus decomposition of the channel. Indeed even with general measurement alphabets the normalized Choi state of a finite-dimensional LOCC channel is separable across the parties. It is the output on local maximally entangled test pairs, and averaging post-measurement product states preserves separability by compactness. By Carathéodory it is a finite mixture of pure product states. Vectorizing back gives the required product Kraus representation, which need not be the original transcript. Compare [Chitambar et al.](https://arxiv.org/pdf/1210.4583#page=8).
 
 ## A coherent decoder
 

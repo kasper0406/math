@@ -1,6 +1,6 @@
 # Tree prices and coherent routing
 
-[Paper](paper.pdf) · [LaTeX](build/paper.tex) · [Exact preparation](preparation.md) · [Computation](algorithm.md) · [Lean coverage](../../lean/docs/004.md) · [Tests](checks/)
+[Paper](paper.pdf) · [LaTeX](build/paper.tex) · [Error exponents](smoothing.md) · [Exact preparation](preparation.md) · [Computation](algorithm.md) · [Lean coverage](../../lean/docs/004.md) · [Tests](checks/)
 
 AI-assisted preprint for review. Drafted 12 December 2026, released 13 December. No external peer review or priority claim.
 
@@ -20,6 +20,7 @@ The minimum ranges over exact realizations. It suffices to take the cut ranks as
 * Theorem 3 bounds the increase under a collection of operations uniformly over arbitrary finite spectators. It implies a converse for exact preparation under local operations and classical communication.
 * Theorem 4 treats a four-party gate coherently choosing one of three neighboring swaps. For data dimension $d$, put $q=d^2-1$ and $\varphi=(1+\sqrt5)/2$. The supremal assisted joint price gain lies between $\log(q\varphi^5)-(\lambda/2)\log(1+1/q)$ and $\log(q\varphi^5)$. The elementary separate-rank upper bound is $\log(d^4(d^2+1))$. This comparison concerns the same joint price. It makes no claim to improve individual cut entropies.
 * The [preparation supplement](preparation.md) gives an operational rate with logarithmic finite-block overhead for a specified coherent Bell allocation model. It includes a decoder using the actual sector ranks, a binary prefix code and a sharpened sector estimate. [Fixed Bell allocations](https://arxiv.org/pdf/1705.00006) have a different optimum.
+* The [smoothing supplement](smoothing.md) determines the price and the coherent preparation cost per copy when infidelity is at most $e^{-nr}$. It gives the exact threshold for preserving the full price. This result applies to a central edge with arbitrary attached leaves, including a four-party path.
 * The [algorithm supplement](algorithm.md) gives a sharp simultaneous contraction factor $\cos(\pi/m)$ on an expanded Hilbert–Schmidt chain of length $m$, a rational certificate and a bit-complexity proof. The code only implements a numerical proposal followed by exact verification.
 
 ## Checklist
@@ -27,9 +28,9 @@ The minimum ranges over exact realizations. It suffices to take the cut ranks as
 | Status | Property |
 |---|---|
 | Proved on paper | Root independence, attainment, aligned products, labelled sums at subtree length plus $\lambda/2$, continuity, plurisubharmonicity, movement, and the instrument inequality on finite complex trees |
-| Proved on paper | Finite-copy sector error, routing bounds, coherent preparation rate and chain algorithm under their stated hypotheses |
+| Proved on paper | Finite-copy sector error, routing bounds, coherent preparation rate, exponential smoothing curve and chain algorithm under their stated hypotheses |
 | Refuted | Sharpness of the separate-rank bound for this gate, already at $d=2$. An endpoint-only measurement also misses a wire on the middle edge. |
-| Open here | Exact positive-parameter assisted gain at fixed $d$, optimal finite-block preparation costs for general targets and efficient coherent decoding |
+| Open here | Exact positive-parameter assisted gain at fixed $d$, optimal finite-block preparation costs for general targets and efficient coherent decoding and the smoothing converse for multiple internal edges |
 | Outside these proofs | Crossing cuts, a consistent system on arbitrary Euclidean configurations, finite-place tree products and general adelic tree comparison |
 
 ## Reproduce
@@ -39,12 +40,13 @@ From this directory with Python 3.11 or later and [uv](https://docs.astral.sh/uv
 ```sh
 python3 checks/sectors.py
 python3 checks/routing.py
+python3 checks/smoothing.py
 uv run checks/balance.py
 cd build
 pdflatex -halt-on-error paper.tex
 pdflatex -halt-on-error paper.tex
 ```
 
-The first two programs use the standard library. The first checks 72 two-copy inequalities and a middle-edge control. The second checks gate ranks and probe spectra for $d=2,3,4$, two-copy label counts, common teleportation outcomes for ranks 1, 2 and 4, three-copy sector rank divisibility and a binary coding example. It uses rational test amplitudes for the spectra. Lean checks the exact entropy optimizer. The third program pins NumPy and SymPy, proposes metrics for two length-13 examples, verifies rational bounds of width below $2\cdot10^{-7}$ on $\log N$ and rejects altered metrics. The printed endpoints are rounded for display.
+The first three programs use the standard library. The first checks 72 two-copy inequalities and a middle-edge control. The second checks gate ranks and probe spectra for $d=2,3,4$, two-copy label counts, common teleportation outcomes for ranks 1, 2 and 4, three-copy sector rank divisibility and a binary coding example. It uses rational test amplitudes for the spectra. Lean checks the exact entropy optimizer. The third gives a rational cancellation example and a positive compression check, followed by floating comparisons with binary type enumeration. The fourth program pins NumPy and SymPy, proposes metrics for two length-13 examples, verifies rational bounds of width below $2\cdot10^{-7}$ on $\log N$ and rejects altered metrics. The printed endpoints are rounded for display.
 
-Small tests do not establish the general theorems. [Lean](../../lean/README.md) checks the continuous entropy maximum in the gate proof and scalar residual and iteration estimates. The remaining arguments are mathematical proofs in the paper and supplements.
+Small tests do not establish the general theorems. [Lean](../../lean/README.md) checks the continuous entropy maximum in the gate proof, the subspace argument of the smoothing lemma, and scalar residual and iteration estimates. The remaining arguments are mathematical proofs in the paper and supplements.
