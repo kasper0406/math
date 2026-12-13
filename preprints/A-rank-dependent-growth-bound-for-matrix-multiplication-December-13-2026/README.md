@@ -16,16 +16,22 @@ At $R=n^{9/4+o(1)}$ the guaranteed **additive** excess has exponent $5/2-o(1)$. 
 
 The proof uses the coefficients that must vanish as well as the ones that must equal one. When growth is small, many terms must be close to compatible rank-one factors. The exact coefficient equations bound how much their aligned approximations can concentrate. After removing a controlled set of directions, the remaining mass needs enough products to carry it. A squared partial transpose controls the loss in this argument.
 
+## Subsequent Lean results
+
+* [Separate changes of basis](../../lean/docs/012.md) gives two exact constructions and a limitation of individual invariant bounds. Run the [rational examples](checks/gauge_check.py) with Python 3.10+ and assertions enabled.
+* [Signed spectral tests](../../lean/docs/013.md) give a sufficient condition for a multiplicative penalty and show a limitation of a coordinatewise test on a diagonal tensor. The sufficient condition for exact multiplication remains open.
+
 ## Reproduction
 
 From this directory, with Python 3.10+ and a TeX installation, the following commands run the examples and rebuild the note.
 
 ~~~sh
 python3 -B checks/frame_check.py
+python3 -B checks/gauge_check.py
 (cd build && pdflatex -halt-on-error paper.tex && pdflatex -halt-on-error paper.tex)
 ~~~
 
-The example checks the full tensor and three contractions after complex basis changes in a seven-product formula. A deliberately conjugated input must fail. A second check tests the partial transpose identities and 729 pairs of vectors. These are small regression tests with Gaussian integer inputs in Python complex arithmetic. The seven-product example falls outside the theorem's size range. The general proof is in [Lean](../../lean/docs/011.md).
+The frame example checks the full tensor and three contractions after complex basis changes in a seven-product formula. A deliberately conjugated input must fail. A second check tests the partial transpose identities and 729 pairs of vectors. These are small regression tests with Gaussian integer inputs in Python complex arithmetic. The seven-product example falls outside the theorem's size range. The gauge example uses exact fractions for the two 20R constructions through side three, before any thinning. The general growth proof is in [Lean](../../lean/docs/011.md).
 
 ## Relation to earlier work
 

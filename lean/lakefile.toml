@@ -31,5 +31,13 @@ roots = [
   "GrowthShuffle", "GrowthFinish", "GrowthAssembly", "GrowthPenalty",
   "SmithIdeal", "SmithRect", "SmithFilter", "SmithFilterRank",
   "SmithFilterTail",
-  "GrowthAlgorithm", "Certificates"
+  "GrowthAlgorithm",
+  "GrowthDecompose", "GrowthIrredundant", "GrowthPositive", "GrowthGauge",
+  "GrowthCommon", "GrowthCycle", "GrowthMetric", "GrowthBarrier",
+  "GrowthDual", "GrowthDualExact", "GrowthDualTail", "GrowthDualObstruction",
+  "GrowthDualSigns", "SmithFlag", "SmithFlagDual", "SmithFlagProduct",
+  "SmithFlagSimple", "SmithOrder", "SmithOblique", "SmithCancel",
+  "SmithFlagLimit", "SmithFlagIntegral", "SmithFlagRepeat", "SmithFlagRepeatModel",
+  "SmithFlagRepeatLift", "SmithFlagRepeatProduct",
+  "Certificates"
 ]

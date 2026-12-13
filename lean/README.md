@@ -11,6 +11,8 @@
 * [009. Fixed-budget growth, exact and robust certificates](docs/009.md)
 * [010. A quantitative tradeoff for matrix multiplication](docs/010.md)
 * [011. A rank-dependent growth bound for matrix multiplication](docs/011.md)
+* [012. Why separate changes of basis miss the cost of fast multiplication](docs/012.md)
+* [013. Signed tests for growth in exact multiplication](docs/013.md)
 
 [Certificates.lean](Certificates.lean) prints the public statements for the fixed-budget growth results, selected intermediate lemmas and the fixed-network Smith results. Its guarded axiom reports run in the default build. The following commands also display the statements and replay the new modules against their imports with the bundled Lean checker.
 
@@ -21,7 +23,8 @@ lake env leanchecker -v GrowthRank GrowthExact GrowthCompact GrowthGap GrowthTra
 lake env leanchecker -v GrowthAlignment GrowthAligned GrowthSpan GrowthCut GrowthSum GrowthError GrowthQuantitative GrowthRobust GrowthFrame GrowthProjection GrowthOverlap
 lake env leanchecker -v SmithGaugeFinite SmithContraction SmithOrbit SmithCostBound SmithProduct
 lake env leanchecker -v GrowthSpectral GrowthSpectralFrame GrowthWitness GrowthCaps GrowthLow GrowthRetain GrowthHigh GrowthSplit GrowthIndefinite GrowthCyclic GrowthLeg GrowthEnergy GrowthShuffle GrowthFinish GrowthAssembly GrowthPenalty SmithIdeal SmithRect SmithFilter SmithFilterRank SmithFilterTail
-lake env leanchecker -v GrowthAlgorithm Certificates
+lake env leanchecker -v GrowthAlgorithm
+lake env leanchecker -v GrowthDecompose GrowthIrredundant GrowthPositive GrowthGauge GrowthCommon GrowthCycle GrowthMetric GrowthBarrier GrowthDual GrowthDualExact GrowthDualTail GrowthDualObstruction GrowthDualSigns SmithFlag SmithFlagDual SmithFlagProduct SmithFlagSimple SmithOrder SmithOblique SmithCancel SmithFlagLimit SmithFlagIntegral SmithFlagRepeat SmithFlagRepeatModel SmithFlagRepeatLift SmithFlagRepeatProduct Certificates
 ```
 
 With Elan installed, run the following commands in this directory.

@@ -2,6 +2,10 @@
 
 ## 13 December 2026
 
+Verified [two limits on separate changes of basis](lean/docs/012.md) in Lean, including equal positive cyclic traces with $20R$ terms and a separate construction with linearly independent summands. Added [signed spectral tests](lean/docs/013.md) and a certified counterexample to uniform decay for a diagonal tensor. The weighted condition for exact multiplication remains open.
+
+Verified [arbitrary testing orders and cancellation of a maximal-support factor](lean/docs/002.md#arbitrary-testing-orders-and-maximal-tuples) for the residue problem. Verified [a reduction to uniform balance with passive labels](lean/docs/002.md#reduction-to-uniform-marginals) for positive marginals with the stated height bounds. The uniform product theorem is an explicit hypothesis.
+
 Published [a rank-dependent growth bound](preprints/A-rank-dependent-growth-bound-for-matrix-multiplication-December-13-2026/) with [Lean proofs](lean/docs/011.md) from correctness on arbitrary real or complex inputs. At $R=n^{9/4+o(1)}$ the guaranteed additive exponent above $n^3$ increases from $15/8$ to $5/2$. A supercubic bound remains open.
 
 Verified [rectangular Smith compression and extension invariance](lean/docs/006.md#rectangular-matrices-and-one-bond-compression) for a single bond. Verified [a reduction to tied blocks and two classes of mixed changes](lean/docs/002.md#mixed-changes-on-the-residue-tensor) for residue tensors.

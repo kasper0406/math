@@ -9,6 +9,11 @@ import SmithProduct
 import GrowthAlgorithm
 import SmithRect
 import SmithFilterTail
+import GrowthBarrier
+import GrowthDualSigns
+import GrowthDualTail
+import SmithCancel
+import SmithFlagRepeatProduct
 
 /-!
 Verification entry points. Run `lake build` then `lake env lean Certificates.lean`.
@@ -323,3 +328,235 @@ to distinguish the unconditional results from the intermediate lemmas.
 /-- info: 'GrowthAlgorithm.budget_complex' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms GrowthAlgorithm.budget_complex
+
+/- Independent and common gauges, signed spectral tests, and mixed flags -/
+
+#check GrowthGauge.lyapunov
+/-- info: 'GrowthGauge.lyapunov' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthGauge.lyapunov
+
+#check GrowthGauge.shrink
+/-- info: 'GrowthGauge.shrink' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthGauge.shrink
+
+#check GrowthGauge.common_exact
+/-- info: 'GrowthGauge.common_exact' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthGauge.common_exact
+
+#check GrowthGauge.common_lower
+/-- info: 'GrowthGauge.common_lower' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthGauge.common_lower
+
+#check GrowthGauge.near
+/-- info: 'GrowthGauge.near' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthGauge.near
+
+#check GrowthGauge.separate
+/-- info: 'GrowthGauge.separate' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthGauge.separate
+
+#check GrowthGauge.uniform_cost
+/-- info: 'GrowthGauge.uniform_cost' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthGauge.uniform_cost
+
+#check GrowthGauge.individual
+/-- info: 'GrowthGauge.individual' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthGauge.individual
+
+#check GrowthGauge.invariant
+/-- info: 'GrowthGauge.invariant' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthGauge.invariant
+
+#check GrowthGauge.uniform
+/-- info: 'GrowthGauge.uniform' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthGauge.uniform
+
+#check GrowthGauge.independent
+/-- info: 'GrowthGauge.independent' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthGauge.independent
+
+#check GrowthDecompose.trace_zero_sum
+/-- info: 'GrowthDecompose.trace_zero_sum' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthDecompose.trace_zero_sum
+
+#check GrowthDecompose.formula
+/-- info: 'GrowthDecompose.formula' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthDecompose.formula
+
+#check GrowthIrredundant.formula
+/-- info: 'GrowthIrredundant.formula' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthIrredundant.formula
+
+#check GrowthPositive.formula
+/-- info: 'GrowthPositive.formula' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthPositive.formula
+
+#check GrowthDual.dual_exact
+/-- info: 'GrowthDual.dual_exact' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthDual.dual_exact
+
+#check GrowthDual.dual_exact_signed
+/-- info: 'GrowthDual.dual_exact_signed' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthDual.dual_exact_signed
+
+#check GrowthDual.discarded_exact
+/-- info: 'GrowthDual.discarded_exact' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthDual.discarded_exact
+
+#check GrowthDual.spectral_exact_signed
+/-- info: 'GrowthDual.spectral_exact_signed' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthDual.spectral_exact_signed
+
+#check GrowthDual.penalty_tail
+/-- info: 'GrowthDual.penalty_tail' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthDual.penalty_tail
+
+#check GrowthDual.Signs.exact_diagonal
+/-- info: 'GrowthDual.Signs.exact_diagonal' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthDual.Signs.exact_diagonal
+
+#check GrowthDual.Signs.column_norm
+/-- info: 'GrowthDual.Signs.column_norm' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthDual.Signs.column_norm
+
+#check GrowthDual.Signs.nonnegative
+/-- info: 'GrowthDual.Signs.nonnegative' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthDual.Signs.nonnegative
+
+#check GrowthDual.Signs.spike
+/-- info: 'GrowthDual.Signs.spike' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthDual.Signs.spike
+
+#check GrowthDual.Signs.extension
+/-- info: 'GrowthDual.Signs.extension' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthDual.Signs.extension
+
+#check SmithMixed.Flag.carries_iff
+/-- info: 'SmithMixed.Flag.carries_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SmithMixed.Flag.carries_iff
+
+#check SmithMixed.Flag.refine_iff
+/-- info: 'SmithMixed.Flag.refine_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SmithMixed.Flag.refine_iff
+
+#check SmithMixed.Flag.pair_iff
+/-- info: 'SmithMixed.Flag.pair_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SmithMixed.Flag.pair_iff
+
+#check SmithMixed.Flag.of_block_product
+/-- info: 'SmithMixed.Flag.of_block_product' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SmithMixed.Flag.of_block_product
+
+#check SmithMixed.Flag.simple_product
+/-- info: 'SmithMixed.Flag.simple_product' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SmithMixed.Flag.simple_product
+
+#check SmithMixed.Flag.profile_product
+/-- info: 'SmithMixed.Flag.profile_product' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SmithMixed.Flag.profile_product
+
+#check SmithMixed.Flag.limit_balance
+/-- info: 'SmithMixed.Flag.limit_balance' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SmithMixed.Flag.limit_balance
+
+#check SmithMixed.Flag.rational_suffices
+/-- info: 'SmithMixed.Flag.rational_suffices' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SmithMixed.Flag.rational_suffices
+
+#check SmithMixed.Flag.rational_pair_suffices
+/-- info: 'SmithMixed.Flag.rational_pair_suffices' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SmithMixed.Flag.rational_pair_suffices
+
+#check SmithMixed.Flag.arbitrary_split
+/-- info: 'SmithMixed.Flag.arbitrary_split' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SmithMixed.Flag.arbitrary_split
+
+#check SmithMixed.Flag.arbitrary_order
+/-- info: 'SmithMixed.Flag.arbitrary_order' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SmithMixed.Flag.arbitrary_order
+
+#check SmithMixed.Flag.maximal_product
+/-- info: 'SmithMixed.Flag.maximal_product' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SmithMixed.Flag.maximal_product
+
+#check SmithMixed.Flag.reflects
+/-- info: 'SmithMixed.Flag.reflects' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SmithMixed.Flag.reflects
+
+#check SmithMixed.Flag.maximal_iff
+/-- info: 'SmithMixed.Flag.maximal_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SmithMixed.Flag.maximal_iff
+
+#check SmithMixed.Flag.copy_iff
+/-- info: 'SmithMixed.Flag.copy_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SmithMixed.Flag.copy_iff
+
+#check SmithMixed.Flag.repeat_balance
+/-- info: 'SmithMixed.Flag.repeat_balance' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SmithMixed.Flag.repeat_balance
+
+#check SmithMixed.Flag.of_passive_product
+/-- info: 'SmithMixed.Flag.of_passive_product' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SmithMixed.Flag.of_passive_product
+
+#check SmithMixed.Flag.uniform_copies
+/-- info: 'SmithMixed.Flag.uniform_copies' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SmithMixed.Flag.uniform_copies
+
+#check SmithMixed.Flag.rational_of_uniform
+/-- info: 'SmithMixed.Flag.rational_of_uniform' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SmithMixed.Flag.rational_of_uniform
+
+#check SmithMixed.Flag.pair_of_uniform
+/-- info: 'SmithMixed.Flag.pair_of_uniform' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SmithMixed.Flag.pair_of_uniform
+
+#check SmithMixed.Flag.filtered_of_uniform
+/-- info: 'SmithMixed.Flag.filtered_of_uniform' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SmithMixed.Flag.filtered_of_uniform
