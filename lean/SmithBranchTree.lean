@@ -14,17 +14,19 @@ variable {K V E : Type} [Field K] [Fintype V] [Fintype E] [DecidableEq V] [Decid
     {X : Tables (norm v).valuationSubring owner r Q}
     {d : ∀ e, Fin (r e) → Ext v} {a : ∀ e, Price.Law (Fin (r e))} {G : Moves (Ext v) r}
 
-/-- The auxiliary extension allows unattained minima of both inputs. -/
-theorem TreeIncidence.binary_left [IsAlgClosed K] (h : TreeIncidence owner)
+/-- A mixed test against every prepared partner suffices. -/
+theorem TreeIncidence.test_left [IsAlgClosed K] (h : TreeIncidence owner)
     (ht : FullCuts owner r T M) (hv : DenseLengths v)
     (hp : Prepared (norm v) owner r p (mapTables (emb v) owner r T)
       (mapBonds (emb v) r M) G X d a)
-    (hc : Certified (norm v) owner r p X d a) (ho : BinaryProfile owner r a)
+    (hc : Certified (norm v) owner r p X d a) (ho : ∀ {s : E → ℕ} {R : V → Type} [∀ x, Fintype (R x)]
+        {Y : Tables (norm v).valuationSubring owner s R}
+        {f : ∀ e, Fin (s e) → Ext v} {b : ∀ e, Price.Law (Fin (s e))},
+      Certified (norm v) owner s p Y f b → ProductTest (norm v) X Y a b)
     (i : ∀ x, Q x) (hi : evaluate owner r T M i ≠ 0)
     (H : (∀ x, P x) → K) (j : ∀ x, P x) (hj : H j ≠ 0) :
     treeInf v owner p (physicalProduct (evaluate owner r T M) H) =
       treeInf v owner p (evaluate owner r T M) + treeInf v owner p H := by
-  let : IsAlgClosed (Residue (norm v)) := residue_ext_closed v
   obtain ⟨s,S,N,he,hu⟩ := h.minimal v owner H j hj
   subst H
   have ha := hc.positive
@@ -51,9 +53,23 @@ theorem TreeIncidence.binary_left [IsAlgClosed K] (h : TreeIncidence owner)
   rw [h₁,h₂]
   have hne := FullCuts.distinct owner r T M ht
   refine (hp.add_iff hq (dense_lengths v hv) hne ha i j ?_ ?_
-    ((hp.iff (dense_lengths v hv) hne ha).mp hc) hn).mpr (binary_test _ hc hd ho)
+    ((hp.iff (dense_lengths v hv) hne ha).mp hc) hn).mpr (ho hd)
   · rw [map_evaluate]; exact (map_ne_zero_iff _ (emb v).injective).mpr hi
   rw [map_evaluate]; exact (map_ne_zero_iff _ (emb v).injective).mpr hj
+
+#print axioms TreeIncidence.test_left
+
+theorem TreeIncidence.binary_left [IsAlgClosed K] (h : TreeIncidence owner)
+    (ht : FullCuts owner r T M) (hv : DenseLengths v)
+    (hp : Prepared (norm v) owner r p (mapTables (emb v) owner r T)
+      (mapBonds (emb v) r M) G X d a)
+    (hc : Certified (norm v) owner r p X d a) (ho : BinaryProfile owner r a)
+    (i : ∀ x, Q x) (hi : evaluate owner r T M i ≠ 0)
+    (H : (∀ x, P x) → K) (j : ∀ x, P x) (hj : H j ≠ 0) :
+    treeInf v owner p (physicalProduct (evaluate owner r T M) H) =
+      treeInf v owner p (evaluate owner r T M) + treeInf v owner p H := by
+  let : IsAlgClosed (Residue (norm v)) := residue_ext_closed v
+  exact h.test_left v owner r p T M ht hv hp hc (fun hd => binary_test _ hc hd ho) i hi H j hj
 
 #print axioms TreeIncidence.binary_left
 end

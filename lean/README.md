@@ -64,12 +64,26 @@
 * [062. One probability law for all volume-preserving changes of coefficients](docs/062.md)
 * [063. What an exact phase protocol must cancel](docs/063.md)
 * [064. Three binary legs with arbitrary passive families](docs/064.md)
+* [065. A single probability law for growth, filters and cancellations](docs/065.md)
+* [066. Three determinant tests for an exact multiplication formula](docs/066.md)
+* [067. A price table test after substituting an outer multiplication](docs/067.md)
+* [068. How much joint recombination can the price bound tolerate?](docs/068.md)
+* [069. Biased binary flags in a grouped tensor product](docs/069.md)
 
 [Certificates.lean](Certificates.lean) prints the public statements for the fixed-budget growth results, selected intermediate lemmas and the intrinsic Smith results. Its guarded axiom reports run in the default build. The following commands also display the statements and replay the new modules against their imports with the bundled Lean checker.
 
 ```sh
 lake build
 lake env lean Certificates.lean
+lake env leanchecker -v GrowthLatin GrowthLatinGroup GrowthLatinSize
+lake env leanchecker -v GrowthChannel GrowthChannelCost GrowthChannelCover GrowthChannelShared GrowthFusionAttenuate GrowthFusionBand GrowthFusionDiscount GrowthFusionException
+lake env leanchecker -v GrowthFusionGeometry GrowthFusionGroups GrowthFusionLatin GrowthFusionLaw GrowthFusionPacked GrowthFusionReplace GrowthFusionResidual GrowthFusionStretch
+lake env leanchecker -v GrowthFusionTent GrowthSignal GrowthSignalCore GrowthSignalDelete GrowthSignalOpenAI GrowthSignalOuter GrowthSignalRank GrowthSignalRobust
+lake env leanchecker -v GrowthSignalShared GrowthSignalTail GrowthSignalWeight GrowthVolumeCost GrowthVolumeEntropy GrowthVolumeJoint GrowthVolumeLaw GrowthVolumeLower
+lake env leanchecker -v GrowthVolumeReal GrowthVolumeScore GrowthVolumeSupport GrowthVolumeTrace GrowthVolumeWhite SmithBiasChart SmithBiasNetwork SmithBiasTree
+lake env leanchecker -v SmithBiasedAxis SmithBiasedBinary SmithBiasedComplete SmithBiasedDiag SmithBiasedFlat SmithBiasedGrid SmithBiasedHigh SmithBiasedMove
+lake env leanchecker -v SmithBiasedPencil SmithBiasedProbe SmithBiasedProduct SmithBiasedProject SmithBiasedRay SmithBiasedReuse SmithBiasedRich SmithBiasedSite
+lake env leanchecker -v SmithBiasedSlice
 lake env leanchecker -v GrowthFilter GrowthFilterCover GrowthFilterFamily GrowthFilterFrame GrowthFilterLaw GrowthFilterLower GrowthFilterMid GrowthFilterNear
 lake env leanchecker -v GrowthFilterPad GrowthFilterRanks GrowthFilterShrink GrowthFilterSlope GrowthFilterSpan GrowthFilterSpectral GrowthFilterTail GrowthPulse
 lake env leanchecker -v GrowthPulseAggregate GrowthPulseAnchor GrowthPulseCore GrowthPulseDecoder GrowthPulseLeak GrowthPulseMean GrowthPulseTrace GrowthPulseWeight
