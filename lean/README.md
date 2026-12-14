@@ -24,12 +24,24 @@
 * [022. Large mixed-trace cancellation with positive individual traces](docs/022.md)
 * [023. Reconstruction and intrinsic Smith costs from full cuts](docs/023.md)
 * [024. Arbitrary mixed residue products from one-factor detection](docs/024.md)
+* [025. Compression and the intrinsic finite-place price](docs/025.md)
+* [026. From signed columns to weighted detection](docs/026.md)
+* [027. Many independent labels after projecting one coefficient space](docs/027.md)
+* [028. How many Fourier copies must interact?](docs/028.md)
+* [029. A cost bound for splitting compensated cycles](docs/029.md)
+* [030. Mixing interpolation points in the original Fourier separation](docs/030.md)
 
 [Certificates.lean](Certificates.lean) prints the public statements for the fixed-budget growth results, selected intermediate lemmas and the fixed-network Smith results. Its guarded axiom reports run in the default build. The following commands also display the statements and replay the new modules against their imports with the bundled Lean checker.
 
 ```sh
 lake build
 lake env lean Certificates.lean
+lake env leanchecker -v GrowthCompensate GrowthHollow GrowthHollowBand GrowthHollowBlocks GrowthHollowFlat GrowthHollowLift GrowthRouteAll GrowthRouteBatch
+lake env leanchecker -v GrowthRouteBlock GrowthRouteCharge GrowthRouteChecksum GrowthRouteComplex GrowthRouteDigits GrowthRouteDirect GrowthRouteFourier GrowthRouteGram
+lake env leanchecker -v GrowthRouteMatch GrowthRouteMixed GrowthRouteMixedPhase GrowthRouteMixedProbe GrowthRouteProbe GrowthRouteRank GrowthSpreadNext GrowthSpreadNextCommon
+lake env leanchecker -v GrowthSpreadNextFrame GrowthSpreadNextRank GrowthSpreadNextTests SmithAllValues SmithCompress SmithCompressBonds SmithCompressTables SmithRealize
+lake env leanchecker -v SmithTreeBound SmithTreeColumns SmithTreeInf SmithTreePrice SmithTreeProduct SmithWordAppend SmithWordBatch SmithWordCount
+lake env leanchecker -v SmithWordCriterion SmithWordDetection SmithWordLeading SmithWordOrbit SmithWordRate SmithWordRigid SmithWordShape SmithWordSparse
 lake env leanchecker -v GrowthRank GrowthExact GrowthCompact GrowthGap GrowthTranspose SmithGauge SmithGaugeSite SmithGaugeTime SmithGaugeNetwork SmithGaugeDense SmithGaugeExtension
 lake env leanchecker -v GrowthAlignment GrowthAligned GrowthSpan GrowthCut GrowthSum GrowthError GrowthQuantitative GrowthRobust GrowthFrame GrowthProjection GrowthOverlap
 lake env leanchecker -v SmithGaugeFinite SmithContraction SmithOrbit SmithCostBound SmithProduct

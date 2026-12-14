@@ -34,6 +34,12 @@ import GrowthCrossPower
 import SmithFullRange
 import SmithTensorNetwork
 import SmithFullProduct
+import SmithTreeColumns
+import SmithWordOrbit
+import GrowthSpreadNextCommon
+import GrowthRouteDirect
+import GrowthHollowLift
+import GrowthRouteMixed
 
 /-!
 Verification entry points. Run `lake build` then `lake env lean Certificates.lean`.
@@ -1821,3 +1827,423 @@ to distinguish the unconditional results from the intermediate lemmas.
 /-- info: 'GrowthCross.Example.second_detects' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms GrowthCross.Example.second_detects
+
+#check SmithIdeal.split_inverse
+/-- info: 'SmithIdeal.split_inverse' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SmithIdeal.split_inverse
+
+#check SmithIdeal.trim
+/-- info: 'SmithIdeal.trim' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SmithIdeal.trim
+
+#check SmithIdeal.rank_panel
+/-- info: 'SmithIdeal.rank_panel' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SmithIdeal.rank_panel
+
+#check SmithGauge.reduce_bonds
+/-- info: 'SmithGauge.reduce_bonds' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SmithGauge.reduce_bonds
+
+#check SmithGauge.evaluate_squeeze
+/-- info: 'SmithGauge.evaluate_squeeze' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SmithGauge.evaluate_squeeze
+
+#check SmithGauge.squeeze_cost
+/-- info: 'SmithGauge.squeeze_cost' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SmithGauge.squeeze_cost
+
+#check SmithGauge.compress
+/-- info: 'SmithGauge.compress' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SmithGauge.compress
+
+#check SmithGauge.coinitial_full
+/-- info: 'SmithGauge.coinitial_full' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SmithGauge.coinitial_full
+
+#check SmithGauge.all_eq_full
+/-- info: 'SmithGauge.all_eq_full' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SmithGauge.all_eq_full
+
+#check SmithGauge.FullCuts.all_inf
+/-- info: 'SmithGauge.FullCuts.all_inf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SmithGauge.FullCuts.all_inf
+
+#check SmithGauge.FullCuts.all_minimum
+/-- info: 'SmithGauge.FullCuts.all_minimum' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SmithGauge.FullCuts.all_minimum
+
+#check SmithGauge.TreeIncidence.unique
+/-- info: 'SmithGauge.TreeIncidence.unique' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SmithGauge.TreeIncidence.unique
+
+#check SmithGauge.TreeIncidence.realize
+/-- info: 'SmithGauge.TreeIncidence.realize' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SmithGauge.TreeIncidence.realize
+
+#check SmithGauge.TreeIncidence.minimal
+/-- info: 'SmithGauge.TreeIncidence.minimal' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SmithGauge.TreeIncidence.minimal
+
+#check SmithGauge.TreeIncidence.realize_inf
+/-- info: 'SmithGauge.TreeIncidence.realize_inf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SmithGauge.TreeIncidence.realize_inf
+
+#check SmithGauge.TreeIncidence.lower
+/-- info: 'SmithGauge.TreeIncidence.lower' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SmithGauge.TreeIncidence.lower
+
+#check SmithGauge.TreeIncidence.attain
+/-- info: 'SmithGauge.TreeIncidence.attain' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SmithGauge.TreeIncidence.attain
+
+#check SmithGauge.TreeIncidence.stages
+/-- info: 'SmithGauge.TreeIncidence.stages' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SmithGauge.TreeIncidence.stages
+
+#check SmithGauge.TreeIncidence.product_le
+/-- info: 'SmithGauge.TreeIncidence.product_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SmithGauge.TreeIncidence.product_le
+
+#check SmithGauge.TreeIncidence.product_eq
+/-- info: 'SmithGauge.TreeIncidence.product_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SmithGauge.TreeIncidence.product_eq
+
+#check SmithGauge.TreeIncidence.stages_add
+/-- info: 'SmithGauge.TreeIncidence.stages_add' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SmithGauge.TreeIncidence.stages_add
+
+#check SmithGauge.TreeIncidence.upper
+/-- info: 'SmithGauge.TreeIncidence.upper' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SmithGauge.TreeIncidence.upper
+
+#check SmithGauge.treePrice_zero
+/-- info: 'SmithGauge.treePrice_zero' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SmithGauge.treePrice_zero
+
+#check SmithGauge.TreeIncidence.envelope
+/-- info: 'SmithGauge.TreeIncidence.envelope' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SmithGauge.TreeIncidence.envelope
+
+#check SmithGauge.TreeIncidence.price_le
+/-- info: 'SmithGauge.TreeIncidence.price_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SmithGauge.TreeIncidence.price_le
+
+#check SmithGauge.TreeIncidence.price_eq
+/-- info: 'SmithGauge.TreeIncidence.price_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SmithGauge.TreeIncidence.price_eq
+
+#check SmithGauge.SparseAtEnds.detection
+/-- info: 'SmithGauge.SparseAtEnds.detection' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SmithGauge.SparseAtEnds.detection
+
+#check SmithGauge.TreeIncidence.price_of_sparse
+/-- info: 'SmithGauge.TreeIncidence.price_of_sparse' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SmithGauge.TreeIncidence.price_of_sparse
+
+#check SmithMixed.Flag.Joint.BlockWord.Initial.rigid
+/-- info: 'SmithMixed.Flag.Joint.BlockWord.Initial.rigid' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SmithMixed.Flag.Joint.BlockWord.Initial.rigid
+
+#check SmithMixed.Flag.Joint.BlockWord.Pattern.leading
+/-- info: 'SmithMixed.Flag.Joint.BlockWord.Pattern.leading' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SmithMixed.Flag.Joint.BlockWord.Pattern.leading
+
+#check SmithMixed.Flag.Joint.BlockWord.anagram_count
+/-- info: 'SmithMixed.Flag.Joint.BlockWord.anagram_count' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SmithMixed.Flag.Joint.BlockWord.anagram_count
+
+#check SmithMixed.Flag.Joint.BlockWord.exact_mass
+/-- info: 'SmithMixed.Flag.Joint.BlockWord.exact_mass' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SmithMixed.Flag.Joint.BlockWord.exact_mass
+
+#check SmithMixed.Flag.Joint.BlockWord.Pattern.eventually
+/-- info: 'SmithMixed.Flag.Joint.BlockWord.Pattern.eventually' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SmithMixed.Flag.Joint.BlockWord.Pattern.eventually
+
+#check SmithMixed.Flag.Joint.RationalColumns.detection
+/-- info: 'SmithMixed.Flag.Joint.RationalColumns.detection' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SmithMixed.Flag.Joint.RationalColumns.detection
+
+#check SmithMixed.Flag.Joint.FiniteDetection.detection
+/-- info: 'SmithMixed.Flag.Joint.FiniteDetection.detection' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SmithMixed.Flag.Joint.FiniteDetection.detection
+
+#check SmithMixed.Flag.Joint.SparseColumns.finite
+/-- info: 'SmithMixed.Flag.Joint.SparseColumns.finite' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SmithMixed.Flag.Joint.SparseColumns.finite
+
+#check SmithMixed.Flag.Joint.RationalSparse.detection
+/-- info: 'SmithMixed.Flag.Joint.RationalSparse.detection' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SmithMixed.Flag.Joint.RationalSparse.detection
+
+#check SmithMixed.Flag.Joint.Detection.balanced
+/-- info: 'SmithMixed.Flag.Joint.Detection.balanced' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SmithMixed.Flag.Joint.Detection.balanced
+
+#check SmithMixed.Flag.Joint.FreeAlternating.expansion
+/-- info: 'SmithMixed.Flag.Joint.FreeAlternating.expansion' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SmithMixed.Flag.Joint.FreeAlternating.expansion
+
+#check SmithMixed.Flag.Joint.select_orbit
+/-- info: 'SmithMixed.Flag.Joint.select_orbit' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SmithMixed.Flag.Joint.select_orbit
+
+#check SmithMixed.Flag.Joint.alternating_of_columns
+/-- info: 'SmithMixed.Flag.Joint.alternating_of_columns' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SmithMixed.Flag.Joint.alternating_of_columns
+
+#check SmithMixed.Flag.Joint.RationalFree.sparse
+/-- info: 'SmithMixed.Flag.Joint.RationalFree.sparse' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SmithMixed.Flag.Joint.RationalFree.sparse
+
+#check SmithMixed.Flag.Joint.RationalFree.detection
+/-- info: 'SmithMixed.Flag.Joint.RationalFree.detection' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SmithMixed.Flag.Joint.RationalFree.detection
+
+#check GrowthSpreadNext.total
+/-- info: 'GrowthSpreadNext.total' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthSpreadNext.total
+
+#check GrowthSpreadNext.row
+/-- info: 'GrowthSpreadNext.row' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthSpreadNext.row
+
+#check GrowthSpreadNext.part_bound
+/-- info: 'GrowthSpreadNext.part_bound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthSpreadNext.part_bound
+
+#check GrowthSpreadNext.choose_projector
+/-- info: 'GrowthSpreadNext.choose_projector' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthSpreadNext.choose_projector
+
+#check GrowthSpreadNext.tests
+/-- info: 'GrowthSpreadNext.tests' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthSpreadNext.tests
+
+#check GrowthSpreadNext.witness_trace
+/-- info: 'GrowthSpreadNext.witness_trace' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthSpreadNext.witness_trace
+
+#check GrowthSpreadNext.rank_bounds
+/-- info: 'GrowthSpreadNext.rank_bounds' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthSpreadNext.rank_bounds
+
+#check GrowthSpreadNext.spread
+/-- info: 'GrowthSpreadNext.spread' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthSpreadNext.spread
+
+#check GrowthSpreadNext.common_subset
+/-- info: 'GrowthSpreadNext.common_subset' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthSpreadNext.common_subset
+
+#check GrowthSpreadNext.independent
+/-- info: 'GrowthSpreadNext.independent' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthSpreadNext.independent
+
+#check GrowthRoute.batches
+/-- info: 'GrowthRoute.batches' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthRoute.batches
+
+#check GrowthRoute.rank_batch
+/-- info: 'GrowthRoute.rank_batch' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthRoute.rank_batch
+
+#check GrowthRoute.Digits.fourier
+/-- info: 'GrowthRoute.Digits.fourier' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthRoute.Digits.fourier
+
+#check GrowthRoute.Digits.signed_fourier
+/-- info: 'GrowthRoute.Digits.signed_fourier' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthRoute.Digits.signed_fourier
+
+#check GrowthRoute.Direct.openai
+/-- info: 'GrowthRoute.Direct.openai' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthRoute.Direct.openai
+
+#check GrowthCompensate.sign_sum
+/-- info: 'GrowthCompensate.sign_sum' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthCompensate.sign_sum
+
+#check GrowthCompensate.compensate
+/-- info: 'GrowthCompensate.compensate' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthCompensate.compensate
+
+#check GrowthCompensate.split_compensate
+/-- info: 'GrowthCompensate.split_compensate' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthCompensate.split_compensate
+
+#check GrowthCompensate.split_growth
+/-- info: 'GrowthCompensate.split_growth' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthCompensate.split_growth
+
+#check GrowthHollow.dyadic
+/-- info: 'GrowthHollow.dyadic' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthHollow.dyadic
+
+#check GrowthHollow.split_zero
+/-- info: 'GrowthHollow.split_zero' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthHollow.split_zero
+
+#check GrowthHollow.Flat.split
+/-- info: 'GrowthHollow.Flat.split' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthHollow.Flat.split
+
+#check GrowthHollow.pullback
+/-- info: 'GrowthHollow.pullback' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthHollow.pullback
+
+#check GrowthHollow.band
+/-- info: 'GrowthHollow.band' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthHollow.band
+
+#check GrowthHollow.simultaneous
+/-- info: 'GrowthHollow.simultaneous' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthHollow.simultaneous
+
+#check GrowthHollow.lift_nil
+/-- info: 'GrowthHollow.lift_nil' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthHollow.lift_nil
+
+#check GrowthHollow.Prepared.split
+/-- info: 'GrowthHollow.Prepared.split' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthHollow.Prepared.split
+
+#check GrowthHollow.compensate_prepared
+/-- info: 'GrowthHollow.compensate_prepared' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthHollow.compensate_prepared
+
+#check GrowthRoute.label_match
+/-- info: 'GrowthRoute.label_match' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthRoute.label_match
+
+#check GrowthRoute.rank_match
+/-- info: 'GrowthRoute.rank_match' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthRoute.rank_match
+
+#check GrowthRoute.all_match
+/-- info: 'GrowthRoute.all_match' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthRoute.all_match
+
+#check GrowthRoute.Mixed.mask_directed
+/-- info: 'GrowthRoute.Mixed.mask_directed' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthRoute.Mixed.mask_directed
+
+#check GrowthRoute.Mixed.charge_bound
+/-- info: 'GrowthRoute.Mixed.charge_bound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthRoute.Mixed.charge_bound
+
+#check GrowthRoute.Mixed.covered
+/-- info: 'GrowthRoute.Mixed.covered' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthRoute.Mixed.covered
+
+#check GrowthRoute.Mixed.freq_main
+/-- info: 'GrowthRoute.Mixed.freq_main' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthRoute.Mixed.freq_main
+
+#check GrowthRoute.Mixed.cancel
+/-- info: 'GrowthRoute.Mixed.cancel' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthRoute.Mixed.cancel
+
+#check GrowthRoute.Mixed.coeff_test
+/-- info: 'GrowthRoute.Mixed.coeff_test' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthRoute.Mixed.coeff_test
+
+#check GrowthRoute.Mixed.kernel_diag
+/-- info: 'GrowthRoute.Mixed.kernel_diag' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthRoute.Mixed.kernel_diag
+
+#check GrowthRoute.Mixed.one
+/-- info: 'GrowthRoute.Mixed.one' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthRoute.Mixed.one
+
+#check GrowthRoute.Mixed.openai
+/-- info: 'GrowthRoute.Mixed.openai' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthRoute.Mixed.openai
+
+#check GrowthRoute.Mixed.budget
+/-- info: 'GrowthRoute.Mixed.budget' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthRoute.Mixed.budget

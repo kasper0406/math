@@ -6,6 +6,9 @@ AI-assisted research notes with proofs, source files and reproducible checks. Ea
 
 The [verification file](lean/Certificates.lean) checks axiom reports and displays theorem statements. [Build and replay instructions](lean/README.md) use the pinned toolchain.
 
+* [Mixing interpolation points](lean/docs/030.md) proves $d^{5q}\le(q+1)K\Gamma^2$ for complex batches of the OpenAI Fourier separation with $q+5$ digits and $B\ge400(q+1)^3d$. [Related bounds](lean/docs/028.md) cover a common interpolation point or Shpilka's map. These bounds require matched equations within each batch.
+* [Projected cycles](lean/docs/027.md) finds a common independent set of at least $n^8/(16\Gamma^2)$ labels passing spectral tests after a single projection under explicit budget conditions. [Splitting compensated cycles](lean/docs/029.md) bounds the growth of sixteen nilpotent products under stated block hypotheses. A residual product remains.
+* [All tree presentations](lean/docs/025.md) reduces arbitrary finite bond dimensions to physical cut ranks without increasing any positive Smith power sum or vertex maximum. [Signed columns](lean/docs/026.md) reduces the outstanding product-law premise to one nonzero evaluation per requested precision.
 * [Power traces and coefficient growth](lean/docs/021.md) proves $n^9\le 2b\Gamma^2R$ under explicit bounds on $12n$ powers per product and gives a count of violations for near-optimal prices. The unrestricted polynomial penalty remains open.
 * [A cancellation example](lean/docs/022.md) constructs ten independent products for exact real side-two multiplication with positive traces, distinct projective factors and mixed cancellation of order $\Gamma^2$.
 * [Reconstruction from full cuts](lean/docs/023.md) proves equality of all attainable Smith costs for full-cut presentations of a given nonzero tensor on a fixed incidence map.
