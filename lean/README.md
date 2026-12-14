@@ -20,6 +20,10 @@
 * [018. Joint optimization limits concentration on all three legs](docs/018.md)
 * [019. Recomposition across a shared-leg restriction](docs/019.md)
 * [020. Ultralimit attainment for fixed network orbits](docs/020.md)
+* [021. Power traces, signed cancellation and coefficient growth](docs/021.md)
+* [022. Large mixed-trace cancellation with positive individual traces](docs/022.md)
+* [023. Reconstruction and intrinsic Smith costs from full cuts](docs/023.md)
+* [024. Arbitrary mixed residue products from one-factor detection](docs/024.md)
 
 [Certificates.lean](Certificates.lean) prints the public statements for the fixed-budget growth results, selected intermediate lemmas and the fixed-network Smith results. Its guarded axiom reports run in the default build. The following commands also display the statements and replay the new modules against their imports with the bundled Lean checker.
 
@@ -42,6 +46,12 @@ lake env leanchecker -v GrowthCycleEnergy GrowthMoment GrowthMomentFrame GrowthR
   GrowthTurnExcess GrowthTurnPolar GrowthTurnSaturation GrowthTurnSpectral GrowthTurnTail SmithCompactOrbit SmithControl SmithFullCuts \
   SmithProbe SmithSeparate SmithUltra SmithUltraClosed SmithUltraCompact SmithUltraCost SmithUltraGauge SmithUltraOrbit \
   SmithUltraPower SmithUltraProduct SmithUltraScale GrowthMixedTrace GrowthRestricted SmithFullStages GrowthSharedBlock Certificates
+lake env leanchecker -v GrowthCross GrowthCrossBarrier GrowthCrossBase GrowthCrossCurve GrowthCrossExtension GrowthCrossPower GrowthCrossProtected \
+  GrowthCrossStrassen GrowthCrossWeights GrowthEigen GrowthEigenBound GrowthEigenLocal GrowthEigenPeel \
+  GrowthEigenPower GrowthFejer GrowthPowerTest SmithBoundary SmithCoordinates SmithFullProduct \
+  SmithFullRange SmithIntrinsic SmithResponse SmithSeparate SmithTensorAlternant SmithTensorCanonical \
+  SmithTensorDescent SmithTensorNetwork SmithTensorPair SmithTensorPower SmithTensorProduct SmithTensorSplit \
+  SmithTensorWitness SmithUnique Certificates
 ```
 
 With Elan installed, run the following commands in this directory.

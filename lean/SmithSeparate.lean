@@ -86,6 +86,82 @@ theorem splice_expand (side : V → Bool) (a b : ∀ x, Q x) (Z : Matrix (Fin (r
   unfold exterior
   ring
 
+variable {m : ℕ}
+
+def panel (side : V → Bool) (a b : Fin m → ∀ x, Q x) :=
+  Matrix.of fun i j => evaluate owner r T M (splice side (a i) (b j))
+
+omit [∀ x, Fintype (Q x)] [DecidableEq V] in
+private theorem exterior_bonds (S : V → Prop) [DecidablePred S] (a : ∀ x, Q x)
+    (σ : Label r) (W : Bonds K r) (h : ∀ f, f ≠ e → S (owner (f,false)) → M f = W f) :
+    exterior owner r T M e S a σ = exterior owner r T W e S a σ := by
+  unfold exterior
+  congr 1
+  refine prod_congr rfl fun f hf => ?_
+  obtain ⟨hf,hs⟩ := mem_filter.mp hf
+  rw [h _ (mem_erase.mp hf).1 hs]
+
+omit [∀ x, Fintype (Q x)] [DecidableEq V] in
+theorem panel_factor (hc : Separates owner e side) (hr : ∀ f, 0 < r f) (m : ℕ) :
+    ∃ (L : Bonds K r → (Fin m → ∀ x, Q x) → Matrix (Fin m) (Fin (r e)) K)
+      (R : Bonds K r → (Fin m → ∀ x, Q x) → Matrix (Fin (r e)) (Fin m) K),
+    (∀ W a b, panel owner r T W side a b = L W a * W e * R W b) ∧
+    (∀ W W', (∀ f, f ≠ e → side (owner (f,false)) = true → W f = W' f) → L W = L W') ∧
+    (∀ W W', (∀ f, f ≠ e → side (owner (f,false)) = false → W f = W' f) → R W = R W') := by
+  let l (h : Half E) := side (owner h) = true
+  let _ : DecidablePred l := fun h => inferInstanceAs (Decidable (side (owner h) = true))
+  obtain ⟨U,W,hw⟩ := divide (K:=K) (m:=fun h : Half E => r h.1) l
+    (fun h => ⟨0,hr h.1⟩)
+  let f (N : Bonds K r) (a : ∀ x, Q x) (k : Fin (r e)) (σ : Label r) :=
+    if σ (e,false) = k then exterior owner r T N e (fun x => side x = true) a σ else 0
+  let g (N : Bonds K r) (b : ∀ x, Q x) (k : Fin (r e)) (σ : Label r) :=
+    if σ (e,true) = k then exterior owner r T N e (fun x => ¬side x = true) b σ else 0
+  refine ⟨fun N a => Matrix.of fun i k => U (f N (a i) k),
+    fun N b => Matrix.of fun t j => W (g N (b j) t),?_,?_,?_⟩
+  · intro N a b
+    ext i j
+    have he (k t : Fin (r e)) :
+        U (f N (a i) k) * W (g N (b j) t) = ∑ σ, f N (a i) k σ * g N (b j) t σ := by
+      refine (hw _ _ ?_ ?_).symm
+      · intro σ δ hd
+        unfold f
+        rw [hd _ hc.left,exterior_congr owner r T N hc _
+          (fun _ _ h h' => h.symm.trans h') (a i) σ δ hd]
+      · intro σ δ hd
+        unfold g
+        rw [hd _ hc.right,exterior_congr owner r T N hc _
+          (fun _ _ h h' he => h' (h.trans he)) (b j) σ δ hd]
+    have hx := splice_expand owner r T N (e:=e) side (a i) (b j) (N e)
+    rw [Function.update_eq_self] at hx
+    rw [panel,Matrix.of_apply,hx,Matrix.mul_assoc,Matrix.mul_apply]
+    simp only [Matrix.of_apply,Matrix.mul_apply,mul_sum]
+    have hsum (k t : Fin (r e)) : U (f N (a i) k) * (N e k t * W (g N (b j) t)) =
+        ∑ σ, f N (a i) k σ * g N (b j) t σ * N e k t := by
+      rw [← sum_mul,← he]; ring
+    simp_rw [hsum]
+    conv_rhs => arg 2; ext k; rw [sum_comm]
+    rw [sum_comm (s:=univ) (t:=univ)
+      (f:=fun k (σ : Label r) => ∑ t, f N (a i) k σ * g N (b j) t σ * N e k t)]
+    refine sum_congr rfl fun σ _ => ?_
+    simp [f,g,ite_mul,mul_ite]
+  · intro X Y h
+    funext a
+    ext i k
+    simp only [Matrix.of_apply]
+    apply congrArg U
+    funext σ
+    unfold f
+    rw [exterior_bonds owner r T X _ _ σ Y h]
+  · intro X Y h
+    funext b
+    ext t j
+    simp only [Matrix.of_apply]
+    apply congrArg W
+    funext σ
+    unfold g
+    rw [exterior_bonds owner r T X (e:=e) (fun x => ¬side x = true) _ σ Y
+      (fun z hz hs => h z hz (by simpa using hs))]
+
 omit [∀ x, Fintype (Q x)] [DecidableEq V] in
 /-- Both outside matrices are independent of the replacement Z. -/
 theorem cut_factor (hc : Separates owner e side) (hr : ∀ f, 0 < r f)
@@ -93,37 +169,12 @@ theorem cut_factor (hc : Separates owner e side) (hr : ∀ f, 0 < r f)
     ∃ L R : Matrix (Fin (r e)) (Fin (r e)) K, ∀ Z : Matrix (Fin (r e)) (Fin (r e)) K,
       (Matrix.of fun i j => evaluate owner r T (Function.update M e Z)
         (splice side (a i) (b j))) = L * Z * R := by
-  let l (h : Half E) := side (owner h) = true
-  let _ : DecidablePred l := fun h => inferInstanceAs (Decidable (side (owner h) = true))
-  obtain ⟨U,W,hw⟩ := divide (K:=K) (m:=fun h : Half E => r h.1) l
-    (fun h => ⟨0,hr h.1⟩)
-  let f (i k : Fin (r e)) (σ : Label r) :=
-    if σ (e,false) = k then exterior owner r T M e (fun x => side x = true) (a i) σ else 0
-  let g (j k : Fin (r e)) (σ : Label r) :=
-    if σ (e,true) = k then exterior owner r T M e (fun x => ¬side x = true) (b j) σ else 0
-  have he (i j k t : Fin (r e)) :
-      U (f i k) * W (g j t) = ∑ σ, f i k σ * g j t σ := by
-    refine (hw _ _ ?_ ?_).symm
-    · intro σ δ hd
-      unfold f
-      rw [hd _ hc.left,exterior_congr owner r T M hc _
-        (fun _ _ h h' => h.symm.trans h') (a i) σ δ hd]
-    · intro σ δ hd
-      unfold g
-      rw [hd _ hc.right,exterior_congr owner r T M hc _
-        (fun _ _ h h' he => h' (h.trans he)) (b j) σ δ hd]
-  refine ⟨Matrix.of fun i k => U (f i k), Matrix.of fun t j => W (g j t),fun Z => ?_⟩
-  ext i j
-  rw [Matrix.of_apply,splice_expand,Matrix.mul_assoc,Matrix.mul_apply]
-  simp only [Matrix.of_apply,Matrix.mul_apply,mul_sum]
-  have hsum (k t : Fin (r e)) : U (f i k) * (Z k t * W (g j t)) =
-      ∑ σ, f i k σ * g j t σ * Z k t := by
-    rw [← sum_mul,← he]; ring
-  simp_rw [hsum]
-  conv_rhs => arg 2; ext k; rw [sum_comm]
-  rw [sum_comm (s:=univ) (t:=univ) (f:=fun k (σ : Label r) => ∑ t, f i k σ * g j t σ * Z k t)]
-  refine sum_congr rfl fun σ _ => ?_
-  simp [f,g,ite_mul,mul_ite]
+  obtain ⟨L,R,hp,hl,hr'⟩ := panel_factor owner r T hc hr (r e)
+  refine ⟨L M a,R M b,fun Z => ?_⟩
+  change panel owner r T (Function.update M e Z) side a b = _
+  rw [hp,Function.update_self,
+    hl (Function.update _ _ _) M (fun f hf _ => Function.update_of_ne hf _ _),
+    hr' (Function.update _ _ _) M (fun f hf _ => Function.update_of_ne hf _ _)]
 
 end
 end SmithGauge

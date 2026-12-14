@@ -70,5 +70,17 @@ roots = [
   "SmithUltraProduct", "SmithUltraScale", "GrowthMixedTrace",
   "GrowthRestricted", "SmithFullStages",
   "GrowthSharedBlock",
+  "GrowthCross", "GrowthCrossBarrier", "GrowthCrossBase",
+  "GrowthCrossCurve", "GrowthCrossExtension", "GrowthCrossStrassen",
+  "GrowthCrossWeights", "GrowthEigen", "GrowthEigenBound",
+  "GrowthEigenLocal", "GrowthEigenPeel", "GrowthEigenPower",
+  "GrowthFejer", "GrowthPowerTest", "SmithBoundary",
+  "SmithCoordinates", "SmithFullRange", "SmithIntrinsic",
+  "SmithResponse", "SmithTensorAlternant", "SmithTensorCanonical",
+  "SmithTensorPair", "SmithTensorPower", "SmithTensorProduct",
+  "SmithTensorSplit", "SmithTensorWitness", "SmithUnique",
+  "GrowthCrossProtected", "SmithTensorDescent", "SmithTensorNetwork",
+  "SmithFullProduct",
+  "GrowthCrossPower",
   "Certificates"
 ]

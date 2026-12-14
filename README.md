@@ -6,6 +6,10 @@ AI-assisted research notes with proofs, source files and reproducible checks. Ea
 
 The [verification file](lean/Certificates.lean) checks axiom reports and displays theorem statements. [Build and replay instructions](lean/README.md) use the pinned toolchain.
 
+* [Power traces and coefficient growth](lean/docs/021.md) proves $n^9\le 2b\Gamma^2R$ under explicit bounds on $12n$ powers per product and gives a count of violations for near-optimal prices. The unrestricted polynomial penalty remains open.
+* [A cancellation example](lean/docs/022.md) constructs ten independent products for exact real side-two multiplication with positive traces, distinct projective factors and mixed cancellation of order $\Gamma^2$.
+* [Reconstruction from full cuts](lean/docs/023.md) proves equality of all attainable Smith costs for full-cut presentations of a given nonzero tensor on a fixed incidence map.
+* [Mixed residue products](lean/docs/024.md) reduces the unrestricted change of basis to witnesses for one rationally flagged family. This last assertion remains an explicit hypothesis.
 * [A restricted supercubic penalty](lean/docs/017.md) proves $\Gamma^2R\ge n^9$ when the ranks on one leg sum to $n^3$. It also quantifies excess rank and cancellation between products. [Joint optimization](lean/docs/018.md) bounds concentration for arbitrary factor ranks. The unrestricted exponent question remains open.
 * [Recomposition before substitution](lean/docs/019.md) exhibits a way around the literal substitution bound on the scalar model and proves a tradeoff between growth before and after the maps.
 * [Attainment from full cut minors](lean/docs/020.md) realizes the fixed-network infimum in a valued extension. A mixed residue criterion covers the infima over finite intermediate fields without assuming minimizers in those fields.
