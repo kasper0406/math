@@ -1,0 +1,296 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=0.98in,headheight=14pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,xcolor,microtype,fancyhdr}
+\definecolor{ink}{RGB}{19,65,99}
+\usepackage[colorlinks=true,linkcolor=ink,urlcolor=ink,citecolor=ink,
+pdftitle={Batched comparisons for shortest paths},
+pdfauthor={AI-assisted research note}]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Batched comparisons for shortest paths}
+\fancyhead[R]{\small\color{ink}14 December 2026}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.2pt}
+\newcommand{\heading}[1]{\par\medskip\noindent{\color{ink}\large\bfseries #1}\par\smallskip}
+\newcommand{\proofref}[1]{\href{https://github.com/kasper0406/math/blob/main/preprints/Batched-comparisons-for-shortest-paths-December-14-2026/lean/#1.lean}{\texttt{#1}}}
+\newcommand{\Pset}{\mathcal P}
+\setlength{\parskip}{5pt}
+\linespread{1.055}
+\setlength{\parindent}{0pt}
+\raggedbottom
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\small\color{ink}\textsc{Research note \quad / \quad 14 December 2026 \quad / \quad Version 1}}\\[13pt]
+{\LARGE\bfseries Batched comparisons for shortest paths}\\[7pt]
+{\large How much feedback do series-parallel networks require?}
+\end{center}
+
+A shortest path through a chain of diamonds is easy to find. Compare the two
+branches of each diamond at once and add the winning lengths. Now put two
+such chains in parallel. To compare their costs in the \emph{same} batch,
+an algorithm has to anticipate which sums will matter. We prove that this
+cost grows exponentially, even if a comparison can involve all the edges.
+
+\heading{1 \quad Model and bounds}
+A batch specifies finitely many affine forms of the real edge lengths
+and receives all their signs, including equality, simultaneously.
+Every later batch may depend arbitrarily on earlier answers.
+The output at a leaf is affine. This includes comparisons between sums
+and a distance computed by additions along any chosen branch.
+We count comparisons individually. A batch places no bound on local
+computation or on the fan-in of an affine form. An algorithm may know
+the graph, its decomposition, the source and the strict order of the lengths.
+
+\textbf{Theorem 1 (finite lower bound).}
+For integers $b\ge 1$, $r\ge 0$ and every $\varepsilon>0$ there is a simple
+two-terminal series-parallel network with
+\[
+             m=4(2b)^r,\qquad m/2\le n\le m,
+\]
+and a fixed strict order of its edges. For any finite distribution of
+algorithms using at most $r$ batches, there is a \emph{single} input in
+this order, with strictly positive lengths in $(1-\varepsilon,1+\varepsilon)$, on which
+\[
+  \boxed{\quad \mathbb{E}[\text{comparisons}]+
+  2\cdot 4^b\Pr[\text{incorrect terminal distance}]\ \ge\ 4^b .\quad}
+\]
+The bound holds for the forward directed acyclic graph and for the undirected
+graph. Either indexed distance vector contains this terminal coordinate.
+
+\textbf{Consequences.} For error at most $1/3$ on each input, the worst-input
+expected work is at least $4^b/3$. With $b=r^2$ and $r$ growing, polynomial
+work requires $\Omega(\log n/\log\log n)$ batches on this family. One more
+batch suffices for its terminal distance with linear work. In particular
+this argument gives no superlinear sequential lower bound.
+
+\textbf{Theorem 2 (paper proof).}
+On simple graphs supplied with a linear-size binary tree decomposition of
+constant width, deterministic indexed single-source distances take
+$O(n)$ additions and comparisons in $O(\log n/\log\log n)$ batches.
+For each fixed $r\ge1$, one specified terminal distance takes at most
+$2^{O(n^{1/r})}$ work in $r$ batches. Theorem 1 matches the exponent
+up to constants on a sequence of sizes. Both statements concern comparison
+feedback. They do not bound machine synchronization time.
+
+\newpage
+\heading{2 \quad Eliminating a round}
+
+Use deviations about a common reference length. Start with two parallel
+edges and $F_0(x)=\min(x_0,x_1)$. Replace each edge $e$ by a series of
+$b$ stages, each having two parallel edges, and repeat $r$ times. Write
+\[
+        C(x)_e=\sum_{i=1}^{b}\min(x_{ei0},x_{ei1}),\qquad
+        F_{j+1}(x)=F_j(C(x)).
+\]
+We prove the bound for $F_r$ on \emph{every} neighborhood of zero. For
+convenience keep the penalty $2M$, $M=4^b$, fixed at all levels.
+We allow arbitrary nonnegative seed masses $p_a$. The bound for an
+unnormalized measure has right side $M\sum_a p_a$.
+
+\textbf{Base case.} A zero-round algorithm outputs an affine form $q$.
+At $(t,0)$ and $(-t,0)$ with $t>0$ the two correct answers sum to $-t$.
+The two outputs sum to $2q(0)$. Choose $t$ arbitrarily small avoiding the
+finitely many exceptional values for all seeds. One of the two inputs
+has error mass at least half the total.
+
+\textbf{A comparison can detect at most a $4^{-b}$ fraction of choices.}
+Independently choose a string $\sigma_e\in\{0,1\}^b$ for each row $e$.
+Consider the subspace
+\[
+  K_\sigma=\{x:\ \textstyle\sum_i x_{ei\sigma_{ei}}=c
+                    \text{ for every }e,\text{ for some common }c\in\mathbb R\}.
+\]
+Say a nonzero affine form hits $\sigma$ if it vanishes throughout
+$K_\sigma$. Such a form has zero constant term. In each row its coefficients
+are zero off the selected entries and constant, say $a_e$, on them.
+Indeed, one may vary any unselected entry or transfer mass between
+any two selected entries in that row. Varying the common $c$ gives
+$\sum_e a_e=0$. Thus at least two rows have nonzero coefficients.
+Their supports determine both full strings. A uniform choice is hit
+with probability at most $2^{-2b}$.
+
+\textbf{Freeze the first batch.} If seed $a$ asks $q_a$ questions, a random
+choice is hit with probability at most $q_a/M$. Averaging gives a choice
+whose hit seeds have mass $H$ satisfying $MH\le\sum_a p_aq_a$.
+Set these seeds aside. Inside $K_\sigma$ require every selected coordinate
+to be strictly smaller than its alternative. This relatively open set comes
+arbitrarily close to zero. Take $x$ there, inside the prescribed neighborhood,
+off all nonzero first-batch hyperplanes of the remaining seeds. Finitely
+many proper hyperplanes cannot cover a relatively open set.
+
+Now $C(x)=c\mathbf1$. Add $y_e$ to both alternatives at the first stage
+of each row to form $L(y)$. Then $C(L(y))=y+c\mathbf1$.
+Near $y=0$ every retained seed has constant first transcript, and $L(y)$
+stays in the original neighborhood. Since $F_j(y+c\mathbf1)=F_j(y)+b^jc$,
+substitute $L$ into the corresponding children and subtract $b^jc$ at
+their leaves. By induction for $F_j$ their remaining work plus error penalty
+reaches $M(\sum_a p_a-H)$ on a common $y$. All seeds paid the first batch,
+including the discarded ones. Adding $\sum_a p_aq_a$ proves the claim.
+
+\newpage
+\heading{3 \quad From signed deviations to simple graphs}
+
+After $r$ substitutions there are $2(2b)^r$ edges. Every forward path has
+$b^r$ edges. For each edge $e$ choose a distinct $\delta_e$ strictly between
+zero and $\min(1,\varepsilon)$. Subdivide once at a private vertex, with
+lengths
+\[
+                 1-\delta_e+x_e,\qquad 1+\delta_e .
+\]
+At $x=0$ these lengths are positive, pairwise distinct and inside the
+prescribed interval. The same holds with unchanged order in a neighborhood
+of zero. Subdivision makes the graph simple, even when both orientations
+are allowed. There are $m/2$ new vertices. Before subdivision the number of
+vertices starts at two and grows by at most $b$ per replaced edge, so it
+never exceeds the number of edges. The Lean construction allocates an extra
+unused station per replaced edge. Removing isolated vertices leaves exactly
+the two-terminal network, with the same edge coordinates and terminal distance.
+
+The forward optimum is $2b^r+F_r(x)$. Allowing backward traversal preserves
+this value. One way to see it is to assign a potential whose rise on each
+forward edge lies in $[0,w_e]$ and whose terminal rise equals the forward
+optimum. This works for two parallel edges. When expanding an edge with
+endpoint potentials $a\le d$, give each stage boundary the potential
+$\min(d,a+\ell)$, where $\ell$ is the sum of the cheaper lengths up to that
+boundary. At the final boundary this equals $d$ by the parent edge inequality.
+The same construction works for the two halves of a subdivision.
+The potential bounds every walk from below and the forward choices
+give an attaining walk.
+
+An algorithm on the subdivided graph pulls back to affine forms in $x$.
+Subtracting the known constant from each output gives the deviation
+problem with exactly the same work and error. The initial order information
+is constant over the whole neighborhood. This proves Theorem 1.
+
+\heading{4 \quad What the lower bound measures}
+
+At $r=1$, the two branches each have $b$ independent binary choices.
+Comparing the $2^b$ possible path sums on one branch against the $2^b$ on
+the other takes $4^b$ comparisons. Include the $2b$ local comparisons in
+that batch to identify the two winning sums. This is within $2b$ comparisons
+of the lower bound. With two batches, compare every
+local pair first, then compare the two winning sums. Generally, evaluate
+one substitution level per batch, then take the last minimum. The sum of
+the level sizes is geometric. The resulting $r+1$ batches cost $O(m)$.
+
+\textbf{Example.} With $b=64$ and $r=1$ the simple graph has $512$ edges.
+A single batch needs at least $2^{128}$ comparisons for exact output.
+Two batches need only $128+1$ for the terminal. Add each pair of half
+lengths first, compare the two options in all $128$ stages, then compare
+the two chain totals. Even when all the individual lengths are sorted for
+free, their order does not decide the order of the sums.
+
+The lower bound also constrains stopping rules. Truncate an exact algorithm
+after $r$ batches, answering with any affine output on unfinished runs.
+For finite random support, if expected work is at most $W$ on every input,
+some input has probability at least $(1-W/4^b)/2$ of needing more batches.
+For a countable mixture of finite trees, bounds on the supremum follow by
+applying the unnormalized theorem to finite subfamilies with mass tending
+to one and taking a supremum over inputs.
+
+\newpage
+\heading{5 \quad A matching upper bound for bounded treewidth}
+
+Assume nonnegative lengths and a rooted binary tree of $N=O(n)$ bags of
+bounded size covering the edges. Bags containing each vertex form a
+connected subtree. Include the source in every bag, and for a specified
+target include it too. Assign each arc to one covering bag. During contraction
+allow a link between adjacent bags to store arcs on the union of their
+vertices. Each bag and link stores at most one arc per ordered pair.
+Undirected edges can be represented in both directions.
+
+\textbf{One contraction.} Choose $k\ge 4$. Work bottom up, marking a node
+when its as yet unmarked descendant component, including itself, reaches
+size $k$, or when both child subtrees already contain a mark. At a mark,
+return residual size zero. Mark the root too. There are at most $N/k$
+size marks, since the charged sets are disjoint. The remaining nonroot
+marks branch to two marked subtrees, so there are at most $2N/k+1$ marks
+in total. Connect marks to their nearest marked ancestors. This tree
+is binary. The marks in each branch leaving a mark have at most one
+nearest descendant mark, since a fork between two would be marked.
+
+A piece consists of one such branch down to the next mark, or to its end.
+It contains fewer than $k$ unmarked nodes, their records and all intervening
+links, including links incident to the boundary marks. Keep the marked
+nodes' own records separately. A direct link between marks is a piece too.
+By connectedness, a vertex shared with the rest of the graph is in a
+boundary bag. This remains true for link records. Each piece has $O(k)$
+arcs and at most two boundary bags.
+
+\textbf{One batch.} In every piece enumerate all simple directed paths
+from a boundary vertex to any local vertex, including the empty paths.
+There are $2^{O(k)}$ choices, since a nonempty simple directed path is
+determined by its arc set. Enumerate subsets and test path structure
+without using weights. Compare all candidate sums for each endpoint pair
+simultaneously. Store the boundary distances on the new link, or at the
+parent mark for a piece with only one boundary. Include competing local
+arcs and candidates for the same bag entry in that batch. Omit missing
+entries. This costs $N2^{O(k)}$ additions and comparisons.
+
+Each finite replacement has a realizing walk. Conversely, split any old
+walk between retained vertices into local segments and replace these by
+shortest paths. Thus retained distances are exact. Occurrences of each
+retained vertex stay connected after contracting the intervening links.
+
+\textbf{Recovering every label.} Save the boundary-to-interior distances.
+After recursion, take the minimum over boundary vertices of their global
+labels plus the saved distance. This is exact by the last entry of a
+shortest path into the piece. It costs one more batch per level. Missing
+entries represent infinity. The source in every bag handles paths contained
+in one piece.
+
+\newpage
+\heading{6 \quad Work, rounds and scope}
+
+Stop when $N\le k$ and solve directly by the same enumeration. Otherwise
+the next size is at most $3N/k$. With $k_j=6+j$ at level $j=0,1,\ldots$,
+the size at that level is at most $N_0 3^j/j!$.
+For a constant $A$ depending only on the width, the total work is bounded
+by a constant times
+\[
+            N_0\sum_{j\ge0}\frac{3^j A^{6+j}}{j!}=O(N_0).
+\]
+The factorial forces termination in $O(\log n/\log\log n)$ levels
+by Stirling's bound. The graph and decomposition determine the partition
+at every level. For just one target, keep it in every bag and omit
+recovery. Fix $r\ge1$ and choose $k=\lceil 4N_0^{1/r}\rceil$.
+After at most $r-1$ contractions the remaining size is at most $k$.
+The final batch gives $r$ batches in all and $2^{O(n^{1/r})}$ work
+for fixed $r$. This proves Theorem 2.
+
+These bounds apply to the lower-bound family. A two-terminal series-parallel
+graph has bags of size at most three. Keep both terminals together at the
+root, combine parallel children at their common terminal pair, and introduce
+the joining vertex at a series node. The tree has linear size. The
+contraction algorithm uses exhaustive local enumeration, so the asymptotic
+upper bound alone gives little reason to expect a faster implementation.
+
+\heading{7 \quad Earlier work and verification}
+
+\href{https://people.cs.uchicago.edu/~pradyut/papers/JCSS-path.pdf}{Mulmuley and Shah (2001)}
+proved an $\Omega(\log n)$ bound on general shortest path instances in
+a PRAM model without bit operations. See also
+\href{https://arxiv.org/abs/1811.05115}{Gajjar and Radhakrishnan} on planar
+parametric complexity. On the two-terminal networks here, restriction to
+one affine line gives at most $m$ pieces. Indeed, distances are concave
+piecewise affine, summation unions breakpoints, and a minimum takes
+the lower envelope of the combined supporting lines. Thus univariate
+piece counting alone gives little leverage on this family.
+
+\href{https://www.cse.iitd.ac.in/~ssen/journals/tcs.pdf}{Sen (1997)}
+studied parallel algebraic decision trees via connected components.
+\href{https://pure.mpg.de/view/item_1331374}{Chaudhuri and Zaroliagis (1998)}
+gave parallel algorithms for small treewidth digraphs. The upper argument
+also draws on \href{https://www.cs.cmu.edu/~glmiller/Publications/Papers/MR1-89.pdf}{Miller and Reif's tree contraction}.
+We found no matching finite tradeoff in the literature searched.
+This AI-assisted note is offered for review without a priority claim.
+
+\textbf{Lean scope.} The modules \proofref{Batched} and \proofref{BatchedRounds}
+check round elimination and weighted work. The graph and walk certificates
+are in \proofref{BatchedWalks}. The main theorem in \proofref{BatchedWorst}
+includes fixed edge order and the finite error inequality.
+The structural classification after deleting isolates, asymptotics,
+truncation argument and Theorem 2 are paper arguments.
+General linear-time single-source shortest paths remain open here.
+\end{document}
