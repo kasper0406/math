@@ -30,12 +30,24 @@
 * [028. How many Fourier copies must interact?](docs/028.md)
 * [029. A cost bound for splitting compensated cycles](docs/029.md)
 * [030. Mixing interpolation points in the original Fourier separation](docs/030.md)
+* [031. A uniform finite-place bound from supports](docs/031.md)
+* [032. A product-formula comparison for diagonal changes of basis](docs/032.md)
+* [033. Finite linear certificates for one family](docs/033.md)
+* [034. Many disjoint negative pairs under three coefficient projections](docs/034.md)
+* [035. Fourier batches with internal matrix multiplication](docs/035.md)
+* [036. How nearly sparse can the coefficients be?](docs/036.md)
 
-[Certificates.lean](Certificates.lean) prints the public statements for the fixed-budget growth results, selected intermediate lemmas and the fixed-network Smith results. Its guarded axiom reports run in the default build. The following commands also display the statements and replay the new modules against their imports with the bundled Lean checker.
+[Certificates.lean](Certificates.lean) prints the public statements for the fixed-budget growth results, selected intermediate lemmas and the intrinsic Smith results. Its guarded axiom reports run in the default build. The following commands also display the statements and replay the new modules against their imports with the bundled Lean checker.
 
 ```sh
 lake build
 lake env lean Certificates.lean
+lake env leanchecker -v GrowthFront GrowthFrontBudget GrowthFrontClip GrowthFrontCover GrowthFrontFixed GrowthFrontFlow GrowthFrontMatch GrowthFrontPair
+lake env leanchecker -v GrowthFrontStep GrowthInternalBudget GrowthInternalConcentration GrowthInternalMixed GrowthInternalPhase GrowthInternalProfile GrowthInternalRank GrowthInternalSlice
+lake env leanchecker -v GrowthInternalWeight GrowthLocal GrowthLocalSpread GrowthLocalTail SmithAdelicCompare SmithAdelicDiagonal SmithAdelicFee SmithAdelicInf
+lake env leanchecker -v SmithScale SmithScaleEdge SmithScaleGauge SmithScaleLimit SmithScaleRate SmithSupport SmithSupportField SmithSupportInf
+lake env leanchecker -v SmithWitnessAlternant SmithWitnessBallot SmithWitnessBasis SmithWitnessCriterion SmithWitnessDiagonal SmithWitnessEndpoint SmithWitnessFamily SmithWitnessField
+lake env leanchecker -v SmithWitnessJoint SmithWitnessRows SmithWitnessShape SmithWitnessShear SmithWitnessSpan SmithWitnessStraight SmithWitnessTree
 lake env leanchecker -v GrowthCompensate GrowthHollow GrowthHollowBand GrowthHollowBlocks GrowthHollowFlat GrowthHollowLift GrowthRouteAll GrowthRouteBatch
 lake env leanchecker -v GrowthRouteBlock GrowthRouteCharge GrowthRouteChecksum GrowthRouteComplex GrowthRouteDigits GrowthRouteDirect GrowthRouteFourier GrowthRouteGram
 lake env leanchecker -v GrowthRouteMatch GrowthRouteMixed GrowthRouteMixedPhase GrowthRouteMixedProbe GrowthRouteProbe GrowthRouteRank GrowthSpreadNext GrowthSpreadNextCommon
