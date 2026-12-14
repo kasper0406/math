@@ -36,12 +36,25 @@
 * [034. Many disjoint negative pairs under three coefficient projections](docs/034.md)
 * [035. Fourier batches with internal matrix multiplication](docs/035.md)
 * [036. How nearly sparse can the coefficients be?](docs/036.md)
+* [037. An additive growth bound for every product count](docs/037.md)
+* [038. Matching at prescribed spectral cutoffs](docs/038.md)
+* [039. A simultaneous asymptotic sum inequality for exact formulas](docs/039.md)
+* [040. From one degree to one-family detection](docs/040.md)
+* [041. Equality of the Smith and support prices outside finitely many primes](docs/041.md)
 
 [Certificates.lean](Certificates.lean) prints the public statements for the fixed-budget growth results, selected intermediate lemmas and the intrinsic Smith results. Its guarded axiom reports run in the default build. The following commands also display the statements and replay the new modules against their imports with the bundled Lean checker.
 
 ```sh
 lake build
 lake env lean Certificates.lean
+lake env leanchecker -v GrowthBatchAverage GrowthBatchBalance GrowthBatchCompose GrowthBatchCube GrowthBatchInternal GrowthBatchIterate GrowthBatchLaw GrowthBatchMM
+lake env leanchecker -v GrowthBatchProject GrowthBatchSign GrowthBatchSquare GrowthBatchStep GrowthBatchTransfer GrowthChain GrowthChainAvoid GrowthChainCharge
+lake env leanchecker -v GrowthChainChoice GrowthChainCover GrowthChainFixed GrowthChainSelect GrowthChainWeight GrowthFold GrowthFoldCertificate GrowthFoldClip
+lake env leanchecker -v GrowthFoldExponent GrowthFoldGap GrowthFoldTrace GrowthFoldWire SmithLiftAppend SmithLiftBoundary SmithLiftColumns SmithLiftCoordinates
+lake env leanchecker -v SmithLiftCriterion SmithLiftExposed SmithLiftHomogeneous SmithLiftInvariant SmithLiftLeading SmithLiftMerge SmithLiftOne SmithLiftPolar
+lake env leanchecker -v SmithLiftPower SmithLiftSample SmithLiftScalar SmithLiftSlice SmithPivotFlag SmithPivotFlagOptimal SmithReductionAlmost SmithReductionBasis
+lake env leanchecker -v SmithReductionEdge SmithReductionGood SmithReductionIntegral SmithReductionMatch SmithReductionModel SmithReductionNet SmithReductionOrder SmithReductionPoint
+lake env leanchecker -v SmithReductionPrice SmithReductionPrime SmithReductionSite SmithReductionUniform
 lake env leanchecker -v GrowthFront GrowthFrontBudget GrowthFrontClip GrowthFrontCover GrowthFrontFixed GrowthFrontFlow GrowthFrontMatch GrowthFrontPair
 lake env leanchecker -v GrowthFrontStep GrowthInternalBudget GrowthInternalConcentration GrowthInternalMixed GrowthInternalPhase GrowthInternalProfile GrowthInternalRank GrowthInternalSlice
 lake env leanchecker -v GrowthInternalWeight GrowthLocal GrowthLocalSpread GrowthLocalTail SmithAdelicCompare SmithAdelicDiagonal SmithAdelicFee SmithAdelicInf
