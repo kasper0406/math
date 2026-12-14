@@ -41,12 +41,26 @@
 * [039. A simultaneous asymptotic sum inequality for exact formulas](docs/039.md)
 * [040. From one degree to one-family detection](docs/040.md)
 * [041. Equality of the Smith and support prices outside finitely many primes](docs/041.md)
+* [042. Approximate coefficient ranks and simultaneous independence](docs/042.md)
+* [043. Signed matching and off-diagonal energy on two legs](docs/043.md)
+* [044. Two rank bounds for recomposition](docs/044.md)
+* [045. The zero-parameter limit at every densely valued embedding](docs/045.md)
+* [046. Smith price additivity on paths and on trees with one restricted input](docs/046.md)
 
 [Certificates.lean](Certificates.lean) prints the public statements for the fixed-budget growth results, selected intermediate lemmas and the intrinsic Smith results. Its guarded axiom reports run in the default build. The following commands also display the statements and replay the new modules against their imports with the bundled Lean checker.
 
 ```sh
 lake build
 lake env lean Certificates.lean
+lake env leanchecker -v GrowthCrossArm GrowthCrossBudget GrowthCrossCost GrowthCrossEnergy GrowthCrossFind GrowthCrossFork GrowthCrossHarmonic GrowthCrossLeak
+lake env leanchecker -v GrowthCrossMass GrowthCrossPartner GrowthCrossSelect GrowthCrossSigned GrowthCrossWitness GrowthFusion GrowthFusionBalance GrowthFusionClip
+lake env leanchecker -v GrowthFusionFrame GrowthFusionInternal GrowthFusionLabels GrowthFusionLower GrowthFusionMaps GrowthFusionOpenAI GrowthFusionProjection GrowthFusionRecompile
+lake env leanchecker -v GrowthFusionShared GrowthFusionUpper GrowthSpill GrowthSpillAlgorithm GrowthSpillChoose GrowthSpillClip GrowthSpillDelete GrowthSpillFamily
+lake env leanchecker -v GrowthSpillIndependent GrowthSpillMain GrowthSpillMany GrowthSpillRank GrowthSpillRaw GrowthSpillSpectrum GrowthSpillTest GrowthSpillTotal
+lake env leanchecker -v SmithBridgeChart SmithBridgeCosts SmithBridgeCross SmithBridgeForest SmithBridgeForestSlope SmithBridgeGreedy SmithBridgeMass SmithBridgeNetwork
+lake env leanchecker -v SmithBridgeOffset SmithBridgeOneSide SmithBridgePath SmithBridgePivot SmithBridgeResponse SmithBridgeSide SmithBridgeSlice SmithBridgeSlope
+lake env leanchecker -v SmithBridgeSpace SmithBridgeTail SmithBridgeThin SmithBridgeTwo SmithLimitBound SmithLimitCompare SmithLimitEdge SmithLimitMatch
+lake env leanchecker -v SmithLimitModel SmithLimitNet SmithLimitSite SmithLimitSlope SmithLimitSurvival SmithLimitValue
 lake env leanchecker -v GrowthBatchAverage GrowthBatchBalance GrowthBatchCompose GrowthBatchCube GrowthBatchInternal GrowthBatchIterate GrowthBatchLaw GrowthBatchMM
 lake env leanchecker -v GrowthBatchProject GrowthBatchSign GrowthBatchSquare GrowthBatchStep GrowthBatchTransfer GrowthChain GrowthChainAvoid GrowthChainCharge
 lake env leanchecker -v GrowthChainChoice GrowthChainCover GrowthChainFixed GrowthChainSelect GrowthChainWeight GrowthFold GrowthFoldCertificate GrowthFoldClip
