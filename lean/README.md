@@ -13,6 +13,9 @@
 * [011. A rank-dependent growth bound for matrix multiplication](docs/011.md)
 * [012. Why separate changes of basis miss the cost of fast multiplication](docs/012.md)
 * [013. Signed tests for growth in exact multiplication](docs/013.md)
+* [014. The growth cost of separating a shared leg](docs/014.md)
+* [015. A weighted spectral obstruction and a bound for efficient formulas](docs/015.md)
+* [016. Residue certificates at arbitrary bases](docs/016.md)
 
 [Certificates.lean](Certificates.lean) prints the public statements for the fixed-budget growth results, selected intermediate lemmas and the fixed-network Smith results. Its guarded axiom reports run in the default build. The following commands also display the statements and replay the new modules against their imports with the bundled Lean checker.
 
@@ -25,6 +28,11 @@ lake env leanchecker -v SmithGaugeFinite SmithContraction SmithOrbit SmithCostBo
 lake env leanchecker -v GrowthSpectral GrowthSpectralFrame GrowthWitness GrowthCaps GrowthLow GrowthRetain GrowthHigh GrowthSplit GrowthIndefinite GrowthCyclic GrowthLeg GrowthEnergy GrowthShuffle GrowthFinish GrowthAssembly GrowthPenalty SmithIdeal SmithRect SmithFilter SmithFilterRank SmithFilterTail
 lake env leanchecker -v GrowthAlgorithm
 lake env leanchecker -v GrowthDecompose GrowthIrredundant GrowthPositive GrowthGauge GrowthCommon GrowthCycle GrowthMetric GrowthBarrier GrowthDual GrowthDualExact GrowthDualTail GrowthDualObstruction GrowthDualSigns SmithFlag SmithFlagDual SmithFlagProduct SmithFlagSimple SmithOrder SmithOblique SmithCancel SmithFlagLimit SmithFlagIntegral SmithFlagRepeat SmithFlagRepeatModel SmithFlagRepeatLift SmithFlagRepeatProduct Certificates
+lake env leanchecker -v GrowthDualMap GrowthEfficient GrowthEmbed GrowthEmbedBudget GrowthEmbedSigns GrowthExceptions GrowthGadget GrowthGadgetMM GrowthGadgetSharp GrowthHeavy \
+  GrowthHeavyBound GrowthHeavyEmbed GrowthHeavyPrune GrowthHeavySigns GrowthHeavySpike GrowthPadding GrowthPrune GrowthPruneSigns GrowthRepair GrowthWeighted \
+  SmithCertified SmithCertifiedAdd SmithCertifiedIff SmithCertifiedLocal SmithCertifiedProduct SmithCriterion SmithDescent SmithDescentGalois SmithDescentRow SmithNecessary \
+  SmithNecessaryDef SmithNecessaryDense SmithNecessaryEdge SmithNecessaryLengths SmithPrepare SmithPreparedProduct SmithResidue SmithResidueEdge SmithResidueMean SmithResidueMinor \
+  SmithResidueSite SmithUniformBond SmithUniformBondFace SmithUniformBondOblique SmithUniformExample SmithUniformOptimal SmithUniformPassive SmithUniformPassiveFace SmithUniformRigid Certificates
 ```
 
 With Elan installed, run the following commands in this directory.
