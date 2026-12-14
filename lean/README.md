@@ -69,12 +69,21 @@
 * [067. A price table test after substituting an outer multiplication](docs/067.md)
 * [068. How much joint recombination can the price bound tolerate?](docs/068.md)
 * [069. Biased binary flags in a grouped tensor product](docs/069.md)
+* [070. Conditional entropy and growth in matrix multiplication](docs/070.md)
+* [071. Cancellation in an interpolation step of matrix multiplication](docs/071.md)
+* [072. Two product summands on binary branches of any degree](docs/072.md)
 
 [Certificates.lean](Certificates.lean) prints the public statements for the fixed-budget growth results, selected intermediate lemmas and the intrinsic Smith results. Its guarded axiom reports run in the default build. The following commands also display the statements and replay the new modules against their imports with the bundled Lean checker.
 
 ```sh
 lake build
 lake env lean Certificates.lean
+lake env leanchecker -v GrowthConditional GrowthConditionalGain GrowthConditionalLatin GrowthConditionalLaw GrowthConditionalLift GrowthConditionalPrice GrowthConditionalTest GrowthPacking
+lake env leanchecker -v GrowthPackingBranch GrowthPackingCost GrowthPackingDense GrowthPackingGrid GrowthPackingGrowth GrowthPackingPooledCost GrowthPackingPools GrowthPackingRate
+lake env leanchecker -v GrowthPackingRecover GrowthPackingSpacing GrowthPackingSparse GrowthRecord GrowthRecordCost GrowthRecordInfo GrowthRecordPair GrowthSliceDefs
+lake env leanchecker -v GrowthSliceFrame GrowthSliceLaw GrowthSliceLift GrowthSliceRank SmithSkewCover SmithSkewFace SmithSkewFamily SmithSkewFlex
+lake env leanchecker -v SmithSkewForced SmithSkewLine SmithSkewMaximum SmithSkewNetwork SmithSkewPivot SmithSkewProduct SmithSkewRank SmithSkewRepeated
+lake env leanchecker -v SmithSkewSplit SmithSkewTied SmithSkewTree
 lake env leanchecker -v GrowthLatin GrowthLatinGroup GrowthLatinSize
 lake env leanchecker -v GrowthChannel GrowthChannelCost GrowthChannelCover GrowthChannelShared GrowthFusionAttenuate GrowthFusionBand GrowthFusionDiscount GrowthFusionException
 lake env leanchecker -v GrowthFusionGeometry GrowthFusionGroups GrowthFusionLatin GrowthFusionLaw GrowthFusionPacked GrowthFusionReplace GrowthFusionResidual GrowthFusionStretch
