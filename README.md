@@ -6,6 +6,9 @@ AI-assisted research notes with proofs, source files and reproducible checks. Ea
 
 The [verification file](lean/Certificates.lean) checks axiom reports and displays theorem statements. [Build and replay instructions](lean/README.md) use the pinned toolchain.
 
+* [A restricted supercubic penalty](lean/docs/017.md) proves $\Gamma^2R\ge n^9$ when the ranks on one leg sum to $n^3$. It also quantifies excess rank and cancellation between products. [Joint optimization](lean/docs/018.md) bounds concentration for arbitrary factor ranks. The unrestricted exponent question remains open.
+* [Recomposition before substitution](lean/docs/019.md) exhibits a way around the literal substitution bound on the scalar model and proves a tradeoff between growth before and after the maps.
+* [Attainment from full cut minors](lean/docs/020.md) realizes the fixed-network infimum in a valued extension. A mixed residue criterion covers the infima over finite intermediate fields without assuming minimizers in those fields.
 * [The growth cost of separating a shared leg](lean/docs/014.md) proves $(sm)^3\le LC^2$ for $L$ copies, $s$ blocks, dot length $m$ and literal substitution cost $C$. An application to exact multiplication gives a necessary spread of row and column norms.
 * [A weighted spectral obstruction](lean/docs/015.md) disproves uniform control of the proposed test even for independent exact multiplication terms. A separate directional bound limits exceptional terms when the sum of growth and a charge per product is close to optimal. The fixed supercubic penalty remains open.
 * [Residue certificates at arbitrary bases](lean/docs/016.md) characterizes global minima for a fixed loop-free network over a field with dense log lengths. It reduces additivity at attained minima to a mixed residue test and proves additivity for a class defined by antichains. Unrestricted tree tensorization and adelic comparison remain open in Lean.

@@ -21,6 +21,13 @@ import GrowthHeavy
 import GrowthExceptions
 import SmithPreparedProduct
 import SmithUniformExample
+import GrowthRestricted
+import GrowthRaw
+import GrowthSharedSigns
+import GrowthSharedTrade
+import GrowthSharedBlock
+import GrowthSharedRank
+import SmithFullStages
 
 /-!
 Verification entry points. Run `lake build` then `lake env lean Certificates.lean`.
@@ -869,3 +876,477 @@ to distinguish the unconditional results from the intermediate lemmas.
 /-- info: 'SmithGauge.certified_add_perfect' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms SmithGauge.certified_add_perfect
+
+/- One-wire projections -/
+
+#check GrowthSpread.signed_clip
+/-- info: 'GrowthSpread.signed_clip' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthSpread.signed_clip
+
+#check GrowthSpread.oblique
+/-- info: 'GrowthSpread.oblique' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthSpread.oblique
+
+/- Rank sums and cancellation -/
+
+#check GrowthTurn.resolution
+/-- info: 'GrowthTurn.resolution' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthTurn.resolution
+
+#check GrowthTurn.signed
+/-- info: 'GrowthTurn.signed' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthTurn.signed
+
+#check GrowthTurn.spread
+/-- info: 'GrowthTurn.spread' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthTurn.spread
+
+#check GrowthTurn.expansion
+/-- info: 'GrowthTurn.expansion' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthTurn.expansion
+
+#check GrowthTurn.tail_charge
+/-- info: 'GrowthTurn.tail_charge' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthTurn.tail_charge
+
+#check GrowthTurn.tail_nuclear
+/-- info: 'GrowthTurn.tail_nuclear' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthTurn.tail_nuclear
+
+#check GrowthTurn.spectral_spread_sharp
+/-- info: 'GrowthTurn.spectral_spread_sharp' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthTurn.spectral_spread_sharp
+
+#check GrowthTurn.count
+/-- info: 'GrowthTurn.count' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthTurn.count
+
+#check GrowthTurn.score_bound
+/-- info: 'GrowthTurn.score_bound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthTurn.score_bound
+
+#check GrowthTurn.trace_excess
+/-- info: 'GrowthTurn.trace_excess' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthTurn.trace_excess
+
+#check GrowthTurn.saturated
+/-- info: 'GrowthTurn.saturated' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthTurn.saturated
+
+#check GrowthTurn.surplus
+/-- info: 'GrowthTurn.surplus' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthTurn.surplus
+
+#check GrowthTurn.mixed
+/-- info: 'GrowthTurn.mixed' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthTurn.mixed
+
+#check GrowthTurn.efficient_surplus
+/-- info: 'GrowthTurn.efficient_surplus' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthTurn.efficient_surplus
+
+#check GrowthTurn.gain_cost
+/-- info: 'GrowthTurn.gain_cost' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthTurn.gain_cost
+
+#check GrowthTurn.gain_diag
+/-- info: 'GrowthTurn.gain_diag' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthTurn.gain_diag
+
+#check GrowthTurn.gain_square
+/-- info: 'GrowthTurn.gain_square' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthTurn.gain_square
+
+#check GrowthTurn.cycle_energy
+/-- info: 'GrowthTurn.cycle_energy' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthTurn.cycle_energy
+
+#check GrowthTurn.switch
+/-- info: 'GrowthTurn.switch' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthTurn.switch
+
+#check GrowthTurn.cross_total
+/-- info: 'GrowthTurn.cross_total' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthTurn.cross_total
+
+#check GrowthTurn.signed_tradeoff
+/-- info: 'GrowthTurn.signed_tradeoff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthTurn.signed_tradeoff
+
+#check GrowthTurn.signed_penalty
+/-- info: 'GrowthTurn.signed_penalty' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthTurn.signed_penalty
+
+#check GrowthTurn.saturated_budget
+/-- info: 'GrowthTurn.saturated_budget' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthTurn.saturated_budget
+
+#check GrowthTurn.signed_budget
+/-- info: 'GrowthTurn.signed_budget' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthTurn.signed_budget
+
+#check GrowthTurn.surplus_alternative
+/-- info: 'GrowthTurn.surplus_alternative' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthTurn.surplus_alternative
+
+/- Concentration at a joint price -/
+
+#check GrowthRepair.shift_exact
+/-- info: 'GrowthRepair.shift_exact' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthRepair.shift_exact
+
+#check GrowthRepair.shift_price
+/-- info: 'GrowthRepair.shift_price' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthRepair.shift_price
+
+#check GrowthRepair.shift_save
+/-- info: 'GrowthRepair.shift_save' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthRepair.shift_save
+
+#check GrowthRepair.shift_quadratic
+/-- info: 'GrowthRepair.shift_quadratic' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthRepair.shift_quadratic
+
+#check GrowthRepair.column_bound
+/-- info: 'GrowthRepair.column_bound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthRepair.column_bound
+
+#check GrowthRepair.column_total
+/-- info: 'GrowthRepair.column_total' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthRepair.column_total
+
+#check GrowthRepair.frame_cap
+/-- info: 'GrowthRepair.frame_cap' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthRepair.frame_cap
+
+#check GrowthRepair.weight_energy
+/-- info: 'GrowthRepair.weight_energy' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthRepair.weight_energy
+
+#check GrowthRepair.removed
+/-- info: 'GrowthRepair.removed' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthRepair.removed
+
+#check GrowthRepair.response_energy
+/-- info: 'GrowthRepair.response_energy' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthRepair.response_energy
+
+#check GrowthRepair.score_energy
+/-- info: 'GrowthRepair.score_energy' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthRepair.score_energy
+
+#check GrowthRepair.score_total
+/-- info: 'GrowthRepair.score_total' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthRepair.score_total
+
+#check GrowthRepair.raw_penalty
+/-- info: 'GrowthRepair.raw_penalty' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthRepair.raw_penalty
+
+/- Recomposition before substitution -/
+
+#check GrowthShared.count
+/-- info: 'GrowthShared.count' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthShared.count
+
+#check GrowthShared.value_rebuild
+/-- info: 'GrowthShared.value_rebuild' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthShared.value_rebuild
+
+#check GrowthShared.growth_rebuild
+/-- info: 'GrowthShared.growth_rebuild' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthShared.growth_rebuild
+
+#check GrowthShared.realizes
+/-- info: 'GrowthShared.realizes' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthShared.realizes
+
+#check GrowthShared.sections
+/-- info: 'GrowthShared.sections' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthShared.sections
+
+#check GrowthShared.universal
+/-- info: 'GrowthShared.universal' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthShared.universal
+
+#check GrowthShared.matched_lower
+/-- info: 'GrowthShared.matched_lower' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthShared.matched_lower
+
+#check GrowthShared.rank_plan
+/-- info: 'GrowthShared.rank_plan' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthShared.rank_plan
+
+#check GrowthShared.balanced
+/-- info: 'GrowthShared.balanced' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthShared.balanced
+
+#check GrowthShared.robust
+/-- info: 'GrowthShared.robust' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthShared.robust
+
+#check GrowthShared.batch_count
+/-- info: 'GrowthShared.batch_count' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthShared.batch_count
+
+#check GrowthShared.batch_value
+/-- info: 'GrowthShared.batch_value' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthShared.batch_value
+
+#check GrowthShared.batch_post
+/-- info: 'GrowthShared.batch_post' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthShared.batch_post
+
+#check GrowthShared.batch_pre
+/-- info: 'GrowthShared.batch_pre' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthShared.batch_pre
+
+#check GrowthShared.signed_plan
+/-- info: 'GrowthShared.signed_plan' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthShared.signed_plan
+
+/- The valued ultralimit field -/
+
+#check SmithGauge.Ultra.isometry
+/-- info: 'SmithGauge.Ultra.isometry' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SmithGauge.Ultra.isometry
+
+#check SmithGauge.Ultra.gauge_surjective
+/-- info: 'SmithGauge.Ultra.gauge_surjective' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SmithGauge.Ultra.gauge_surjective
+
+#check SmithGauge.Ultra.assemble
+/-- info: 'SmithGauge.Ultra.assemble' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SmithGauge.Ultra.assemble
+
+#check SmithGauge.Ultra.closed
+/-- info: 'SmithGauge.Ultra.closed' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SmithGauge.Ultra.closed
+
+#check SmithGauge.Ultra.residue_ext_closed
+/-- info: 'SmithGauge.Ultra.residue_ext_closed' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SmithGauge.Ultra.residue_ext_closed
+
+#check SmithGauge.Ultra.power_limit
+/-- info: 'SmithGauge.Ultra.power_limit' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SmithGauge.Ultra.power_limit
+
+#check SmithGauge.Ultra.vertex_limit
+/-- info: 'SmithGauge.Ultra.vertex_limit' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SmithGauge.Ultra.vertex_limit
+
+#check SmithGauge.Ultra.pair_limit
+/-- info: 'SmithGauge.Ultra.pair_limit' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SmithGauge.Ultra.pair_limit
+
+#check SmithGauge.Ultra.cost_limit
+/-- info: 'SmithGauge.Ultra.cost_limit' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SmithGauge.Ultra.cost_limit
+
+#check SmithGauge.Ultra.range_closure
+/-- info: 'SmithGauge.Ultra.range_closure' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SmithGauge.Ultra.range_closure
+
+#check SmithGauge.Ultra.inf_eq_of_contraction
+/-- info: 'SmithGauge.Ultra.inf_eq_of_contraction' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SmithGauge.Ultra.inf_eq_of_contraction
+
+#check SmithGauge.Ultra.realize
+/-- info: 'SmithGauge.Ultra.realize' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SmithGauge.Ultra.realize
+
+#check SmithGauge.Ultra.attain
+/-- info: 'SmithGauge.Ultra.attain' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SmithGauge.Ultra.attain
+
+#check SmithGauge.Ultra.scaled_cost
+/-- info: 'SmithGauge.Ultra.scaled_cost' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SmithGauge.Ultra.scaled_cost
+
+#check SmithGauge.Ultra.all_lengths
+/-- info: 'SmithGauge.Ultra.all_lengths' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SmithGauge.Ultra.all_lengths
+
+#check SmithGauge.Ultra.all_lengths_of_closed
+/-- info: 'SmithGauge.Ultra.all_lengths_of_closed' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SmithGauge.Ultra.all_lengths_of_closed
+
+#check SmithGauge.Ultra.attain_scaled
+/-- info: 'SmithGauge.Ultra.attain_scaled' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SmithGauge.Ultra.attain_scaled
+
+#check SmithGauge.Ultra.optimal_certified
+/-- info: 'SmithGauge.Ultra.optimal_certified' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SmithGauge.Ultra.optimal_certified
+
+#check SmithGauge.Ultra.add_iff
+/-- info: 'SmithGauge.Ultra.add_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SmithGauge.Ultra.add_iff
+
+/- Attainment from full cut minors -/
+
+#check SmithGauge.probe_move
+/-- info: 'SmithGauge.probe_move' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SmithGauge.probe_move
+
+#check SmithGauge.probe_bound
+/-- info: 'SmithGauge.probe_bound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SmithGauge.probe_bound
+
+#check SmithGauge.Detects.control
+/-- info: 'SmithGauge.Detects.control' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SmithGauge.Detects.control
+
+#check SmithGauge.normalize_gauge
+/-- info: 'SmithGauge.normalize_gauge' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SmithGauge.normalize_gauge
+
+#check SmithGauge.Detects.bounded
+/-- info: 'SmithGauge.Detects.bounded' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SmithGauge.Detects.bounded
+
+#check SmithGauge.Detects.attain
+/-- info: 'SmithGauge.Detects.attain' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SmithGauge.Detects.attain
+
+#check SmithGauge.cut_factor
+/-- info: 'SmithGauge.cut_factor' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SmithGauge.cut_factor
+
+#check SmithGauge.FullCuts.invertible
+/-- info: 'SmithGauge.FullCuts.invertible' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SmithGauge.FullCuts.invertible
+
+#check SmithGauge.FullCuts.detects
+/-- info: 'SmithGauge.FullCuts.detects' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SmithGauge.FullCuts.detects
+
+#check SmithGauge.FullCuts.attain
+/-- info: 'SmithGauge.FullCuts.attain' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SmithGauge.FullCuts.attain
+
+#check SmithGauge.FullCuts.optimal
+/-- info: 'SmithGauge.FullCuts.optimal' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SmithGauge.FullCuts.optimal
+
+#check SmithGauge.FullCuts.add_iff
+/-- info: 'SmithGauge.FullCuts.add_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SmithGauge.FullCuts.add_iff
+
+#check SmithGauge.FullCuts.map
+/-- info: 'SmithGauge.FullCuts.map' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SmithGauge.FullCuts.map
+
+#check SmithGauge.FullCuts.stages_iff
+/-- info: 'SmithGauge.FullCuts.stages_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SmithGauge.FullCuts.stages_iff
+
+/- Signed components and arbitrary input recomposition -/
+
+#check GrowthTurn.signed_spectral
+/-- info: 'GrowthTurn.signed_spectral' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthTurn.signed_spectral
+
+#check GrowthShared.of_gram
+/-- info: 'GrowthShared.of_gram' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthShared.of_gram
+
+#check GrowthShared.sector_trade
+/-- info: 'GrowthShared.sector_trade' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthShared.sector_trade
+
+#check GrowthShared.arbitrary
+/-- info: 'GrowthShared.arbitrary' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthShared.arbitrary

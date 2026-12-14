@@ -16,6 +16,10 @@
 * [014. The growth cost of separating a shared leg](docs/014.md)
 * [015. A weighted spectral obstruction and a bound for efficient formulas](docs/015.md)
 * [016. Residue certificates at arbitrary bases](docs/016.md)
+* [017. A one-wire transpose, the rank signature and growth](docs/017.md)
+* [018. Joint optimization limits concentration on all three legs](docs/018.md)
+* [019. Recomposition across a shared-leg restriction](docs/019.md)
+* [020. Ultralimit attainment for fixed network orbits](docs/020.md)
 
 [Certificates.lean](Certificates.lean) prints the public statements for the fixed-budget growth results, selected intermediate lemmas and the fixed-network Smith results. Its guarded axiom reports run in the default build. The following commands also display the statements and replay the new modules against their imports with the bundled Lean checker.
 
@@ -33,6 +37,11 @@ lake env leanchecker -v GrowthDualMap GrowthEfficient GrowthEmbed GrowthEmbedBud
   SmithCertified SmithCertifiedAdd SmithCertifiedIff SmithCertifiedLocal SmithCertifiedProduct SmithCriterion SmithDescent SmithDescentGalois SmithDescentRow SmithNecessary \
   SmithNecessaryDef SmithNecessaryDense SmithNecessaryEdge SmithNecessaryLengths SmithPrepare SmithPreparedProduct SmithResidue SmithResidueEdge SmithResidueMean SmithResidueMinor \
   SmithResidueSite SmithUniformBond SmithUniformBondFace SmithUniformBondOblique SmithUniformExample SmithUniformOptimal SmithUniformPassive SmithUniformPassiveFace SmithUniformRigid Certificates
+lake env leanchecker -v GrowthCycleEnergy GrowthMoment GrowthMomentFrame GrowthRaw GrowthSharedLift GrowthSharedNorm GrowthSharedRank GrowthSharedSigns \
+  GrowthSharedTrade GrowthSharedUniversal GrowthShift GrowthSpread GrowthSpreadOblique GrowthTurn GrowthTurnCount GrowthTurnEfficient \
+  GrowthTurnExcess GrowthTurnPolar GrowthTurnSaturation GrowthTurnSpectral GrowthTurnTail SmithCompactOrbit SmithControl SmithFullCuts \
+  SmithProbe SmithSeparate SmithUltra SmithUltraClosed SmithUltraCompact SmithUltraCost SmithUltraGauge SmithUltraOrbit \
+  SmithUltraPower SmithUltraProduct SmithUltraScale GrowthMixedTrace GrowthRestricted SmithFullStages GrowthSharedBlock Certificates
 ```
 
 With Elan installed, run the following commands in this directory.
