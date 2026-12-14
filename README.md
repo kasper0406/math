@@ -6,6 +6,9 @@ AI-assisted research notes with proofs, source files and reproducible checks. Ea
 
 The [verification file](lean/Certificates.lean) checks axiom reports and displays theorem statements. [Build and replay instructions](lean/README.md) use the pinned toolchain.
 
+* [Accurate on every matched wire, expensive to correct](lean/docs/078.md) gives $n^{9/4}$ products at growth $n^3$ with vanishing relative Frobenius error on all one-wire matches. Keeping the list forces $(2-o(1))n^3$ additional growth for any exact correction. The unrestricted growth problem remains open.
+* [Binary Smith products inside the polygon](lean/docs/079.md) allow any balanced partner for balanced sums of two product tensors when the smaller probabilities sum to at least one. Below one there is an explicit bound on partner probabilities. An independent section test has no tensor-rank restriction.
+* [Changing the outer bases](lean/docs/077.md) limits the label mass common to the conditional tests. For exact multiplication, approximating each output factor with a sparse matrix forces a tradeoff between growth, error and the largest number of entries retained per row and column.
 * [Higher interpolation coefficients on arbitrary grids](lean/docs/075.md) force exponential Euclidean cost for the specified sparse group outputs even with complex nodes and shared products. Full recombination passes at linear cost. The unrestricted growth problem remains open.
 * [Binary branches on the polygon equality](lean/docs/076.md) admit an exact balance test for a single tensor of any rank. The grouped product and intrinsic Smith results also cover specified passive families.
 * [A rotated Latin example](lean/docs/074.md) passes all the fixed-basis conditional tests at $R^4=n^9$ and $\Gamma=n^3$. The least growth for an appended exact correction is $2(n^3-R)$ and attaining it requires at least $n^3/8$ correction terms in the parity family.

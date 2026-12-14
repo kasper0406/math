@@ -76,12 +76,35 @@
 * [074. A fixed-basis counterexample and the exact cost of correcting it](docs/074.md)
 * [075. Higher interpolation coefficients on arbitrary real and complex grids](docs/075.md)
 * [076. Binary Smith branches on the polygon equality](docs/076.md)
+* [077. Changing the outer bases of a multiplication formula](docs/077.md)
+* [078. Accurate on every matched wire, expensive to correct](docs/078.md)
+* [079. Binary Smith products inside the polygon](docs/079.md)
 
 [Certificates.lean](Certificates.lean) prints the public statements for the fixed-budget growth results, selected intermediate lemmas and the intrinsic Smith results. Its guarded axiom reports run in the default build. The following commands also display the statements and replay the new modules against their imports with the bundled Lean checker.
 
 ```sh
 lake build
 lake env lean Certificates.lean
+lake env leanchecker -v GrowthBasisApprox GrowthBasisCommon GrowthBasisCover GrowthBasisDegree
+lake env leanchecker -v GrowthBasisDiagonal GrowthBasisDual GrowthBasisDualCubic GrowthBasisDualGram
+lake env leanchecker -v GrowthBasisDualLight GrowthBasisDualRestricted GrowthBasisDualSmall GrowthBasisDualTriple
+lake env leanchecker -v GrowthBasisHolder GrowthBasisMany GrowthBasisMask GrowthBasisRotate
+lake env leanchecker -v GrowthBasisSVD GrowthBasisTail GrowthBasisWeighted GrowthMubBessel
+lake env leanchecker -v GrowthMubBlock GrowthMubCoherence GrowthMubDefs GrowthMubDesign
+lake env leanchecker -v GrowthMubFrame GrowthMubGauss GrowthMubKernel GrowthMubLine
+lake env leanchecker -v GrowthMubLower GrowthMubOff GrowthMubPhase GrowthMubQuadratic
+lake env leanchecker -v GrowthMubSharp GrowthMubSign GrowthMubSignFlip GrowthMubSignPSD
+lake env leanchecker -v GrowthOrbitBlock GrowthOrbitBudget GrowthOrbitCancel GrowthOrbitChange
+lake env leanchecker -v GrowthOrbitCritical GrowthOrbitDictionary GrowthOrbitEnergy GrowthOrbitEstimate
+lake env leanchecker -v GrowthOrbitFrontier GrowthOrbitModel GrowthOrbitPartial GrowthOrbitPenalty
+lake env leanchecker -v GrowthOrbitProbe GrowthOrbitProject GrowthOrbitRate GrowthOrbitRepair
+lake env leanchecker -v GrowthOrbitRetention GrowthOrbitScale GrowthOrbitSelect GrowthOrbitShift
+lake env leanchecker -v GrowthOrbitSigned GrowthOrbitTable GrowthOrbitWeights SmithInsideAllocate
+lake env leanchecker -v SmithInsideAutomatic SmithInsideComplete SmithInsideDefect SmithInsideEdge
+lake env leanchecker -v SmithInsideFamily SmithInsideFlip SmithInsideFlow SmithInsideGraph
+lake env leanchecker -v SmithInsideGraphNetwork SmithInsideGraphTree SmithInsideMean SmithInsideMinor
+lake env leanchecker -v SmithInsideNetwork SmithInsidePair SmithInsidePrice SmithInsideProduct
+lake env leanchecker -v SmithInsideRank SmithInsideReweight SmithInsideTree SmithInsideWeights
 lake env leanchecker -v GrowthCrossWalshBlocks GrowthCrossWalshBudget GrowthCrossWalshFrame GrowthCrossWalshGauge GrowthCrossWalshGroup GrowthCrossWalshMatched GrowthCrossWalshParity GrowthCrossWalshPinch
 lake env leanchecker -v GrowthCrossWalshRepair GrowthCrossWalshResidual GrowthCrossWalshSize GrowthCrossWalshTable GrowthCrossWalshUndo GrowthCrossWalshWeight GrowthCrossWalshWitness GrowthGridBoxes
 lake env leanchecker -v GrowthGridCompare GrowthGridDense GrowthGridExact GrowthGridGroup GrowthGridHermite GrowthGridLocal GrowthGridMahler GrowthGridMass
