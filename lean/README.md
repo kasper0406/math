@@ -72,12 +72,14 @@
 * [070. Conditional entropy and growth in matrix multiplication](docs/070.md)
 * [071. Cancellation in an interpolation step of matrix multiplication](docs/071.md)
 * [072. Two product summands on binary branches of any degree](docs/072.md)
+* [073. Shared products and target-dependent interpolation groups](docs/073.md)
 
 [Certificates.lean](Certificates.lean) prints the public statements for the fixed-budget growth results, selected intermediate lemmas and the intrinsic Smith results. Its guarded axiom reports run in the default build. The following commands also display the statements and replay the new modules against their imports with the bundled Lean checker.
 
 ```sh
 lake build
 lake env lean Certificates.lean
+lake env leanchecker -v GrowthPackingAdaptive GrowthPackingAdaptiveRate GrowthPackingProbe GrowthPackingShared GrowthPackingSharedDense GrowthPackingSharedRate
 lake env leanchecker -v GrowthConditional GrowthConditionalGain GrowthConditionalLatin GrowthConditionalLaw GrowthConditionalLift GrowthConditionalPrice GrowthConditionalTest GrowthPacking
 lake env leanchecker -v GrowthPackingBranch GrowthPackingCost GrowthPackingDense GrowthPackingGrid GrowthPackingGrowth GrowthPackingPooledCost GrowthPackingPools GrowthPackingRate
 lake env leanchecker -v GrowthPackingRecover GrowthPackingSpacing GrowthPackingSparse GrowthRecord GrowthRecordCost GrowthRecordInfo GrowthRecordPair GrowthSliceDefs

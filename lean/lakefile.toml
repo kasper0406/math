@@ -278,5 +278,7 @@ roots = [
   "SmithSkewPivot", "SmithSkewProduct", "SmithSkewRank",
   "SmithSkewRepeated", "SmithSkewSplit", "SmithSkewTied",
   "SmithSkewTree",
+  "GrowthPackingAdaptive", "GrowthPackingAdaptiveRate", "GrowthPackingProbe",
+  "GrowthPackingShared", "GrowthPackingSharedDense", "GrowthPackingSharedRate",
   "Certificates"
 ]

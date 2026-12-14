@@ -6,6 +6,7 @@ AI-assisted research notes with proofs, source files and reproducible checks. Ea
 
 The [verification file](lean/Certificates.lean) checks axiom reports and displays theorem statements. [Build and replay instructions](lean/README.md) use the pinned toolchain.
 
+* [Products shared across groups](lean/docs/073.md) still incur an exponential cost in the interpolation test with arbitrary left inputs, polynomially many groups and the specified sparsity on the full grid. Each target may choose different groups.
 * [Sparse recombination of interpolation nodes](lean/docs/071.md) still has exponential Euclidean cost for the specified responses when each group touches at most $1+\lfloor w/80\rfloor$ relevant nodes. Full recombination passes the same tests at cost $w$. The general matrix multiplication growth problem remains open.
 * [Conditional laws for individual output entries](lean/docs/070.md) bound mutual information and filter gains by coefficient growth. These tests reject the translated Latin lists at $R^4=n^9$.
 * [Binary branches of arbitrary degree](lean/docs/072.md) give intrinsic Smith additivity and exact regularization for a certified first profile. The local test uses a sum of two product tensors in the span of the passive slices and permits several biased laws.

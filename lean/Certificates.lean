@@ -95,7 +95,7 @@ import SmithBiasTree
 import GrowthLatinSize
 import GrowthConditionalGain
 import GrowthConditionalLatin
-import GrowthPackingDense
+import GrowthPackingSharedDense
 import SmithSkewTree
 
 /-!
@@ -7354,3 +7354,73 @@ to distinguish the unconditional results from the intermediate lemmas.
 /-- info: 'SmithMixed.Flag.Joint.Skew.tied_product' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms SmithMixed.Flag.Joint.Skew.tied_product
+
+#check GrowthPacking.action_coeff
+/-- info: 'GrowthPacking.action_coeff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthPacking.action_coeff
+
+#check GrowthPacking.adaptive_bound
+/-- info: 'GrowthPacking.adaptive_bound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthPacking.adaptive_bound
+
+#check GrowthPacking.adaptive_node
+/-- info: 'GrowthPacking.adaptive_node' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthPacking.adaptive_node
+
+#check GrowthPacking.adaptive_rate
+/-- info: 'GrowthPacking.adaptive_rate' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthPacking.adaptive_rate
+
+#check GrowthPacking.decoder_bound
+/-- info: 'GrowthPacking.decoder_bound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthPacking.decoder_bound
+
+#check GrowthPacking.full_action
+/-- info: 'GrowthPacking.full_action' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthPacking.full_action
+
+#check GrowthPacking.full_price
+/-- info: 'GrowthPacking.full_price' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthPacking.full_price
+
+#check GrowthPacking.full_realizes
+/-- info: 'GrowthPacking.full_realizes' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthPacking.full_realizes
+
+#check GrowthPacking.left_bound
+/-- info: 'GrowthPacking.left_bound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthPacking.left_bound
+
+#check GrowthPacking.limited
+/-- info: 'GrowthPacking.limited' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthPacking.limited
+
+#check GrowthPacking.portions
+/-- info: 'GrowthPacking.portions' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthPacking.portions
+
+#check GrowthPacking.probe
+/-- info: 'GrowthPacking.probe' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthPacking.probe
+
+#check GrowthPacking.right_bound
+/-- info: 'GrowthPacking.right_bound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthPacking.right_bound
+
+#check GrowthPacking.shared_rate
+/-- info: 'GrowthPacking.shared_rate' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthPacking.shared_rate
