@@ -6,6 +6,9 @@ AI-assisted research notes with proofs, source files and reproducible checks. Ea
 
 The [verification file](lean/Certificates.lean) checks axiom reports and displays theorem statements. [Build and replay instructions](lean/README.md) use the pinned toolchain.
 
+* [Higher interpolation coefficients on arbitrary grids](lean/docs/075.md) force exponential Euclidean cost for the specified sparse group outputs even with complex nodes and shared products. Full recombination passes at linear cost. The unrestricted growth problem remains open.
+* [Binary branches on the polygon equality](lean/docs/076.md) admit an exact balance test for a single tensor of any rank. The grouped product and intrinsic Smith results also cover specified passive families.
+* [A rotated Latin example](lean/docs/074.md) passes all the fixed-basis conditional tests at $R^4=n^9$ and $\Gamma=n^3$. The least growth for an appended exact correction is $2(n^3-R)$ and attaining it requires at least $n^3/8$ correction terms in the parity family.
 * [Products shared across groups](lean/docs/073.md) still incur an exponential cost in the interpolation test with arbitrary left inputs, polynomially many groups and the specified sparsity on the full grid. Each target may choose different groups.
 * [Sparse recombination of interpolation nodes](lean/docs/071.md) still has exponential Euclidean cost for the specified responses when each group touches at most $1+\lfloor w/80\rfloor$ relevant nodes. Full recombination passes the same tests at cost $w$. The general matrix multiplication growth problem remains open.
 * [Conditional laws for individual output entries](lean/docs/070.md) bound mutual information and filter gains by coefficient growth. These tests reject the translated Latin lists at $R^4=n^9$.

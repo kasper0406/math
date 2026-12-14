@@ -96,6 +96,9 @@ import GrowthLatinSize
 import GrowthConditionalGain
 import GrowthConditionalLatin
 import GrowthPackingSharedDense
+import GrowthCrossWalshParity
+import GrowthGridReal
+import SmithWidePolygon
 import SmithSkewTree
 
 /-!
@@ -7424,3 +7427,498 @@ to distinguish the unconditional results from the intermediate lemmas.
 /-- info: 'GrowthPacking.shared_rate' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms GrowthPacking.shared_rate
+
+#check GrowthCross.Walsh.absent
+/-- info: 'GrowthCross.Walsh.absent' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthCross.Walsh.absent
+
+#check GrowthCross.Walsh.barrier
+/-- info: 'GrowthCross.Walsh.barrier' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthCross.Walsh.barrier
+
+#check GrowthCross.Walsh.block
+/-- info: 'GrowthCross.Walsh.block' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthCross.Walsh.block
+
+#check GrowthCross.Walsh.block_price
+/-- info: 'GrowthCross.Walsh.block_price' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthCross.Walsh.block_price
+
+#check GrowthCross.Walsh.block_strict
+/-- info: 'GrowthCross.Walsh.block_strict' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthCross.Walsh.block_strict
+
+#check GrowthCross.Walsh.block_terms
+/-- info: 'GrowthCross.Walsh.block_terms' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthCross.Walsh.block_terms
+
+#check GrowthCross.Walsh.cap
+/-- info: 'GrowthCross.Walsh.cap' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthCross.Walsh.cap
+
+#check GrowthCross.Walsh.cubic
+/-- info: 'GrowthCross.Walsh.cubic' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthCross.Walsh.cubic
+
+#check GrowthCross.Walsh.cyclic
+/-- info: 'GrowthCross.Walsh.cyclic' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthCross.Walsh.cyclic
+
+#check GrowthCross.Walsh.diagonal_cost
+/-- info: 'GrowthCross.Walsh.diagonal_cost' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthCross.Walsh.diagonal_cost
+
+#check GrowthCross.Walsh.distinct
+/-- info: 'GrowthCross.Walsh.distinct' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthCross.Walsh.distinct
+
+#check GrowthCross.Walsh.entry
+/-- info: 'GrowthCross.Walsh.entry' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthCross.Walsh.entry
+
+#check GrowthCross.Walsh.failure
+/-- info: 'GrowthCross.Walsh.failure' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthCross.Walsh.failure
+
+#check GrowthCross.Walsh.frame
+/-- info: 'GrowthCross.Walsh.frame' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthCross.Walsh.frame
+
+#check GrowthCross.Walsh.group
+/-- info: 'GrowthCross.Walsh.group' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthCross.Walsh.group
+
+#check GrowthCross.Walsh.isometry
+/-- info: 'GrowthCross.Walsh.isometry' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthCross.Walsh.isometry
+
+#check GrowthCross.Walsh.kernel
+/-- info: 'GrowthCross.Walsh.kernel' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthCross.Walsh.kernel
+
+#check GrowthCross.Walsh.lower
+/-- info: 'GrowthCross.Walsh.lower' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthCross.Walsh.lower
+
+#check GrowthCross.Walsh.matched
+/-- info: 'GrowthCross.Walsh.matched' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthCross.Walsh.matched
+
+#check GrowthCross.Walsh.orth
+/-- info: 'GrowthCross.Walsh.orth' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthCross.Walsh.orth
+
+#check GrowthCross.Walsh.pair
+/-- info: 'GrowthCross.Walsh.pair' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthCross.Walsh.pair
+
+#check GrowthCross.Walsh.pair_exact
+/-- info: 'GrowthCross.Walsh.pair_exact' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthCross.Walsh.pair_exact
+
+#check GrowthCross.Walsh.price
+/-- info: 'GrowthCross.Walsh.price' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthCross.Walsh.price
+
+#check GrowthCross.Walsh.raw
+/-- info: 'GrowthCross.Walsh.raw' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthCross.Walsh.raw
+
+#check GrowthCross.Walsh.repair_lower
+/-- info: 'GrowthCross.Walsh.repair_lower' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthCross.Walsh.repair_lower
+
+#check GrowthCross.Walsh.repair_strict
+/-- info: 'GrowthCross.Walsh.repair_strict' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthCross.Walsh.repair_strict
+
+#check GrowthCross.Walsh.repair_upper
+/-- info: 'GrowthCross.Walsh.repair_upper' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthCross.Walsh.repair_upper
+
+#check GrowthCross.Walsh.residual_mass
+/-- info: 'GrowthCross.Walsh.residual_mass' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthCross.Walsh.residual_mass
+
+#check GrowthCross.Walsh.single
+/-- info: 'GrowthCross.Walsh.single' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthCross.Walsh.single
+
+#check GrowthCross.Walsh.single_exact
+/-- info: 'GrowthCross.Walsh.single_exact' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthCross.Walsh.single_exact
+
+#check GrowthCross.Walsh.size_norm
+/-- info: 'GrowthCross.Walsh.size_norm' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthCross.Walsh.size_norm
+
+#check GrowthCross.Walsh.test
+/-- info: 'GrowthCross.Walsh.test' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthCross.Walsh.test
+
+#check GrowthCross.Walsh.total
+/-- info: 'GrowthCross.Walsh.total' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthCross.Walsh.total
+
+#check GrowthCross.Walsh.turn_gap
+/-- info: 'GrowthCross.Walsh.turn_gap' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthCross.Walsh.turn_gap
+
+#check GrowthCross.Walsh.turn_inverse
+/-- info: 'GrowthCross.Walsh.turn_inverse' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthCross.Walsh.turn_inverse
+
+#check GrowthCross.Walsh.undo_all
+/-- info: 'GrowthCross.Walsh.undo_all' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthCross.Walsh.undo_all
+
+#check GrowthCross.Walsh.uniform
+/-- info: 'GrowthCross.Walsh.uniform' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthCross.Walsh.uniform
+
+#check GrowthCross.Walsh.upper
+/-- info: 'GrowthCross.Walsh.upper' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthCross.Walsh.upper
+
+#check GrowthGrid.absorb
+/-- info: 'GrowthGrid.absorb' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthGrid.absorb
+
+#check GrowthGrid.bilinear
+/-- info: 'GrowthGrid.bilinear' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthGrid.bilinear
+
+#check GrowthGrid.boxes
+/-- info: 'GrowthGrid.boxes' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthGrid.boxes
+
+#check GrowthGrid.cleared
+/-- info: 'GrowthGrid.cleared' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthGrid.cleared
+
+#check GrowthGrid.cluster
+/-- info: 'GrowthGrid.cluster' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthGrid.cluster
+
+#check GrowthGrid.collected
+/-- info: 'GrowthGrid.collected' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthGrid.collected
+
+#check GrowthGrid.compare
+/-- info: 'GrowthGrid.compare' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthGrid.compare
+
+#check GrowthGrid.compensate
+/-- info: 'GrowthGrid.compensate' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthGrid.compensate
+
+#check GrowthGrid.dense
+/-- info: 'GrowthGrid.dense' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthGrid.dense
+
+#check GrowthGrid.dense_cost
+/-- info: 'GrowthGrid.dense_cost' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthGrid.dense_cost
+
+#check GrowthGrid.flip
+/-- info: 'GrowthGrid.flip' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthGrid.flip
+
+#check GrowthGrid.hermite
+/-- info: 'GrowthGrid.hermite' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthGrid.hermite
+
+#check GrowthGrid.identify
+/-- info: 'GrowthGrid.identify' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthGrid.identify
+
+#check GrowthGrid.isolate_bound
+/-- info: 'GrowthGrid.isolate_bound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthGrid.isolate_bound
+
+#check GrowthGrid.jet_coeff
+/-- info: 'GrowthGrid.jet_coeff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthGrid.jet_coeff
+
+#check GrowthGrid.jet_mul
+/-- info: 'GrowthGrid.jet_mul' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthGrid.jet_mul
+
+#check GrowthGrid.local_bound
+/-- info: 'GrowthGrid.local_bound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthGrid.local_bound
+
+#check GrowthGrid.lower
+/-- info: 'GrowthGrid.lower' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthGrid.lower
+
+#check GrowthGrid.mahler
+/-- info: 'GrowthGrid.mahler' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthGrid.mahler
+
+#check GrowthGrid.mass_prefix
+/-- info: 'GrowthGrid.mass_prefix' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthGrid.mass_prefix
+
+#check GrowthGrid.mirror
+/-- info: 'GrowthGrid.mirror' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthGrid.mirror
+
+#check GrowthGrid.parts
+/-- info: 'GrowthGrid.parts' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthGrid.parts
+
+#check GrowthGrid.peak
+/-- info: 'GrowthGrid.peak' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthGrid.peak
+
+#check GrowthGrid.rate
+/-- info: 'GrowthGrid.rate' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthGrid.rate
+
+#check GrowthGrid.read_cost
+/-- info: 'GrowthGrid.read_cost' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthGrid.read_cost
+
+#check GrowthGrid.real_grid
+/-- info: 'GrowthGrid.real_grid' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthGrid.real_grid
+
+#check GrowthGrid.real_peak
+/-- info: 'GrowthGrid.real_peak' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthGrid.real_peak
+
+#check GrowthGrid.realize_limit
+/-- info: 'GrowthGrid.realize_limit' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthGrid.realize_limit
+
+#check GrowthGrid.reflection
+/-- info: 'GrowthGrid.reflection' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthGrid.reflection
+
+#check GrowthGrid.right
+/-- info: 'GrowthGrid.right' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthGrid.right
+
+#check GrowthGrid.shared
+/-- info: 'GrowthGrid.shared' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthGrid.shared
+
+#check GrowthGrid.single
+/-- info: 'GrowthGrid.single' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthGrid.single
+
+#check GrowthGrid.step
+/-- info: 'GrowthGrid.step' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthGrid.step
+
+#check GrowthGrid.strip
+/-- info: 'GrowthGrid.strip' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthGrid.strip
+
+#check GrowthGrid.together
+/-- info: 'GrowthGrid.together' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthGrid.together
+
+#check GrowthGrid.turn_bound
+/-- info: 'GrowthGrid.turn_bound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthGrid.turn_bound
+
+#check GrowthGrid.unshift
+/-- info: 'GrowthGrid.unshift' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthGrid.unshift
+
+#check GrowthGrid.upper
+/-- info: 'GrowthGrid.upper' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms GrowthGrid.upper
+
+#check SmithGauge.TreeIncidence.wide_left
+/-- info: 'SmithGauge.TreeIncidence.wide_left' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SmithGauge.TreeIncidence.wide_left
+
+#check SmithGauge.TreeIncidence.wide_regular
+/-- info: 'SmithGauge.TreeIncidence.wide_regular' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SmithGauge.TreeIncidence.wide_regular
+
+#check SmithGauge.certified_add_wide
+/-- info: 'SmithGauge.certified_add_wide' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SmithGauge.certified_add_wide
+
+#check SmithGauge.polygon_of_single
+/-- info: 'SmithGauge.polygon_of_single' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SmithGauge.polygon_of_single
+
+#check SmithGauge.polygon_site
+/-- info: 'SmithGauge.polygon_site' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SmithGauge.polygon_site
+
+#check SmithGauge.wide_test
+/-- info: 'SmithGauge.wide_test' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SmithGauge.wide_test
+
+#check SmithMixed.Flag.Joint.Wide.characterization
+/-- info: 'SmithMixed.Flag.Joint.Wide.characterization' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SmithMixed.Flag.Joint.Wide.characterization
+
+#check SmithMixed.Flag.Joint.Wide.corner
+/-- info: 'SmithMixed.Flag.Joint.Wide.corner' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SmithMixed.Flag.Joint.Wide.corner
+
+#check SmithMixed.Flag.Joint.Wide.leaf_full
+/-- info: 'SmithMixed.Flag.Joint.Wide.leaf_full' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SmithMixed.Flag.Joint.Wide.leaf_full
+
+#check SmithMixed.Flag.Joint.Wide.live_stable
+/-- info: 'SmithMixed.Flag.Joint.Wide.live_stable' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SmithMixed.Flag.Joint.Wide.live_stable
+
+#check SmithMixed.Flag.Joint.Wide.mean
+/-- info: 'SmithMixed.Flag.Joint.Wide.mean' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SmithMixed.Flag.Joint.Wide.mean
+
+#check SmithMixed.Flag.Joint.Wide.of_pairs
+/-- info: 'SmithMixed.Flag.Joint.Wide.of_pairs' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SmithMixed.Flag.Joint.Wide.of_pairs
+
+#check SmithMixed.Flag.Joint.Wide.passive
+/-- info: 'SmithMixed.Flag.Joint.Wide.passive' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SmithMixed.Flag.Joint.Wide.passive
+
+#check SmithMixed.Flag.Joint.Wide.passive_pairs
+/-- info: 'SmithMixed.Flag.Joint.Wide.passive_pairs' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SmithMixed.Flag.Joint.Wide.passive_pairs
+
+#check SmithMixed.Flag.Joint.Wide.polygon
+/-- info: 'SmithMixed.Flag.Joint.Wide.polygon' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SmithMixed.Flag.Joint.Wide.polygon
+
+#check SmithMixed.Flag.Joint.Wide.product
+/-- info: 'SmithMixed.Flag.Joint.Wide.product' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SmithMixed.Flag.Joint.Wide.product
+
+#check SmithMixed.Flag.Joint.Wide.realize
+/-- info: 'SmithMixed.Flag.Joint.Wide.realize' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SmithMixed.Flag.Joint.Wide.realize
+
+#check SmithMixed.Flag.Joint.Wide.row
+/-- info: 'SmithMixed.Flag.Joint.Wide.row' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SmithMixed.Flag.Joint.Wide.row
+
+#check SmithMixed.Flag.Joint.Wide.single
+/-- info: 'SmithMixed.Flag.Joint.Wide.single' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SmithMixed.Flag.Joint.Wide.single
+
+#check SmithMixed.Flag.Joint.Wide.single_det
+/-- info: 'SmithMixed.Flag.Joint.Wide.single_det' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SmithMixed.Flag.Joint.Wide.single_det
+
+#check SmithMixed.Flag.Joint.Wide.single_pairs
+/-- info: 'SmithMixed.Flag.Joint.Wide.single_pairs' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SmithMixed.Flag.Joint.Wide.single_pairs
+
+#check SmithMixed.Flag.Joint.Wide.stable
+/-- info: 'SmithMixed.Flag.Joint.Wide.stable' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SmithMixed.Flag.Joint.Wide.stable
+
+#check SmithMixed.Flag.Joint.Wide.thin_of_one
+/-- info: 'SmithMixed.Flag.Joint.Wide.thin_of_one' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms SmithMixed.Flag.Joint.Wide.thin_of_one

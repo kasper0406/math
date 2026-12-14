@@ -73,12 +73,21 @@
 * [071. Cancellation in an interpolation step of matrix multiplication](docs/071.md)
 * [072. Two product summands on binary branches of any degree](docs/072.md)
 * [073. Shared products and target-dependent interpolation groups](docs/073.md)
+* [074. A fixed-basis counterexample and the exact cost of correcting it](docs/074.md)
+* [075. Higher interpolation coefficients on arbitrary real and complex grids](docs/075.md)
+* [076. Binary Smith branches on the polygon equality](docs/076.md)
 
 [Certificates.lean](Certificates.lean) prints the public statements for the fixed-budget growth results, selected intermediate lemmas and the intrinsic Smith results. Its guarded axiom reports run in the default build. The following commands also display the statements and replay the new modules against their imports with the bundled Lean checker.
 
 ```sh
 lake build
 lake env lean Certificates.lean
+lake env leanchecker -v GrowthCrossWalshBlocks GrowthCrossWalshBudget GrowthCrossWalshFrame GrowthCrossWalshGauge GrowthCrossWalshGroup GrowthCrossWalshMatched GrowthCrossWalshParity GrowthCrossWalshPinch
+lake env leanchecker -v GrowthCrossWalshRepair GrowthCrossWalshResidual GrowthCrossWalshSize GrowthCrossWalshTable GrowthCrossWalshUndo GrowthCrossWalshWeight GrowthCrossWalshWitness GrowthGridBoxes
+lake env leanchecker -v GrowthGridCompare GrowthGridDense GrowthGridExact GrowthGridGroup GrowthGridHermite GrowthGridLocal GrowthGridMahler GrowthGridMass
+lake env leanchecker -v GrowthGridPeak GrowthGridPrice GrowthGridProbe GrowthGridRate GrowthGridReal GrowthGridReflect GrowthGridReverse GrowthGridSegment
+lake env leanchecker -v GrowthGridShared GrowthGridSquare SmithWideCharacter SmithWideMatrix SmithWideMean SmithWideNetwork SmithWidePassive SmithWidePolygon
+lake env leanchecker -v SmithWideProduct SmithWideRows SmithWideSingle SmithWideSupport SmithWideTree
 lake env leanchecker -v GrowthPackingAdaptive GrowthPackingAdaptiveRate GrowthPackingProbe GrowthPackingShared GrowthPackingSharedDense GrowthPackingSharedRate
 lake env leanchecker -v GrowthConditional GrowthConditionalGain GrowthConditionalLatin GrowthConditionalLaw GrowthConditionalLift GrowthConditionalPrice GrowthConditionalTest GrowthPacking
 lake env leanchecker -v GrowthPackingBranch GrowthPackingCost GrowthPackingDense GrowthPackingGrid GrowthPackingGrowth GrowthPackingPooledCost GrowthPackingPools GrowthPackingRate
