@@ -50,12 +50,26 @@
 * [048. Which singular directions must carry multiplication?](docs/048.md)
 * [049. A uniform cyclic equality test for the rank–growth problem](docs/049.md)
 * [050. Two shared bonds suffice, and three can fail over a ground field](docs/050.md)
+* [051. Independent products behind the opposite diagonal](docs/051.md)
+* [052. Product columns force many correlated pairs](docs/052.md)
+* [053. Two Fourier restrictions on exact cyclic equality](docs/053.md)
+* [054. Exact prices on the inseparable star](docs/054.md)
+* [055. Simultaneous Smith costs at finitely many places](docs/055.md)
 
 [Certificates.lean](Certificates.lean) prints the public statements for the fixed-budget growth results, selected intermediate lemmas and the intrinsic Smith results. Its guarded axiom reports run in the default build. The following commands also display the statements and replay the new modules against their imports with the bundled Lean checker.
 
 ```sh
 lake build
 lake env lean Certificates.lean
+lake env leanchecker -v GrowthFraction GrowthFractionRank GrowthFractionFrame GrowthFractionEntropy GrowthFractionLaw GrowthFractionRect
+lake env leanchecker -v GrowthLens GrowthLensBand GrowthLensClip GrowthLensDelete GrowthLensGraph GrowthLensIndependent GrowthLensMatching GrowthLensModes
+lake env leanchecker -v GrowthLensSparse GrowthLensTurn GrowthLensWindow GrowthPartner GrowthPartnerCost GrowthPartnerExact GrowthPartnerFamily GrowthPartnerMinor
+lake env leanchecker -v GrowthPartnerRepair GrowthPartnerSlice GrowthPartnerStrong GrowthPartnerTail GrowthPartnerWitness GrowthSeed GrowthSeedAffine GrowthSeedChirp
+lake env leanchecker -v GrowthSeedCover GrowthSeedMass GrowthSeedRobust GrowthSeedRows GrowthSeedSpread GrowthSeedTransform GrowthSeedUniform GrowthSeedWidths
+lake env leanchecker -v SmithRootAncilla SmithRootBalance SmithRootCertificate SmithRootEntropy SmithRootExact SmithRootGap SmithRootLeaves SmithRootMove
+lake env leanchecker -v SmithRootOblique SmithRootPair SmithRootPermute SmithRootPhysical SmithRootPower SmithRootRatio SmithRootRegular SmithRootShear
+lake env leanchecker -v SmithRootW SmithWeak SmithWeakAbsolute SmithWeakCommon SmithWeakLift SmithWeakOrbit SmithWeakSum SmithWeakTree
+lake env leanchecker -v SmithRootHahn
 lake env leanchecker -v GrowthChord GrowthChordFamily GrowthChordFrame GrowthChordGap GrowthChordInverse GrowthChordMoment GrowthChordPolar GrowthChordSignal
 lake env leanchecker -v GrowthChordWindow GrowthCircuit GrowthCircuitDense GrowthCircuitEqual GrowthCircuitLift GrowthCircuitMoment GrowthCircuitPhase GrowthCircuitPick
 lake env leanchecker -v GrowthCircuitReal GrowthCircuitRotate GrowthCircuitSigns GrowthCircuitTypes GrowthCircuitUniform GrowthCircuitWalsh GrowthVolume GrowthVolumeDiag
