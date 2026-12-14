@@ -1,0 +1,211 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=0.98in,headheight=14pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,xcolor,microtype,fancyhdr}
+\definecolor{ink}{RGB}{19,65,99}
+\usepackage[colorlinks=true,linkcolor=ink,urlcolor=ink,citecolor=ink,
+pdftitle={A quadratic lower bound for nonadaptive relaxation on sparse digraphs},
+pdfauthor={AI-assisted research note}]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Nonadaptive shortest-path relaxation}
+\fancyhead[R]{\small\color{ink}14 December 2026}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.2pt}
+\newcommand{\heading}[1]{\par\medskip\noindent{\color{ink}\large\bfseries #1}\par\smallskip}
+\newcommand{\proofref}[1]{\href{https://github.com/kasper0406/math/blob/main/preprints/Sparse-nonadaptive-shortest-path-relaxation-December-14-2026/lean/#1.lean}{\texttt{#1}}}
+\newcommand{\Pset}{\mathcal P}
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{0pt}
+\raggedbottom
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\small\color{ink}\textsc{Research note \quad / \quad 14 December 2026 \quad / \quad Version 1}}\\[13pt]
+{\LARGE\bfseries A quadratic lower bound for nonadaptive\\[4pt] relaxation on sparse digraphs}\\[10pt]
+{\small AI-assisted preprint with a Lean certificate. No external peer review or priority claim.}
+\end{center}
+
+\heading{1 \quad The sparse question}
+An algorithm knows the directed graph and source. Before seeing any edge weights it
+fixes a sequence of arcs, possibly at random. Each step on $u\to v$ performs
+\[
+ a(v)\gets\min\{a(v),a(u)+w(u,v)\}.
+\]
+It must produce exact distances as labels. It may inspect all labels for stopping,
+but the order of its steps is fixed. We even initialize direct source offers for free.
+
+Eppstein proved an $\Omega(mn/\log n)$ worst-case lower bound for such schedules
+and asked whether the logarithm could be removed in the sparse case
+\cite[Theorem 3 and Section 5]{E}. We give a quadratic bound when $m=\Theta(n)$.
+The graph has one new source in addition to the $n$ vertices counted below.
+
+\medskip
+\textbf{Theorem.} There are absolute positive integers $C,N$ such that for every
+$n\ge N$ there exists a loopless simple directed graph on $n+1$ vertices with
+$131073n$ arcs and a fixed source, with the following property.
+For any finite nonempty multiset of schedules there is a weighting by two
+positive integers and a target such that at most a quarter of the schedules
+give its correct label at any time up to $\lfloor n^2/C\rfloor$ steps.
+
+The theorem matches the quadratic order of $n$ Bellman--Ford passes on this
+family. The constants are large. The proof gives a common distribution of
+inputs under which the fraction solved by any short schedule is exponentially
+small. This also yields the lower bound for arbitrary random draws of schedules.
+
+\heading{Idea of the proof}
+Construct a graph whose small vertex sets span few arcs. Choosing four outgoing
+arcs at each vertex still leaves a long simple path, by depth-first search.
+This gives many possible long paths. Now partition a short schedule into
+blocks. Each block contains a sparse graph, so its arcs split into two colors.
+One color permits few choices forward, the other few choices backward.
+Counting in both directions limits how many paths can be covered.
+
+The entire argument concerns fixed schedules. The two-weight instances admit
+linear-time adaptive algorithms, as explained on page 4.
+
+\newpage
+\heading{2 \quad A graph with many long paths}
+Set $d=2^{17}$ and choose an integer $K>128e^2d^2+4d$. Write
+$\ell=\lfloor n/K\rfloor$ and $b=2\ell$, with $n\ge K$. We need a simple
+loopless digraph with outdegree $d$, indegree at most $2d$ and
+\[
+ |E(S,S)|<2|S|\qquad(1\le |S|\le b).
+ \tag{1}
+\]
+Here $E(S,S)$ consists of arcs whose two endpoints lie in $S$.
+
+\textbf{Construction.} Add arcs one at a time from any tail with fewer than
+$d$ outgoing arcs. Exclude its current heads, itself, and heads of indegree
+$2d$. At least $n/4$ heads remain since at most $n/2$ are full. For each
+set $S$ of size $1\le s\le b$, write $a_S$ for its current internal arc
+count and $u_S$ for the number of arcs already placed from tails in $S$.
+Set $z_s=n/(4ds)\ge1$ and $t=1+1/d$. Maintain the potential
+\[
+ \Phi=\sum_{1\le |S|\le b} z_{|S|}^{a_S-2|S|}\, t^{d|S|-u_S}.
+\]
+Initially the contribution at size $s$ is at most
+\[
+ \binom ns(4ds/n)^{2s}(1+1/d)^{ds}
+ \le (16e^2d^2s/n)^s\le 4^{-s}.
+\]
+We used $\binom ns\le (en/s)^s$ and $64e^2d^2 b\le n$. Thus $\Phi<1$.
+If the current tail lies outside $S$, the term is unchanged. Otherwise its
+average multiplier across available heads is at most
+$(1+(4s/n)z_s)/t=1$. Some choice therefore keeps $\Phi$ below one.
+At completion $u_S=d|S|$ and any violation of (1) would contribute at
+least one. This construction is solely an existence proof.
+
+\textbf{Path count.} At each vertex partition its outgoing arcs into
+$q=d/4=32768$ disjoint groups of four. Keep one group independently at
+each vertex. Every resulting graph has a simple path of $\ell$ arcs.
+Indeed, run depth-first search, restarting at an unvisited vertex when
+necessary. Stop just after the $b$th discovery. Every popped vertex has
+all four outgoing arcs inside the discovered set. By (1) fewer than $b/2$
+vertices have popped. The current stack contains more than $b/2$ vertices
+and hence at least $\ell$ arcs.
+
+Choose one such path per selection of groups. A simple path fixes the group
+at its $\ell$ distinct tails, so at most $q^{n-\ell}$ selections give that
+path. The family $\Pset$ of distinct selected paths therefore satisfies
+\[
+ |\Pset|\ge q^\ell.
+ \tag{2}
+\]
+\newpage
+\heading{3 \quad How many paths can a schedule contain?}
+Take any $\ell$ blocks of arcs, each containing at most $2b$ distinct arcs.
+For a path to fit, its arcs must belong in order to weakly increasing block
+indices. Within each block we ignore both order and multiplicity. We show
+\[
+ \frac{|\{P\in\Pset:P\text{ fits}\}|}{|\Pset|}\le \frac{2n}{4^\ell}.
+ \tag{3}
+\]
+
+\textbf{Two colors per block.} Any vertex subset $S$ spans at most $2|S|$
+arcs in a block. For $|S|\le b$ this follows from (1), and for larger
+sets it follows from the budget of $2b$ arcs. Repeatedly remove a vertex
+of total degree at most four in the remaining induced graph. Such a vertex
+exists because the sum of total degrees counts each arc twice. Color each
+arc red if its tail is removed first, blue if its head is removed first.
+Red outdegree and blue indegree are each at most four.
+
+\textbf{Counting in both directions.} Fix a weakly increasing assignment
+of the $\ell$ steps to the $\ell$ blocks. For step $i$ define two prices
+$F_i,G_i$ on ordered pairs of vertices using the assigned block.
+\[
+\begin{array}{c|rr}
+ & F_i & G_i\\ \hline
+ \text{red} & 65536 & 1\\
+ \text{blue} & 1 & 65536\\
+ \text{absent} & 0 & 0
+\end{array}
+\]
+Every row sum of $F_i$ and every column sum of $G_i$ is at most
+$4\cdot65536+2d=4d$. For a path $P$ multiply its step prices, giving
+$F(P)$ and $G(P)$. If $P$ fits this assignment, their product is
+$65536^\ell$ and hence
+$F(P)+G(P)\ge 2\cdot256^\ell$.
+
+Summing $F(P)$ over all walks gives at most $n(4d)^\ell$ by exposing
+successive vertices from the start and applying the row bound each time.
+For $G(P)$ expose the vertices from the end and apply the column bound.
+All prices are nonnegative, so any subset of distinct paths satisfies
+the same two bounds. At most $n(4d)^\ell/256^\ell$ paths fit the assignment.
+
+There are at most $4^\ell$ assignments. For example, for zero-based indices
+$i$ encode an assignment $\sigma$ by the set of numbers $i+\sigma(i)$ in
+$\{0,\ldots,2\ell-1\}$. These numbers increase strictly and determine
+$\sigma$. By (2) the covered fraction is at most
+\[
+ 4^\ell n\left(\frac{4d}{256}\right)^\ell\bigg/\left(\frac d4\right)^\ell
+ =n4^{-\ell}.
+\]
+This implies (3), the slightly weaker bound used in the formal statement.
+
+\newpage
+\heading{4 \quad From paths to exact distance labels}
+Add a source with one outgoing arc to each core vertex. For each
+$P=(x_0,\ldots,x_\ell)\in\Pset$ give the arc to $x_0$ and all path arcs
+cost 1. Give all remaining arcs cost $\ell+2$. The target $x_\ell$ has
+distance $\ell+1$. Indeed the cheap arcs form exactly the path from the
+source, and any expensive arc already exceeds this cost.
+
+Initialize labels to their direct source costs. Whenever a label of
+$x_j$ drops to at most $\ell+1$, the first $j$ internal path arcs must
+have occurred in order. This follows by induction on the executed prefix.
+Only $x_0$ starts with a cheap label. Each new cheap label at $x_j$ for
+$j>0$ needs the unique cheap incoming arc from $x_{j-1}$, whose label
+must already be cheap. Thus if any schedule has ever obtained the target
+distance by step $4\ell^2$, its first $4\ell^2$ slots contain the path.
+Cut those slots into $\ell$ blocks of $4\ell=2b$ arcs. Apply (3).
+
+For $n\ge 8K^2$ we have $8n\le(\ell+1)^2\le4^\ell$ and
+$\lfloor n^2/K^2\rfloor\le4\ell^2$. Take $C=K^2$. Averaging over the
+paths yields the stated input against any finite multiset of schedules.
+The same reasoning applies to an arbitrary input-independent distribution
+of schedules by taking expectations of a finite sum. If the probability
+of exact output is at least $p>0$ on each input, some input requires more
+than $4\ell^2$ steps with probability at least $p-2n4^{-\ell}$. This gives
+$\Omega(n^2)$ worst-input expected work, even with adaptive stopping.
+
+\heading{Scope and verification}
+The terminal theorem \texttt{SparseWords.sparse\_lower\_bound} in
+\proofref{SparseWorstResult} checks the finite multiset statement, including
+the existence of the graphs, the positive weights, the actual update
+recursion and the shortest distance. The arbitrary-distribution and
+expected-work corollaries above are on paper.
+
+These inputs admit a linear adaptive solution. Keep one FIFO queue of
+offers per weight, settle from the smaller front and discard stale offers.
+Each queue is ordered because settled distances are nondecreasing. Thus
+the result leaves the complexity of unrestricted directed SSSP open.
+
+\begingroup\small
+\renewcommand{\refname}{Related work}
+\begin{thebibliography}{3}\setlength{\itemsep}{1pt}
+\bibitem{E} D. Eppstein. \href{https://arxiv.org/abs/2305.09230}{Lower Bounds for Non-Adaptive Shortest Path Relaxation}. WADS, 2023.
+\bibitem{H} J. Hu and L. Kozma. \href{https://arxiv.org/abs/2402.10343}{Non-adaptive Bellman--Ford: Yen's improvement is optimal}. 2024. Sharp constants for complete graphs.
+\bibitem{A} S. Atalig et al. \href{https://doi.org/10.4230/LIPIcs.ISAAC.2024.8}{Lower Bounds for Adaptive Relaxation-Based Algorithms for Single-Source Shortest Paths}. ISAAC, 2024. Different allowed operations and weights.
+\end{thebibliography}
+\endgroup
+\end{document}
