@@ -46,12 +46,23 @@
 * [044. Two rank bounds for recomposition](docs/044.md)
 * [045. The zero-parameter limit at every densely valued embedding](docs/045.md)
 * [046. Smith price additivity on paths and on trees with one restricted input](docs/046.md)
+* [047. Opposite diagonal tensors inside every sufficiently short exact formula](docs/047.md)
+* [048. Which singular directions must carry multiplication?](docs/048.md)
+* [049. A uniform cyclic equality test for the rank–growth problem](docs/049.md)
+* [050. Two shared bonds suffice, and three can fail over a ground field](docs/050.md)
 
 [Certificates.lean](Certificates.lean) prints the public statements for the fixed-budget growth results, selected intermediate lemmas and the intrinsic Smith results. Its guarded axiom reports run in the default build. The following commands also display the statements and replay the new modules against their imports with the bundled Lean checker.
 
 ```sh
 lake build
 lake env lean Certificates.lean
+lake env leanchecker -v GrowthChord GrowthChordFamily GrowthChordFrame GrowthChordGap GrowthChordInverse GrowthChordMoment GrowthChordPolar GrowthChordSignal
+lake env leanchecker -v GrowthChordWindow GrowthCircuit GrowthCircuitDense GrowthCircuitEqual GrowthCircuitLift GrowthCircuitMoment GrowthCircuitPhase GrowthCircuitPick
+lake env leanchecker -v GrowthCircuitReal GrowthCircuitRotate GrowthCircuitSigns GrowthCircuitTypes GrowthCircuitUniform GrowthCircuitWalsh GrowthVolume GrowthVolumeDiag
+lake env leanchecker -v GrowthVolumeExact GrowthVolumeExtract GrowthVolumeFamily GrowthVolumeMap GrowthVolumeMax GrowthVolumeOpposite GrowthVolumeProbe GrowthVolumeRelative
+lake env leanchecker -v GrowthVolumeStep SmithHahn SmithHahnResidue SmithHahnStar SmithOverlapApart SmithOverlapCertificate SmithOverlapChart SmithOverlapDrop
+lake env leanchecker -v SmithOverlapEval SmithOverlapGrid SmithOverlapLayer SmithOverlapNetwork SmithOverlapOffset SmithOverlapPivot SmithOverlapProduct SmithOverlapResidue
+lake env leanchecker -v SmithOverlapSaturation SmithOverlapSharp SmithOverlapShear SmithOverlapSlope SmithOverlapStage SmithOverlapStar SmithOverlapTransfer SmithOverlapTree
 lake env leanchecker -v GrowthCrossArm GrowthCrossBudget GrowthCrossCost GrowthCrossEnergy GrowthCrossFind GrowthCrossFork GrowthCrossHarmonic GrowthCrossLeak
 lake env leanchecker -v GrowthCrossMass GrowthCrossPartner GrowthCrossSelect GrowthCrossSigned GrowthCrossWitness GrowthFusion GrowthFusionBalance GrowthFusionClip
 lake env leanchecker -v GrowthFusionFrame GrowthFusionInternal GrowthFusionLabels GrowthFusionLower GrowthFusionMaps GrowthFusionOpenAI GrowthFusionProjection GrowthFusionRecompile
