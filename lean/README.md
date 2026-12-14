@@ -55,12 +55,24 @@
 * [053. Two Fourier restrictions on exact cyclic equality](docs/053.md)
 * [054. Exact prices on the inseparable star](docs/054.md)
 * [055. Simultaneous Smith costs at finitely many places](docs/055.md)
+* [056. Two signed span constraints and a route to three](docs/056.md)
+* [057. Two monomial encoders and an arbitrary linear decoder](docs/057.md)
+* [058. A degree bound for convolution with two monomial inputs](docs/058.md)
+* [059. Restricting scalars for a weighted tree](docs/059.md)
+* [060. The regularized Smith price over algebraic extensions](docs/060.md)
 
 [Certificates.lean](Certificates.lean) prints the public statements for the fixed-budget growth results, selected intermediate lemmas and the intrinsic Smith results. Its guarded axiom reports run in the default build. The following commands also display the statements and replay the new modules against their imports with the bundled Lean checker.
 
 ```sh
 lake build
 lake env lean Certificates.lean
+lake env leanchecker -v GrowthAnchor GrowthAnchorBlock GrowthAnchorGroup GrowthAnchorMoment GrowthAnchorRank GrowthAnchorSupport GrowthJoint GrowthJointCert
+lake env leanchecker -v GrowthJointCut GrowthJointExchange GrowthJointFejer GrowthJointLaw GrowthJointRect GrowthJointResolve GrowthJointTensor GrowthJointTent
+lake env leanchecker -v GrowthJointThree GrowthMask GrowthMaskCollision GrowthMaskCount GrowthMaskMetric GrowthMaskNear GrowthMaskOrder GrowthMaskSparse
+lake env leanchecker -v GrowthSigned GrowthSignedCover GrowthSignedFull SmithDescentBasis SmithDescentBound SmithDescentComplete SmithDescentCost SmithDescentIntegral
+lake env leanchecker -v SmithDescentInterpolation SmithDescentLabel SmithDescentLaws SmithDescentNodes SmithDescentPower SmithDescentRecipe SmithDescentRegular SmithDescentResidue
+lake env leanchecker -v SmithDescentWitness SmithSquare SmithSquareAlgebraic SmithSquareBridge SmithSquareClosure SmithSquareCompare SmithSquareCuts SmithSquareExact
+lake env leanchecker -v SmithSquarePrice SmithSquareProduct SmithSquareSpan SmithSquareTransfer SmithSquareTrivial SmithSquareUniform
 lake env leanchecker -v GrowthFraction GrowthFractionRank GrowthFractionFrame GrowthFractionEntropy GrowthFractionLaw GrowthFractionRect
 lake env leanchecker -v GrowthLens GrowthLensBand GrowthLensClip GrowthLensDelete GrowthLensGraph GrowthLensIndependent GrowthLensMatching GrowthLensModes
 lake env leanchecker -v GrowthLensSparse GrowthLensTurn GrowthLensWindow GrowthPartner GrowthPartnerCost GrowthPartnerExact GrowthPartnerFamily GrowthPartnerMinor
