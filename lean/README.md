@@ -60,12 +60,25 @@
 * [058. A degree bound for convolution with two monomial inputs](docs/058.md)
 * [059. Restricting scalars for a weighted tree](docs/059.md)
 * [060. The regularized Smith price over algebraic extensions](docs/060.md)
+* [061. A common measure for the three coefficient lists](docs/061.md)
+* [062. One probability law for all volume-preserving changes of coefficients](docs/062.md)
+* [063. What an exact phase protocol must cancel](docs/063.md)
+* [064. Three binary legs with arbitrary passive families](docs/064.md)
 
 [Certificates.lean](Certificates.lean) prints the public statements for the fixed-budget growth results, selected intermediate lemmas and the intrinsic Smith results. Its guarded axiom reports run in the default build. The following commands also display the statements and replay the new modules against their imports with the bundled Lean checker.
 
 ```sh
 lake build
 lake env lean Certificates.lean
+lake env leanchecker -v GrowthFilter GrowthFilterCover GrowthFilterFamily GrowthFilterFrame GrowthFilterLaw GrowthFilterLower GrowthFilterMid GrowthFilterNear
+lake env leanchecker -v GrowthFilterPad GrowthFilterRanks GrowthFilterShrink GrowthFilterSlope GrowthFilterSpan GrowthFilterSpectral GrowthFilterTail GrowthPulse
+lake env leanchecker -v GrowthPulseAggregate GrowthPulseAnchor GrowthPulseCore GrowthPulseDecoder GrowthPulseLeak GrowthPulseMean GrowthPulseTrace GrowthPulseWeight
+lake env leanchecker -v GrowthSaturation GrowthSaturationBound GrowthSaturationEnds GrowthSaturationExact GrowthTransfer GrowthTransferCover GrowthTransferError GrowthTransferFilter
+lake env leanchecker -v GrowthTransferLarge GrowthTransferTriple GrowthTransferTuned GrowthTriple GrowthTripleAdapt GrowthTripleBalance GrowthTripleBase GrowthTripleDual
+lake env leanchecker -v GrowthTripleErrorAdapt GrowthTripleErrorModel GrowthTripleErrorRank GrowthTripleErrorTensor GrowthTripleExact GrowthTripleFlag GrowthTripleLarge GrowthTripleModel
+lake env leanchecker -v GrowthTripleObstruction GrowthTripleProject GrowthTripleQuadratic GrowthTripleRobust GrowthTripleSharp GrowthTripleTarget GrowthTripleTune GrowthTripleYoung
+lake env leanchecker -v SmithBranchBinary SmithBranchChange SmithBranchCorner SmithBranchFlat SmithBranchGeneric SmithBranchMinor SmithBranchNetwork SmithBranchPencil
+lake env leanchecker -v SmithBranchProduct SmithBranchRegular SmithBranchRich SmithBranchSeparate SmithBranchSite SmithBranchSlice SmithBranchTree SmithBranchW
 lake env leanchecker -v GrowthAnchor GrowthAnchorBlock GrowthAnchorGroup GrowthAnchorMoment GrowthAnchorRank GrowthAnchorSupport GrowthJoint GrowthJointCert
 lake env leanchecker -v GrowthJointCut GrowthJointExchange GrowthJointFejer GrowthJointLaw GrowthJointRect GrowthJointResolve GrowthJointTensor GrowthJointTent
 lake env leanchecker -v GrowthJointThree GrowthMask GrowthMaskCollision GrowthMaskCount GrowthMaskMetric GrowthMaskNear GrowthMaskOrder GrowthMaskSparse
