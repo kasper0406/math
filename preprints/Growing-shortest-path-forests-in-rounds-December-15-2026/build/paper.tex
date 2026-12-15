@@ -1,0 +1,196 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=0.98in,headheight=14pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,xcolor,microtype,fancyhdr}
+\definecolor{ink}{RGB}{19,65,99}
+\usepackage[colorlinks=true,linkcolor=ink,urlcolor=ink,citecolor=ink,
+pdftitle={Growing shortest-path forests in rounds},
+pdfauthor={AI-assisted research note}]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Growing shortest-path forests in rounds}
+\fancyhead[R]{\small\color{ink}15 December 2026}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.2pt}
+\newcommand{\heading}[1]{\par\medskip\noindent{\color{ink}\large\bfseries #1}\par\smallskip}
+\newcommand{\proofref}[1]{\href{https://github.com/kasper0406/math/blob/main/preprints/Growing-shortest-path-forests-in-rounds-December-15-2026/lean/#1.lean}{\texttt{#1}}}
+\newcommand{\Pset}{\mathcal P}
+\setlength{\parskip}{5pt}
+\linespread{1.055}
+\setlength{\parindent}{0pt}
+\raggedbottom
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\small\color{ink}\textsc{Research note \quad / \quad 15 December 2026 \quad / \quad Version 1}}\\[13pt]
+{\LARGE\bfseries Growing shortest-path forests in rounds}\\[7pt]
+{\large How much does it cost to know when an edge can help?}
+\end{center}
+
+Suppose the first useful route to a vertex is as good as any other. Even then, identifying the first opportunity to use each arc can cost superlinear time. We give an exact algorithm and a matching obstruction for its particular schedule. A linear scan can solve the obstructing examples once the right estimates are available.
+
+\heading{1 \quad The two results}
+
+Use nonnegative real weights with addition and comparison, ordinary word operations on indices of $O(\log(n+m+2))$ bits, and output distances by vertex. Include both arcs for each undirected edge. Put $M=m+n$ and write $L_j$ for $j$ iterated base-two logarithms, each floored away from zero by taking the maximum with 1.
+
+Use finite upper estimates $U$ on reachable vertices, obtained for example by breadth-first discovery and a linear preliminary scan. Write $d$ for the true distances. An arc $(x,y,w)$ is \emph{competitive} if $d(x)+w<U(y)$, and \emph{tight} if $d(x)+w=d(y)$. Let $p$ count the competitive arcs. Page 2 defines $H$, which vanishes when all competitive arcs are tight.
+
+\textbf{Theorem 1.} Deterministic exact single-source distances take time
+\[
+ O\left(\min\left\{M+nL_1(n),\ (H+1)(M+pL_3(n))\right\}\right)
+\]
+and linear space. The solver receives neither the competitive arcs nor $H$ nor $d$. For bounded $H$ this improves the $L_2$ factor in our
+\href{https://github.com/kasper0406/math/tree/main/preprints/Shortest-paths-from-competing-offers-December-15-2026}{previous trial algorithm} to $L_3$. It gives linear time when also $pL_3(n)=O(M)$.
+
+\textbf{Theorem 2.} Revealing the rounds of first eligibility in the growth rule on page 3 can require $\Omega(nL_3(n))$ comparisons, even on sparse, bounded-degree, positive-weight graphs with $H=0$. This holds for undirected graphs and strongly connected directed graphs, including after any fixed number of the preliminary scans. The distances in each family are independent of all the hidden choices. Choosing the scan count adaptively still costs $\Omega(n\sqrt{L_3(n)})$ in the full-scan model on page 7.
+
+Both results concern a specific route to the problem. Neither implies a new general shortest-path record or a general superlinear lower bound.
+
+\newpage
+\heading{2 \quad From provisional values to exact distances}
+
+Allow multiple finite starting costs. Contract each strongly connected component of zero arcs, retaining the least start and dropping loops. Remove unreachable vertices and restore their infinite entries at the end. Use the resulting graph for the trial parameters. Tight arcs form a DAG, since every tight cycle has zero total length. The empty case is immediate.
+
+Require $d\le U$ and $U$ at most any corresponding starting cost. One can give each start its cost, then set undiscovered vertices by following arcs in breadth-first order. A \emph{forward scan} freezes the current vector $a$ and relaxes the DAG of arcs with $a(x)<a(y)$ in topological order, starting with $a$. Counting incoming arcs suffices. No comparison sort is needed. This takes $O(M)$ and preserves both requirements. Our implementation uses one such scan by default and checks whether it already solved the problem.
+
+A trial with current upper bounds $d\le A\le U$ returns $d\le f\le A$ satisfying
+\[
+ \boxed{f(x)+w<f(y)\ \Longrightarrow\
+ \exists (z,y,c)\in E:\quad f(z)+c=f(y)<A(y).} \tag{1}
+\]
+Thus any violation has two different competitive offers. After a trial use a full simultaneous relaxation. Additional upper-bound improvements are allowed, so long as the next vector lies above $d$, at most $f$, and below or equal to every offer $f(x)+w$ at its head.
+
+\textbf{Stages.} In tight topological order, set $h(y)=0$ if $U(y)=d(y)$. Otherwise a shortest path gives a tight predecessor. Write $l,u$ for the least and greatest stages of tight predecessors. If some competitive incoming arc is not tight, take $h(y)=1+l$. Otherwise take $h(y)=\min(1+l,u)$. Let $H=\max_y h(y)$.
+
+Trial $j$, numbered from zero, is correct through stage $j$. Indeed, an earlier-stage tight predecessor already gave the correct value through relaxation. In the remaining case all competitive predecessors are tight and of stage at most $j$. By induction in tight order they are correct in this trial. If $f(y)>d(y)$, an optimal offer forces a supporting offer by (1), which must itself equal $d(y)$, a contradiction. This proves the claim by induction over trials. Testing all arc inequalities detects success because $f$ also respects all starts.
+
+\textbf{Budget.} One can stop after $b=\lfloor\log_2 n\rfloor+1$ trials or $O(M+nb)$ work, whichever comes first, and run Fibonacci-heap Dijkstra seeded by the last valid estimates. This preserves $d$. If the cap is reached, the work performed or the number of trials already pays for this fallback up to constants. A single round costs $O(M)$, so checking the work cap between rounds suffices.
+
+\newpage
+\heading{3 \quad One trial by merging rooted trees}
+
+Maintain a forest of original arcs directed away from roots. Each root $r$ retains $A(r)$. Each descendant costs that much plus its tree path length, strictly below its own $A$. Prices stay above $d$ by the arc inequalities for $d$. Initially every vertex is a listed singleton. Only listed components may have a strictly improving offer to a current root. Call all other components quiet.
+
+\textbf{One round.} Freeze the old components and the list $P$. Launch a wave from every listed old root at its old price, even if another wave claims it. A wave visits a component at a provisional root price $a$. For each outgoing arc with tail at tree distance $l$ from this old root, the provisional offer is $a+l+w$.
+\begin{itemize}
+\item An arc is eligible if the offer is strictly below $A(y)$ at its head. Remove every eligible arc from future consideration. If its head is an unclaimed old root, assign this original arc as its parent. All other heads already have parents forever.
+\item On a claim of a quiet old root, visit its old component in the same wave at the offered price. On a claim of a listed root, leave its exploration to its own wave. Each visited old component is explored once. Finish all waves before consolidation.
+\end{itemize}
+
+Claims are acyclic. A chain through quiet components follows discovery order. Between listed roots $r,s$ joined by such a chain we have $A(r)<A(s)$ by the strict last claim and nonnegative lengths. Consolidate the trees and price them from their surviving roots. Prices can only decrease from their provisional values. Preserve untouched quiet components.
+
+\textbf{Halving.} At provisional prices no offer improves a surviving root. For visited components this follows from eligibility, and for untouched ones from quietness. A new violation therefore comes from a wave whose origin was itself claimed. Its new component contains two distinct old listed roots, the absorbed origin and the surviving origin. List all such merged components containing at least two old listed roots, optionally omitting those with no eligible remaining arc at their new price. Our eager schedule uses this filter, including eligible arcs to stale heads. Disjointness gives $2|P'|\le |P|$.
+
+\textbf{Finish.} When $|P|\le\lfloor n/b\rfloor$, sort these roots by $A$. Skip those already claimed. From each remaining one, visit every newly claimed component immediately, including listed ones. No later wave can claim a processed origin since it starts at least as high. Now all surviving roots are safe. Every other vertex has its parent witness, proving (1). The sort takes $O(n)$, and there are $R\le1+\lceil\log_2 b\rceil$ rounds including this final scan.
+
+\newpage
+\heading{4 \quad Paying for the rounds}
+
+Store each remaining original arc once, in a binomial forest for the component of its tail. Write $L=l+w$. Order items by $L-A(y)$, implemented by cross addition. Test $a+L<A(y)$ directly. Visit each heap root, prune an ineligible subtree intact, and on removing an eligible item visit its children. The items removed have distinct original arcs and all are competitive because provisional prices dominate $d$. Thus $K$, the total number removed in this trial, is at most $p$.
+
+\textbf{Bulk consolidation.} Record claims between old roots with the length $L$ of each link. From the surviving origin traverse these links once, accumulating old-root offsets. Add each offset lazily to each surviving heap root of its piece. Pool the roots, then link equal ranks until all are distinct. One may discard the heaps in the last scan. Walk the original parent forest once at the end for the output vector.
+
+A linked child owes no shifts predating the link. At each new link save the parent's accumulated shift with the child and reset that accumulator. On deletion start with the current accumulator, process children newest first, pass the running shift to the child, then add its saved shift for the older children. This needs only additions. A tree of rank $j$ has $2^j$ items and $j$ children at its root.
+
+\textbf{Linear overhead.} The lists have geometric total size. A quiet component outside the lists is explored only on absorption. Use marks cleared just on the old list. The total number of components touched is $O(n)$. To normalize a component of original outgoing mass $s$, allocate $\lfloor\log_2 s\rfloor+1$ slots for $s>0$ and zero otherwise. After round $i$, numbered from zero, at most $n/2^i$ components are normalized with combined mass at most $m$. Each slot count is at most $i+1+s/2^i$, so the sum over all rounds and initialization is $O(M)$. Each normalized root list is opened at most once before replacement.
+
+\textbf{Deletion costs.} Let $T$ sum the ranks of removed items. Every link consumes one root, and deletions expose $T$ children. Visits, translations and links therefore cost $O(M+T)$. For any integer $c\ge0$, the sum of $(\mathrm{rank}-c)_+$ over a binomial tree of rank $j$ is $(2^{j-c}-1)_+$. Joining two equal trees adds one excess unit exactly for $j\ge c$. No linking occurs during exploration, hence
+\[
+ T\le cK+Rm/2^c .
+\]
+Take $c=\lceil\log_2 R\rceil$ for Theorem 1. Alternatively choose the cutoff separately in each round with $k_i>0$ deletions, using $\lceil\log_2(m/k_i)\rceil$. The trial costs $O(M+\sum_{i:k_i>0} k_i(1+\log(m/k_i)))$. Even a large $p$ can be cheap when deletions concentrate.
+
+\newpage
+\heading{5 \quad A bounded-degree example with fixed answers}
+
+Here is a lower bound for implementations that determine the first eligible round of every arc under the filtered rule on page 3. Revealing this information internally through comparison outcomes suffices. We first specify the estimates at trial entry, then realize them from a single source. Choose $k\ge3$, $s=2^k$, and $C$ disjoint copies of the following gadget. All distances in this description omit a common additive constant. Choose a step $W>4k+8$.
+
+\textbf{Spine.} Use a path $0,\ldots,s-1$ with forward costs $W$, distances $d_i=(i+1)W$ and estimates $d_i+e_i$ with
+\[
+ e_0=0,\qquad e_i=2(k+1-\nu_2(i)) \quad (i>0).
+\]
+Here $\nu_2$ counts trailing zero bits. A leaf of type $j$ at $i$ has a forward arc of cost $W$ from $i$, distance $d_i+W$, and estimate larger than that distance by $2(k+1-j)+1$. Use two kinds of leaves.
+\begin{itemize}
+\item At each $i>0$ attach a permanent leaf of type $1+\nu_2(i)$. Its purpose is to keep the corresponding merged block listed.
+\item Pair odd $i<s/2$ with $s-i$ and take the member $x$ with more set bits, breaking ties deterministically. Their bit counts sum to $k+1$. At each selected $x$ attach one more leaf. Its type is an independent choice among the first $a=\lceil k/2\rceil$ positions with bit one, numbering the least significant bit 1.
+\end{itemize}
+
+\textbf{Trace.} At the start of round $t=0,\ldots,k$ the spine consists of aligned blocks of length $2^t$, each with uniform error equal to the initial error of its left end. At $t<k$ the left block of each consecutive pair has strictly lower error than the right. The right cannot claim the next left. Thus exactly the pairs join and inherit the left error. The permanent leaf at the start of each right half becomes eligible just after the join, so the filter keeps every merged block. Claimed leaves have no effect on future spine prices.
+
+For a type $j$ at $x$, bit $j$ is set. Before round $j$ the left end of its block still has this bit set, so its error is at least $2(k+2-j)$. From round $j$ on, its lowest $j$ bits vanish, so the error is at most $2(k+1-j)$. The eligible round is exactly $j$. This also proves the permanent-leaf assertion. Thus the trace decodes all $Cs/4$ independent letters, regardless of within-round exploration order.
+
+\newpage
+\heading{6 \quad Source, preliminary scans and counting}
+
+Fix a number $0\le q\le s$ of forward scans before the trial. Take $W=16s$ and a perfect binary tree with unit arcs from the source to $Cs$ bottom vertices of common depth $h$, one per position. Add $h$ to all gadget distances and estimates. A direct offer of $p$ means an arc of cost $p-h$ from a bottom vertex. All vertices outside this tree have direct offers. Hence breadth-first discovery uses them before any other possible route.
+
+For $q=0$ give each gadget vertex its prescribed estimate by direct offer. For $q>0$ put $B=h+(s+3)W$. Give all gadget vertices the same high direct offer $B$. In each copy add a path of unit arcs
+\[
+ u_{1-q}\longrightarrow\cdots\longrightarrow u_{0}
+ \longrightarrow u_1\longrightarrow\cdots\longrightarrow u_{s-1}
+ \quad\text{with}\quad d(u_i)=h+q+i .
+\]
+Distribute the gadget vertices cyclically over $u_0,\ldots,u_{s-1}$. Give each assigned $v$ an arc from $u_i$ of cost $A_v-d(u_i)$, where $A_v$ is its prescribed estimate. These costs exceed $s+1$.
+
+For $q=1$ supply the whole path at its true distances. For $q\ge2$ supply $u_{1-q}$ at its true distance and every other path vertex at $B+1+\max(i,0)$. Scans one through $q-1$ advance one step at a time along the equal high offers up to $u_0$. Scan $q-1$ also reaches all positive indices via the strictly increasing offers frozen at its start. Arcs to gadget vertices are still excluded then. Scan $q$ releases all prescribed offers at once. The original gadget arcs are excluded in that scan because both endpoints started at $B$.
+
+Add reverse arcs of equal cost for undirected graphs and one more unit for directed graphs. No reverse arc interferes. In particular a return from a gadget vertex to a path vertex costs more than the entire initial high-price difference. The displayed distances satisfy all arc inequalities and are attained, via position zero for the spine and leaves. Only forward gadget arcs can be competitive at trial entry, and these are tight. Each bottom vertex supplies its own position and leaves, one nonnegative path index and at most one negative index. Maximum neighbor count is six.
+
+For fixed $q$ take $C=2^{\gamma s}$ for a sufficiently large fixed integer $\gamma$. Then $n=\Theta(Cs)$ and $n/b<C$, so every pairwise merge occurs before the final scan. There are $a^{Cs/4}$ words. Distinct words need distinct comparison leaves, giving mean depth at least $(Cs/4)\log_3 a=\Omega(nL_3(n))$ under uniform words. One more forward scan solves every instance since estimates strictly increase along the original forward arcs.
+
+\newpage
+\heading{7 \quad Choosing when to stop}
+
+\textbf{Theorem 3.} Consider a solver whose preliminary updates are whole forward scans as defined on page 2. At any time it may test for success, or switch to recovery of the eager eligibility trace for its current estimates. The number of scans can depend on arbitrary comparisons. Each complete scan visits every vertex. On some bounded-degree inputs the expected work is $\Omega(n\sqrt{L_3(n)})$, even with exact randomization. Arithmetic on the input uses the same opaque-real model. Selective or partial scans and returning an unrelated solution without this trace are outside the statement.
+
+\textbf{Construction.} Set $g$ to the least power of two at least $\sqrt{\log_2 a}$ and use $g$ groups, one for each $q=0,\ldots,g-1$. Use $C=2^{\gamma gs}$ copies per group, for a sufficiently large constant integer $\gamma$. Put the $g$ sources at the leaves of a new unit binary tree. Extend reverse arcs as on page 6. This adds a common distance offset, and the trees are already exact at discovery. Crucially, every group encodes the \emph{same} word of length $u=Cs/4$ over $a$ letters. In particular the distances of the entire graph are independent of the word.
+
+Now $n=\Theta(gCs)$ and $n/b<C$. After any $j<g$ scans, group $j$ is precisely at its prescribed estimates, still incorrect. Its own $C$ copies keep the global list above the sorting threshold through all $k$ merges. No other group can affect them through the exact trees. Thus whichever $j$ the algorithm selects, its trace identifies the whole word. After $g$ scans all groups are solved.
+
+\textbf{Counting.} Write $N=a^u$. Over the uniform family count the total comparisons $c$ of the trees up to stopping, the number $l$ of inputs using at least $g$ scans, and total work $T$. Early leaves are singletons. Each late leaf has at most $N\le 2^{gn}$ inputs, since $gn\ge g^2 Cs\ge u\log_2 a$. Use ternary comparisons to identify a leaf and up to $gn$ additional \emph{binary} answers per late input to distinguish its word. The entropy bound gives
+\[
+ N\ln N\le c\ln 3 + lgn\ln 2\le T(\ln 3+\ln 2).
+\]
+Here $c\le T$ and $lgn\le T$ separately, so a comparison inside a scan causes no accounting problem. Finally $L_3(n)=\Theta(\log k)$ and $\ln N=\Theta(n\sqrt{\log k})$. For both lower bounds fix the random coins, then average over inputs and coins. Exactness on the finite family holds simultaneously with probability one. At least one input incurs the stated expected work.
+
+\newpage
+\heading{8 \quad Recovering the same estimates with fewer visits}
+
+The price of an adaptive choice in Theorem 3 depends on charging a full traversal per scan. We can implement exactly the same sequence of vectors at a different cost.
+
+\textbf{Selective scan.} Keep every violating offer $(y,a(x)+w)$ for which $a(x)+w<a(y)$. At initialization obtain the list by one traversal. If it is empty, the answer is exact. Freeze $a$ and form $S$ by starting at the heads of these offers and following every arc with $a(x)<a(y)$. On $S$ take the minimum of the old values and the stored incoming offers, then relax the induced increasing DAG in topological order. Leave all other values unchanged. Write $f$ for the result.
+
+To verify equality with a complete scan, observe that an outside vertex has no incoming violation and no incoming increasing arc from $S$. Induction in increasing order leaves each such value unchanged. Every useful offer into $S$ from outside is therefore among the saved offers. Internal offers are recomputed in order, and seeding with old internal offers cannot lower any result past its correct DAG value. This proves equality.
+
+If $f(x)+w<f(y)$ then $f(x)<a(x)$, since otherwise the old offer already violated $a$ and was used. Regenerate the entire next list from rows in $S$. Clear marks only there. Counting the stored offers against their originating scans, the total time is
+\[
+  O\left(M+\sum_{\text{scans }i}\ \sum_{x\in S_i}(1+\deg^+(x))\right).
+\]
+This process terminates since each scan includes at least a simultaneous relaxation and a simple shortest path suffices.
+
+\textbf{Linear on all the delay groups.} Along the initial equal-price part of each unit path, only the next vertex is reached at a time. When $u_0$ is reached, the whole increasing suffix is visited once. No original gadget edge is reached from this suffix while its offers are high. The next scan visits the gadget vertices at equal high prices, and a final one can touch those vertices again. Reverse arcs to earlier settled paths and to the source trees are excluded. Thus each vertex is in at most two such sets, also when the groups run together.
+
+\textbf{Quadratic elsewhere.} Put $B=4r+8$. From the source supply $x_0$ at 1, each $x_1,\ldots,x_r$ at $B$, and $y_i$ at $B+i$ for $1\le i\le r$. Use unit chains on both lists and an arc of cost $B$ from every $x_i$ to $y_1$. Add reverse arcs as before. Each of $r$ scans improves one more $x_i$, then stops at the next equal old price. The increasing DAG reaches every $y_i$ each time, although they were all exact. Thus sparse inputs can cost $\Theta(r^2)$ even when every competitive arc is tight. This is a limitation of selective scans alone.
+
+\newpage
+\heading{9 \quad What the checks establish}
+
+The accompanying \href{https://github.com/kasper0406/math/tree/main/preprints/Growing-shortest-path-forests-in-rounds-December-15-2026}{source and replay instructions} use eight Lean modules.
+\begin{itemize}
+\item \proofref{CycleBase} supplies the graph type. \proofref{MergePlan} proves exactness by stage and the one-trial result from (1).
+\item \proofref{RoundForest} checks propagation of the quietness and parent invariants under the stated round summaries. It derives (1) when the list is empty.
+\item \proofref{RoundCost} checks halving given two distinct representatives per new listed root, the binomial excess recurrence, and cutoff accounting for forests with the stated deletion charges.
+\item \proofref{WaveWords} and \proofref{Trace} check decoding and the ternary comparison bound. Locally renumber each position's allowed rounds from 1 to $a$ and its letters from 0 to $a-1$. The record predicate then means the same first-eligibility condition.
+\item \proofref{RoundScan} checks the selective scan against the full DAG equations, uniqueness given a topological rank, and the next-list rule.
+\item \proofref{WaveWork} checks the adaptive counting inequality given the early records and the late work charge.
+\end{itemize}
+
+The graph-to-trace construction, preservation of the specified summaries by the algorithms, the binomial-heap representation, the work bounds on the machine, and the randomized corollary are written proofs. The Lean files do not run the implementation.
+
+The tests compare against a separate Dijkstra implementation on 12,288 small directed cases and 3,200 mixed cases. They also check prescribed eligibility rounds at bounded degree for both orientations. The largest default-cutoff example uses 135,167 vertices. Larger values of $k$ use a forced final cutoff of zero to test deeper schedules without a doubly exponential graph. A 21,043-vertex example checks all eight stopping choices on one graph per orientation. Another 2,000 tests check all selective passes against full scans. These experiments check finite instances only.
+
+\heading{Context and limitations}
+
+\href{https://arxiv.org/abs/2011.11772}{Sandlund and Zhang} already give the $k\log(n/k)$ scale for bulk heap operations. Our calculation uses threshold traversal with postponed linking and a decreasing number of active components. \href{https://arxiv.org/abs/1903.12085}{Kainer and Tr\"aff} study parallel tests for finalizing distances. Here provisional values can remain wrong. For earlier topological label correction see \href{https://doi.org/10.1016/0893-9659(93)90022-F}{Goldberg and Radzik}. For general inputs compare \href{https://arxiv.org/abs/2611.26453}{Grishin and Zabokritskiy} on directed graphs and \href{https://hexagonmath.org/2612.00310v1}{Liu} on undirected graphs. We make no priority claim.
+
+Theorem 2 limits a particular intermediate computation. Determining only final parents might avoid the cost entirely. Even a linear trial would leave the separate problem of many successive misleading offers, measured here by $H$.
+\end{document}
