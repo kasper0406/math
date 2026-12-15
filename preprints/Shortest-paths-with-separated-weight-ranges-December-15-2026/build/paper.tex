@@ -1,0 +1,422 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=0.98in,headheight=14pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,xcolor,microtype,fancyhdr}
+\definecolor{ink}{RGB}{19,65,99}
+\usepackage[colorlinks=true,linkcolor=ink,urlcolor=ink,citecolor=ink,
+pdftitle={Shortest paths with separated weight ranges},
+pdfauthor={AI-assisted research note}]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Shortest paths with separated weight ranges}
+\fancyhead[R]{\small\color{ink}15 December 2026}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.2pt}
+\newcommand{\heading}[1]{\par\medskip\noindent{\color{ink}\large\bfseries #1}\par\smallskip}
+\newcommand{\proofref}[1]{\href{https://github.com/kasper0406/math/blob/main/preprints/Shortest-paths-with-separated-weight-ranges-December-15-2026/lean/#1.lean}{\texttt{#1}}}
+\newcommand{\Pset}{\mathcal P}
+\setlength{\parskip}{5pt}
+\linespread{1.055}
+\setlength{\parindent}{0pt}
+\raggedbottom
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\small\color{ink}\textsc{Research note \quad / \quad 15 December 2026 \quad / \quad Version 1}}\\[13pt]
+{\LARGE\bfseries Shortest paths with separated weight ranges}\\[7pt]
+{\large Exact distances from unsorted starting costs}
+\end{center}
+
+Suppose roads take between one and two minutes, while ferries take
+between $X$ and $2X$ minutes. All travel times can be different. The
+road network can have many entrances with unrelated arrival times.
+How can we propagate all those arrivals without sorting them, or
+paying for the gap between the two time scales?
+
+\heading{1 \quad Results}
+Use the comparison--addition model with array access on integer indices.
+The graph has $n$ vertices and $m$ edges or arcs. Return distances by
+vertex. A seed at $x$ gives a nonnegative initial cost $c(x)$, possibly
+infinite. We minimize $c(x)$ plus the length of a walk from $x$.
+One zero seed and no others give the ordinary single-source problem.
+Write $h$ for the least number of intervals $[b,2b]$, $b>0$, covering
+the positive edge lengths. There is no bound on gaps, the number of
+distinct lengths, or the seed costs.
+
+\textbf{Theorem 1 (undirected).} For nonnegative lengths and arbitrary seeds,
+a deterministic algorithm takes
+\[
+ O\bigl(n(1+h)+m\log(2+h)\bigr)
+\]
+worst-case time. For fixed $h$ this is linear. No interval information
+is required. Zero edges can be contracted by graph search, taking
+minimum seeds and keeping parallel edges. Expand answers back afterward.
+
+\textbf{Theorem 2 (directed).} For positive lengths and a single source,
+two ranges suffice for deterministic linear time if the arcs internal to
+each strongly connected component (SCC) of the light graph have equal
+in- and out-degree at each vertex. Take all arcs of length at most twice
+the minimum as light. All heavier arcs and all arcs between light SCCs
+are unrestricted in direction. In particular the entire light graph
+can be acyclic. Section 5 gives a more general statement for $h$ ranges.
+
+\textbf{Theorem 3 (reduction).} For positive lengths, linear time for
+single-source directed distances in two ranges, with no restriction
+on the light graph, is equivalent to linear time for arbitrary seeds
+on strongly connected directed graphs with lengths in a single range.
+Both reductions preserve deterministic worst-case linear time and
+use only addition and comparison on costs.
+
+Theorem 3 leaves a concrete open case. All three results allow repeated
+weights and ties. No general superlinear lower bound follows.
+
+\newpage
+\heading{2 \quad Scales and calls}
+
+If there are no positive edges after contraction, return the seeds.
+Test for two ranges in a constant number of scans. For minimum $a$, take everything up
+to $2a$, then repeat on the remainder. Any interval containing $a$
+ends at or below $2a$. Thus if a two-interval cover exists the test
+succeeds. The second anchor $p$, if present, satisfies $p>2a$.
+
+In general maintain a sorted list of anchors. Insert a length only if
+its ratio to every anchor exceeds two in one direction. Checking the
+two neighbors suffices. No interval $[b,2b]$ contains two anchors, so
+their count $q$ is at most $h$. In a second pass assign $w$ to the
+largest anchor $a\le 2w$. Some valid anchor existed at insertion, so
+\[
+ a/2\le w\le 2a,\qquad 2a_i<a_{i+1},\qquad a_1<\cdots<a_q .
+\]
+The two-range test uses its own assignment with these same guarantees.
+Binary searches cost $O(m\log(2+h))$. Array insertions cost $O(q^2)$
+for $q\le n$. If the list would exceed $n$, switch to Fibonacci-heap
+Dijkstra initialized at the seeds. The work so far and the fallback
+fit Theorem 1 since then $h>n$.
+
+\textbf{Prefix graphs.} At level $i$ keep arcs assigned to indices at
+most $i$. Use a closed walk visiting each vertex of each undirected
+component. Repetitions are allowed. A singleton may have one position
+and a free stay. A doubled spanning tree gives at most $2n$ positions
+in total per level. Construct the next forest by searching the union of
+the previous forest and the next group. This costs $O(m+nq)$ overall.
+Store the group-$i$ adjacency lists separately for relaxations.
+
+\textbf{Clocks.} Compare four times a cost with a time endpoint. Write
+$d(v)$ for the true cost and $D(v)=4d(v)$. A group-$i$ step at scale
+$a=a_i$ advances time by at least $2a$ and at most $8a$. Every step of
+the level walk costs at most $8a$ in time. Keep actual labels unscaled.
+
+\textbf{Calls.} At the root process each component with a seed once.
+Below it, a call concerns one component and one parent interval $[A,B)$
+of width between $p$ and $2p$, where $p=a_{i+1}$. On entry each still
+unsettled vertex in the component has $D\ge A$. The seed list contains
+upper offers $c\ge d(v)$ with $4c\in[A,B)$ to unsettled vertices.
+For each unsettled $v$ with $D(v)<B$ there is a tight walk of unsettled
+vertices from an exact entry to $v$ using only prefix arcs. Tight means
+that each step realizes equality in the distance triangle inequality.
+This holds initially by following a shortest walk, with no upper cutoff.
+Ignore components without an entry.
+
+\newpage
+\heading{3 \quad Assigning unsorted arrivals to time intervals}
+
+Let $M$ be four times the least offered cost, and $L$ the number of
+positions on this call's walk. The tight-walk invariant implies that
+no unresolved time is below $M$. From the minimum entry the closed
+walk reaches every vertex, so all true times are at most $M+8aL$.
+Already settled vertices can be used in such an upper bound.
+
+\textbf{Endpoints.} Start at $x=M$. If there is no cutoff, or if
+$x+3a\le B$, append $x+2a$ and advance to it. Otherwise append $x+a$
+only if $x+2a<B$, then append $B$ and finish. Stop in any case after
+$4L+2$ full steps. An early stop strictly exceeds every true time.
+If initially $B<M+a$, regard the first interval as starting at $B-a$.
+This lies at or above $A$ because $B-A\ge p$. Only right endpoints
+are needed by the algorithm. All widths are in $[a,2a]$. The adjustment
+uses no subtraction on the machine. Left padding and skipping a gap
+at the start both preserve nesting.
+
+\textbf{Blocks.} Give every vertex a representative position on its
+walk. Before the search, cut the linear order of the walk into blocks of
+\[
+ K=\min\{L,\lceil p/a\rceil\}
+\]
+positions, merging any short tail into the block before it. At a root
+take $K=L$. Compute $K$ by repeated addition up to $L$ steps. The number
+of new intervals is at most $6K$, by either the step cap or the parent
+width bound. Each block contains at least $K$ and fewer than $2K$
+positions. Activate only blocks containing representatives of entrants.
+
+\textbf{Sweep.} Traverse each active block in forward order. At its
+first representative with an offer, take that cost as the running bound.
+Afterward increase the bound by $2a$ per position and take its minimum
+with each subsequent representative's offer. Use the resulting value
+to schedule that entrant. A propagated bound need not be an actual path
+cost. It dominates the optimum by the triangle inequality and leaves
+every exact entry exact. Ignore values beyond the last interval, since
+a truncated horizon cannot discard a tight entry.
+
+Keep a pointer in the interval array, starting at its beginning for
+each block. Move forward or backward by comparison, allowing one position
+past the end. The first placement costs $O(K)$. Over $r$ forward walk
+steps the next adjusted offer can rise by at most $8ar$ in time. The
+pointer therefore advances at most $8r+1$ places. Total retreat cannot
+exceed total advance. Thus constructing the array and placing all initial
+offers takes linear work in the positions scanned, even when offers
+decrease abruptly.
+
+\newpage
+\heading{4 \quad Propagation and exactness}
+
+Use half-open intervals throughout. Finish each interval before starting
+the next one. After discarding offers for already settled heads, take the
+least remaining offer per head. The following actions apply within
+$[X,Y)$ at level $i$.
+
+\begin{enumerate}
+\item At the bottom settle these heads at their offers. Otherwise group
+the offers by child component and recursively process the children with
+these entries and cutoff $Y$.
+\item Collect the newly settled vertices and the offers returned by the
+children. Scan all group-$i$ arcs out of the new vertices, forming offers
+from their settled labels. Ignore heads already settled.
+\item Place each such offer in its later interval or save it for return
+to the parent. For the latter keep a minimum per head, discarding heads
+that settle before the call ends.
+\end{enumerate}
+
+\textbf{Induction.} A call must settle exactly the previously unsettled
+vertices below its cutoff, at their true costs. For each arc of its
+prefix from a new settlement to a head still unsettled at the end,
+it must return an upper offer at most the cost via that arc.
+The root has no such exits. Induct on the level, and within a call
+on the intervals processed.
+
+Consider a tight witness to a vertex whose time is in $[X,Y)$. The
+first vertex of that witness in this interval is either an exact entry
+or the head of a tight arc from an earlier interval. In the first case
+the sweep preserves the entry. In the second, the earlier interval
+scanned that arc if in group $i$, and otherwise a child returned an
+offer no worse. Such an offer must be exact. It could not have been
+discarded while the head remained unsettled. All subsequent arcs on
+this part of the witness have time length strictly below $2a$, hence
+belong to lower levels. This proves the child entry invariant. At the
+bottom no such arc exists. Every surviving offer in the interval has
+true time at most its offered time and at least $X$, so its head settles
+and the minimum at a bottom head is exact. This also handles empty
+intervals. Section 5 treats directed transfers between children.
+
+For a head still unsettled after the interval, every outgoing or returned
+offer now being placed has time in $[Y,Y+8a)$. The lower bound follows
+from settlement, the upper bound from a tail before $Y$ and the prefix
+length bound. A constant number of forward comparisons suffices. Each
+offer saved for return is a direct crossing offer or a minimum of such
+offers. If the head is still unsettled at the call's end, the covering
+offer could never have been placed inside that call, since it would have
+settled the head there. This proves the exit invariant. The cap in
+Section 3 leaves no reachable unsettled vertex in a truncated call.
+
+\newpage
+\heading{5 \quad What changes with directions?}
+
+\textbf{Single source.} Use one root on the entire graph, even if it is
+disconnected. It needs no walk for placement because it has just one
+entry. Use $L=n$ for its step cap. Every reachable vertex has a simple
+shortest path of fewer than $n$ arcs. The root therefore handles every
+reachable vertex. Unreachable vertices keep infinity. This permits an
+arbitrary heaviest group.
+
+\textbf{Proper prefixes.} The same proof works with a directed closed
+walk through each weak component of each proper prefix, visiting every
+vertex by prefix arcs. One sufficient condition is balance of the prefix
+at each vertex. Euler tours then suffice. For the lightest group we
+can weaken this condition further, requiring such walks only inside
+individual SCCs. Use the following procedure in each level-two interval
+$[A,B)$, with lower anchor $a$ and parent anchor $p>2a$.
+
+\textbf{Find the region.} From all pending heads in the interval, run
+unweighted breadth-first search on the light arcs, skipping settled
+vertices, through depth $\lceil p/a\rceil$. Stop expansion when the
+depth times $a$ reaches $p$, accumulating this product by addition as
+vertices are discovered. Call the reached region $U$. Every relevant
+tight suffix in the interval has fewer than $p/a$ hops, since a step
+costs at least $2a$ and $B-A\le 2p$. Consequently $U$ contains the
+entire suffix. Conversely every vertex reached satisfies
+\[
+ A\le D(v)< B+8a\lceil p/a\rceil\le B+12p .
+\]
+For the lower bound use the guard on unsettled vertices. For the upper
+bound use the path from an entrant and $2a<p$. For a fixed $v$ the
+possible ends $B$ lie in $(D(v)-12p,D(v)+2p]$. Their separation is
+at least $p$ by nesting. Thus each vertex is reached at most 14 times,
+even if it survives some searches. A breadth-first search costs linear
+time in the reached vertices and their outgoing light arcs.
+
+\textbf{Process the region.} Compute light SCC labels just once globally.
+In the region create one node per represented label and retain the
+arcs between different labels with both endpoints in $U$. This graph is
+acyclic. Use its topological order, with parallel arcs allowed. For each
+label that has entries, use the usual bottom call on its original SCC
+and its original walk. From each new settlement relax outgoing light
+arcs to other SCCs too. Send offers before $B$ to the corresponding
+later labels and save the others for normal scheduling after $B$.
+Indeed every unsettled head offered a cost before $B$ must itself have
+$D<B$, hence is represented in $U$ by a tight suffix. Along that
+suffix, all changes of SCC go forward in the chosen order. Induction
+on this order therefore supplies the entries required by Section 4.
+A call can scan positions outside $U$ on its walk. We charge these
+visits separately below.
+
+\newpage
+\heading{6 \quad Why the total work is linear for fixed $h$}
+
+Fix a nonroot component with a closed walk of length $L$, at scale
+$a$ and parent scale $p$. All calls for this component have disjoint
+parent intervals by nesting. If it is ever entered, all positions have
+finite time. Let $D_j$ be the true time at position $j$, with cyclic
+indices. Each forward rise is at most $8a$. The sum of signed changes
+vanishes on a closed walk, so
+\[
+ \sum_j |D_{j+1}-D_j|=2\sum_j \max(0,D_{j+1}-D_j)\le16aL .
+\]
+There is no bound required on the size of one downward jump.
+
+\textbf{Repeated scans.} For a block of $\ell$ positions let $R$ be its
+maximum time minus its minimum. Each scan has an entrant whose true time
+is in the call's parent interval. Of $k$ disjoint such intervals the
+middle $k-2$ fit between the first and last witnessed times. Therefore
+$k\le2+R/p$. Since $\ell<2K$ and $p>2a$, we have $\ell a\le3p$. Thus
+\[
+ \sum_{\text{blocks}}\ell k
+ \le 2L+\frac{3}{a}\sum_{\text{blocks}} R
+ \le 2L+\frac{3}{a}\cdot16aL=50L .
+\]
+The ranges sum to at most total variation by using only steps within
+each linear block. A root scans at most $L$ positions.
+
+\textbf{Offers.} An entry head settles in the call that admitted it.
+Each vertex thus participates in at most one entry list and one
+settlement list per level. Each arc is relaxed at its own level once
+at most. A head leaving a call as an exit at its parent endpoint $B$
+satisfies $B\le D(v)<B+8a$. The endpoints are spaced by at least $p$,
+so there are at most five such returns per head per level. Offers
+initially saved for return but later dropped are covered by their
+creation costs. Every processed list item is an entry, an arc offer,
+a child return, or a new settlement. Empty intervals are paid for
+in the block sweep.
+
+Use dense vertex, component and block identifiers. Maintain scratch
+arrays per level and clear only touched entries, with lists for each
+active key. Each cross-component transfer goes to a later list or
+becomes a scheduled offer. A single level needs no simultaneous
+workspaces for different calls. Thus, writing $W$ for all walk positions
+including any single-source root array, the work after preprocessing is
+$O(m+n(1+q)+W)$ and space is of that order. This proves Theorem 1.
+For balanced directed prefixes, including the bottom SCC variant, the
+preprocessing and walk lengths are $O((m+n)(1+q))$ by rebuilding
+Euler tours per level. This proves Theorem 2 and gives linear time for
+each fixed number of ranges under the prefix conditions.
+
+\newpage
+\heading{7 \quad A smaller directed target}
+
+\textbf{Proof of Theorem 3.} Assume first a linear-time algorithm for arbitrary
+nonnegative seeds on a single-range strongly connected digraph. It
+extends to arbitrary single-range digraphs by processing all SCCs in
+topological order. Incorporate incoming offers as seeds, skip components
+without finite seeds, and scan the cross arcs after each call.
+Each internal arc and vertex belongs to just one instance.
+
+Now take a two-range single-source instance. Use the two-range grouping
+of Section 2. A single range with one source is immediate from the
+root schedule. In the two-range case, use Section 5 to find $U$ in
+each heavy interval. On the light graph \emph{induced by $U$}, run
+the assumed seeded algorithm with the pending offers. Keep only the
+answers strictly before the cutoff in scaled time. All answers are upper
+bounds because the seeds are upper bounds. Every true answer needed
+in the interval has its full tight suffix in $U$, so precisely those
+answers are recovered. Scan light arcs from the new settlements for
+exits to unsettled heads and heavy arcs as usual. The 14-search bound
+makes the sum of all instance sizes linear. This direction needs no
+closed walks.
+
+Conversely, given a one-range seeded instance, let $H$ exceed the sum
+of finite seeds and twice the maximum arc length, for example use the
+sum of seeds plus three times the maximum positive length. Edgeless
+instances are trivial. Add a new source with arcs of cost $H+c(x)$
+to the finite seeds. These costs belong to $[H,2H]$. All finite
+answers shift by exactly $H$. Recover the original costs without
+subtraction. Start a traversal at the seeds whose new distances equal
+their incoming source costs. Label them with $c(x)$ and follow arcs
+that are tight for the shifted distances, adding the original length
+to the restored tail cost. Every reachable vertex has a tight path
+from a starting seed. Every restored value plus $H$ equals its shifted
+distance. One traversal suffices. \hfill$\square$
+
+\textbf{An obstruction to the walk approach.} Put a directed chain of
+$r$ unit arcs from $x$ to $y$, and $r$ disjoint two-arc returns
+$y\to z_j\to x$, all unit. This sparse graph is strongly connected.
+A closed walk visiting every $z_j$ must traverse the chain at least
+$r$ times, hence has length at least $r^2$. The example is easy for
+ordinary single-source BFS. It rules out a universal linear bound on
+explicit spanning walks. It gives no lower bound for all algorithms.
+
+\textbf{An obstruction for many ranges.} Even a star can have $m$ arcs
+with lengths independently chosen from $h$ fixed values $8^j$. A table
+assigning every arc to its one possible named range has $h^m$ possible
+outputs and needs $\Omega(m\log h)$ ternary comparisons in the worst
+case. The distances from the center are just the inputs. A general
+solver need not construct such a table.
+
+\newpage
+\heading{8 \quad Prior work and verification boundary}
+
+\href{https://web.eecs.umich.edu/~pettie/papers/undsp.pdf}{Pettie and
+Ramachandran (2005)} develop component hierarchies for real-weighted
+undirected shortest paths. Section 6 discusses hierarchy construction
+lower bounds with a spread parameter. Our analysis charges visits to
+the variation along walks and depends on the number of occupied ranges.
+The star argument in Section 7 is only about a specified intermediate
+output.
+
+\href{https://www.cse.psu.edu/~kxm85/papers/kSSSP-JDA09.pdf}{Orlin,
+Madduri, Subramani and Williamson (2009)} treat few distinct positive
+lengths. See also Corollary 5.3 of
+\href{https://arxiv.org/abs/1102.4842}{Koutis, Miller and Peng (2011)}
+on Dijkstra with few distinct values. Distinct values can number $m$
+even for one range. The construction here also allows unrelated initial
+costs. A global distance ordering would in general sort those costs.
+
+For unrestricted inputs,
+\href{https://hexagonmath.org/2612.00310v1}{Liu (2026)} reports
+$O(m+n\log^{(4)} n)$ deterministic time for undirected graphs.
+\href{https://arxiv.org/abs/2611.26453}{Grishin and Zabokritskiy (2026)}
+study directed graphs. The present results do not settle either general
+linear-time question. These comparisons describe a literature search,
+with no claim of priority or independent verification of those papers.
+
+\textbf{Lean.} The included files have 26 audited axiom reports.
+\proofref{WindowBase} checks tight walks, reducing offers, narrowing
+the graph and the bottom rule. \proofref{WindowCut} checks both
+chronological and one-way spatial transfers. \proofref{WindowExecution}
+proves correctness by induction on a semantic recursion.
+\proofref{WindowPaths} connects it to minimum costs among actual walks
+on the reachable part, assuming minima exist and an initial upper
+horizon. One can choose this horizon in the proof above all finite
+seeds, true distances and the root cap. \proofref{WindowVariation}
+checks the cyclic variation, return counts and the $50L$ estimate
+given interval and block witnesses. \proofref{WindowZone} checks
+the hop bounds, the count of searches and the common shift identity.
+
+The recursion requires evidence of the guard and horizon for a sweep,
+valid upper bounds, delivery of the requisite offers and an order
+respecting the live arcs. The proofs above provide the connection to
+the algorithm. The program, existence of semantic traces, concrete
+tour construction, data structures and overall RAM running time
+are outside Lean. The accompanying Python code uses dictionaries for
+convenience and tests against an independent Bellman--Ford computation.
+Its timings would not certify the RAM bound.
+
+\textbf{Status.} AI-assisted research note. No external peer review.
+The repository includes the solver, tests, proof sources and isolated
+replay instructions.
+\end{document}
