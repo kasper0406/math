@@ -1,0 +1,355 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=0.98in,headheight=14pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,xcolor,microtype,fancyhdr}
+\definecolor{ink}{RGB}{19,65,99}
+\usepackage[colorlinks=true,linkcolor=ink,urlcolor=ink,citecolor=ink,
+pdftitle={Directed shortest paths with two weight ranges},
+pdfauthor={AI-assisted research note}]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Directed shortest paths with two weight ranges}
+\fancyhead[R]{\small\color{ink}15 December 2026}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.2pt}
+\newcommand{\heading}[1]{\par\medskip\noindent{\color{ink}\large\bfseries #1}\par\smallskip}
+\newcommand{\proofref}[1]{\href{https://github.com/kasper0406/math/blob/main/preprints/Directed-shortest-paths-with-two-weight-ranges-December-15-2026/lean/#1.lean}{\texttt{#1}}}
+\newcommand{\Pset}{\mathcal P}
+\setlength{\parskip}{5pt}
+\linespread{1.055}
+\setlength{\parindent}{0pt}
+\raggedbottom
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\small\color{ink}\textsc{Research note \quad / \quad 15 December 2026 \quad / \quad Version 1}}\\[13pt]
+{\LARGE\bfseries Directed shortest paths with two weight ranges}\\[7pt]
+{\large A deterministic algorithm for arbitrary starting costs on one range}
+\end{center}
+
+Suppose the length of every arc lies in $[1,2]$ or in $[X,2X]$.
+The ratio between the ranges can be arbitrarily large, all arc
+lengths can be different and every arc can be one-way. We give an
+algorithm whose time bound depends on the number of vertices and arcs
+alone. Its main step solves a graph with a single weight range but an
+unrelated initial cost at each vertex.
+
+\heading{1 \quad Statements}
+
+Let $n\ge1$ and $m$ count vertices and arcs. Use comparison and addition
+on real costs and ordinary word operations on integer indices and
+counters. Output exact distances indexed by vertex. With nonnegative
+starting costs $c(x)$, possibly infinite, the answer at $v$ is
+\[
+ d(v)=\min_x\{c(x)+\operatorname{dist}(x,v)\}.
+\]
+An empty minimum is infinity. Define $T_0=1$, $T_{j+1}=2^{T_j}$ and
+$\log^* n=\min\{j:n\le T_j\}$.
+
+\textbf{Theorem.} There are deterministic worst-case algorithms taking
+\[
+ \boxed{\quad O\big((m+n)\,4^{\log^* n}\big)\quad}
+\]
+time for each of the following directed problems.
+\begin{enumerate}
+\item Arbitrary starting costs, with arc lengths in $[a,2a]$ for
+some $a>0$.
+\item One source, with positive arc lengths covered by two intervals
+of the form $[a,2a]$. The intervals need not be supplied.
+\end{enumerate}
+
+The factor is unbounded, although $4^{\log^* n}=o(\log^{(j)} n)$
+for every fixed positive number $j$ of iterated logarithms.
+Section 7 gives a family on which this particular implementation takes
+superlinear time. The theorem leaves open linear time for these cases
+and does not cover arbitrary positive lengths.
+
+\textbf{Idea.} Stop a path-based search whenever it would merge enough
+vertices around a directed cycle. This leaves small components in
+topological order. Solve those first. On the marked cycles place only
+coarse arrival times. Finer time resolution is needed only inside
+smaller recursive problems.
+
+\newpage
+\heading{2 \quad Recursive problem and partition}
+
+In the one-range case take $a$ to be the least length if arcs exist.
+An edgeless graph just returns its starts. A capped call has a strict
+cutoff $B$ and a positive integer span $L$. Return exactly the finite
+answers below $B$. Ignore starts at or above $B$. With $A$ the least
+remaining start, require $B\le A+La$. If no start survives, return
+no records.
+
+Process strongly connected components (SCCs) in topological order,
+adding offers from processed tails to starts at later heads. This is
+valid since a walk cannot leave an SCC and return. For an SCC with
+$s$ vertices reset $A$ to its own minimum start and trim the cutoff
+to at most $A+2sa$. From the minimum a simple path to any vertex
+costs at most $2(s-1)a$. Thus we can also replace $L$ by
+$\min(L,2s)$. Initiate the algorithm this way without an external
+cutoff. In any recursive use, resetting the minimum upwards only
+shortens the remaining interval.
+
+When $L\le16$, initialize at the starts and scan all arcs $L-1$ times,
+discarding offers at or above the cutoff. Every qualifying walk has
+fewer than $L$ arcs. Otherwise set $k=\lceil\log_2 L\rceil$.
+
+\textbf{Partition lemma.} In linear time split a digraph into marked
+sets and residual blocks. Each marked set has at least $k$ vertices and
+consists of a cyclic sequence of disjoint strongly connected blocks of
+size less than $k$, with an arc from each block to the next, including
+the wrap. Residual blocks are strongly connected, have size less than
+$k$, and admit a topological ordering after the marked sets are removed.
+
+\textbf{Proof.} Maintain a stack of disjoint strongly connected blocks
+of size below $k$, with a forward arc between consecutive blocks.
+Start from an unseen vertex when the stack is empty. Scan an unexamined
+arc from the top block. Push a singleton at a new head. Ignore a head
+already removed or in the top block. An arc into an earlier active
+block closes the suffix into a cycle. If its total size is below $k$,
+merge it. Otherwise output that cycle of blocks as a marked set and
+remove it from the search. If the top block has exhausted its arcs,
+pop it as residual.
+
+The active arcs examined so far go within blocks or forward along
+the stack. Suffix merging or removal preserves this invariant. Thus
+each residual pop has outgoing arcs only to itself and removed vertices.
+Reverse residual pop order works. Use a stack of vertex indices, a
+stack of block boundaries and a stack of unfinished scans. To find the
+start of a suffix, pop boundaries above the head's active index.
+Each boundary is pushed once. Only output vertices are enumerated
+upon removal. This is a threshold modification of
+\href{https://doi.org/10.1016/S0020-0190(00)00051-X}{Gabow's path-based search}.
+\hfill$\square$
+
+\newpage
+\heading{3 \quad Stopping at the first marked vertex}
+
+Let $H$ be the union of the marked sets. Compute $f(v)$, the capped
+optimum when arcs \emph{leaving} $H$ are disabled. Keep starts in $H$.
+Process the residual blocks in their topological order. Solve each
+internally with its current starts, then scan its outgoing arcs to
+other blocks and to $H$. This is an exact solve with the disabled arcs.
+Each recursive residual block of size $s$ has span at most $2s<2k$.
+
+For the second calculation it suffices to assign each $v\in H$ with
+$f(v)<B$ an offer $q(v)$ satisfying
+\[
+ d(v)\le q(v)\le f(v).
+\]
+Here and below $d$ is the optimum of the current original call before
+disabling any arcs. Give no starts to other vertices. Compute the capped
+optimum $g$ with these new starts on the entire current graph. Return
+$\min(f,g)$ pointwise.
+
+\textbf{Why the answer is exact.} Neither calculation can give a value
+below $d$, even if the numerical $q$ is only an upper bound. On a
+qualifying shortest walk either no marked vertex is left, or its prefix
+to the first marked vertex $x$ is allowed in the first calculation.
+Then $q(x)$ is at most that prefix cost. The suffix is available to
+the second calculation. Thus some calculation supplies the optimum.
+If $H$ is empty or no finite marked offer exists, just return $f$.
+
+\textbf{Why we need cycles.} The upper bound on arc lengths controls
+increases of a propagated label in the forward direction. A single
+directed path can also contain arbitrarily many large decreases. Starting
+at its first vertex and moving a pointer backward after each decrease
+can be expensive. A cycle lets us start at its least offer instead.
+No pointer ever needs to go below that initial position.
+
+\textbf{The cost of an entire tour.} A different difficulty would arise
+if we first demanded a short closed walk visiting every vertex. Take
+a directed chain of $r$ unit arcs from $x$ to $y$ and $r$ separate
+two-arc returns $y\to z_i\to x$. A spanning closed walk must traverse
+the entire chain at least $r$ times. The partition lemma can mark a
+cycle through one return and leave all other return vertices as
+singletons. The proof never requires a spanning walk in the input.
+
+\newpage
+\heading{4 \quad Placing the offers in linear work}
+
+Split $[A,B)$ into half-open intervals of width $b=ka$, shortening
+the last one if necessary. Build right endpoints by repeated addition.
+There are at most $\lceil L/k\rceil$ intervals. Here $L\le2s$ for
+the current SCC. All operations on real lengths below use addition
+and comparison. Products by small integral counts describe repeated
+addition. No division of lengths or access to their bits is needed.
+
+For a marked set let $C_i$ be its cyclically ordered blocks, of sizes
+$t_i<k$, and let $m_i$ be the least $f$ on $C_i$, with the usual
+infinity convention. Skip the set if there are no finite values.
+Rotate the order so that $m_1$ is least in the whole set. Carry the
+following bound once around the cycle.
+\[
+ r_1=m_1,\quad
+ p_i=r_i+2at_i,\quad
+ q(v)=\min(f(v),p_i)\quad(v\in C_i,\ f(v)<B),\qquad
+ r_{i+1}=\min(m_{i+1},p_i).
+\]
+The last update is unnecessary. For each $i$, some vertex of $C_i$
+has an original walk costing at most $r_i$. This holds initially by
+attainment. From that vertex any vertex of the block takes at most
+$t_i-1$ steps and the entry of the next block takes at most $t_i$
+steps. Thus $p_i$ suffices for both. The induction and the bounds of
+Section 3 follow.
+
+\textbf{One binary search per marked set.} Locate $r_1$ by binary
+search in the interval array. This costs $O(\log L)=O(k)$, covered by
+the size of that set. To place successive $r_i$ keep a movable pointer.
+For values beyond the cutoff, clip the pointer at the last interval.
+This convention includes values beyond a shortened final interval.
+Each increase of $r_i$ is below $2ka$, so the pointer advances at most
+two places at a time. Since all $r_i\ge m_1$, total retreat is at most
+total advance. The sum of both is at most four times the number of blocks.
+
+For a finite offer in a block we have $r_i\le q(v)\le p_i<r_i+2ka$.
+Locate it with at most two additional forward moves from the block
+pointer, leaving that pointer in place. Computing the $p_i$ by additions
+costs $O(\sum_i t_i)$ in each marked set. This proves linear work for
+all placements. The familiar need to sort arbitrary initial keys has
+been avoided by assigning only a coarse interval at this stage.
+
+\newpage
+\heading{5 \quad Solving the second problem in time intervals}
+
+Now compute $g$ on the whole graph. In particular residual vertices
+are available again. Distances $g$ refer only to the new starts $q$.
+Use fresh settlement flags. Process the intervals from Section 4 in
+order. We use $g$ also for the uncapped values when bounding visits.
+
+At the start of $[X,Y)$ discard offers at settled vertices and keep
+the minimum per remaining head in the interval. From those heads
+use unweighted breadth-first search in the unsettled subgraph through
+$k-1$ hops. Let $U$ be the reached set. Solve on the graph induced
+by $U$, using the pending minima as starts, cutoff $Y$ and span $k$.
+Settle all answers returned. Scan arcs from those new settlements to
+still unsettled heads. Place each resulting offer below $B$ in the
+next interval. An empty set of pending heads costs constant work plus
+the cost of discards.
+
+\textbf{Correctness.} Inductively exactly the vertices with $g<X$ have
+settled and their costs are exact. No offer or subproblem can give a
+cost below $g$. Consider a shortest walk with answer in $[X,Y)$.
+Its first vertex in this interval is either a start or reached by a
+tight arc from an earlier settlement. Thus it has an exact pending
+offer. The suffix stays unsettled and has fewer than $k$ arcs, since
+each costs at least $a$ and $Y-X\le ka$. The entire suffix lies in $U$.
+This proves exact settlement below $Y$. The first interval has the
+required lower bound because every $q$ is at least $A$.
+
+For a new settlement, an offer at an unsettled head is at least $Y$
+and strictly less than $Y+2a$. As $k\ge2$, if below the overall cutoff
+it belongs to the next interval. This verifies the scheduling rule,
+including when the last interval is short. This induction uses only
+correctness of smaller spans. Both $k$ and $2(k-1)$ are below $L$
+when $L>16$.
+
+\textbf{Size of the regions.} Every reached vertex satisfies
+\[
+ X\le g(v)<Y+2(k-1)a<X+3ka .
+\]
+Indeed there is a path of at most $k-1$ arcs from a pending offer
+below $Y$, and already settled vertices are excluded. Consecutive left
+endpoints are separated by $ka$. Each vertex can be reached in at most
+three searches. Charge each scanned outgoing arc to its tail. This
+also bounds induced graph construction, the SCC computations and
+the sum of the sizes of all recursive interval inputs by a constant
+times the current input size.
+
+\newpage
+\heading{6 \quad Work, depth and the second range}
+
+Give a call mass equal to its vertex count plus its arc count. Treat a
+call on several SCCs as separate calls, one per SCC, with the linear
+cost of splitting and cross arcs charged to the parent or to the
+initial input. Residual children have total mass at most the parent
+mass. Interval children have total mass at most three times it. All
+other work per parent is linear. Lists grouped by vertex or block use
+scratch arrays indexed by dense names. Clear only touched indices.
+The array of endpoints has length at most $L\le2s$. Initializing it
+does not depend on the actual magnitude of a real weight.
+
+\textbf{Recursion.} The maximum child span is $2\lceil\log_2 L\rceil$
+or less. If $L\le16T_{j+1}$, this is at most
+$2(4+T_j)\le16T_j$. Initially $L\le2n$. Hence the recursion has at
+most $\log^* n$ branching levels. Per unit of root mass the sum of
+all charges is bounded by the geometric sum
+\[
+ 1+4+\cdots+4^{\log^* n}\le2\cdot4^{\log^* n}.
+\]
+This proves the first assertion. Standard sparse initialization of
+the scratch arrays can also be implemented with touched lists and
+separate arrays for the live calls. All counters and addresses have
+$O(\log(n+m+2))$ bits.
+
+\textbf{Two ranges.} Let $a$ be the least length. Take all lengths at
+most $2a$ as light. The remaining lengths, if any, lie in $[p,2p]$
+where $p$ is their minimum, since the range covering $a$ cannot
+contain any of them. Use a single-source schedule of intervals of
+width $p$, up to time $2np$. Every reachable shortest distance is
+below that horizon. No heavy arc fits within one interval.
+
+Use the same reasoning as in Section 5 with light arcs for the search
+and induced subproblem. Expand while hop depth times $a$ is below $p$,
+using repeated additions. Depth at most $\lceil p/a\rceil$ suffices.
+All needed tight suffixes are reached. Every reached vertex has
+distance in $[X,X+p+2a\lceil p/a\rceil)$, contained in $[X,X+4p)$.
+After settlement scan both kinds of arcs. Each outgoing offer can
+be located within two further intervals or discarded past the horizon.
+The sum of all one-range inputs is linear, and each has at most $n$
+vertices. This proves the second assertion. The supplied implementation
+reuses the narrower intervals from our
+\href{https://github.com/kasper0406/math/tree/main/preprints/Shortest-paths-with-separated-weight-ranges-December-15-2026}{earlier reduction}.
+Its constant bound on appearances suffices as well.
+
+\newpage
+\heading{7 \quad Limitations, prior work and certificates}
+
+\textbf{Why the current recursion is superlinear.} Take a bidirected
+unit star with center zero and every start zero. The first marked
+cycle of blocks contains the center, so the second calculation reaches
+the whole graph in its first interval. All vertices are in one SCC.
+The new instance still has a zero start at the center. This property
+suffices at every level because the center belongs to the next marked
+set, the first interval starts at zero and the search radius is at
+least one. The span goes from $2n$ to its ceiling logarithm and repeats
+down to 16. Thus this algorithm performs $\Omega(n\log^* n)$ work.
+In particular its overhead cannot be erased by bounding only the
+number of distinct inputs per level. The star itself has an easy
+linear solution. This example is specific to the stated algorithm
+without extra shortcuts.
+
+\textbf{Related results.}
+\href{https://doi.org/10.1016/S0020-0190(00)00051-X}{Gabow (2000)}
+supplies the path-based SCC method. The early removal rule in Section 2
+retains a cycle of small blocks when a threshold is reached.
+\href{https://www.cse.psu.edu/~kxm85/papers/kSSSP-JDA09.pdf}{Orlin et al.}
+and \href{https://arxiv.org/pdf/1102.4842#page=12}{Koutis, Miller and Peng}
+consider few distinct lengths. Two ranges may have $m$ distinct lengths.
+\href{https://arxiv.org/abs/2504.17033}{Duan et al.} use bounded
+multi-source subproblems for directed shortest paths. For general
+directed inputs see also
+\href{https://arxiv.org/abs/2611.26453}{Grishin and Zabokritskiy}
+and \href{https://arxiv.org/abs/2611.36521}{Hu and Song}.
+The present parameter restricts the weights, with no restriction
+on the support or directions. We make no priority claim.
+
+\textbf{Proof boundary.}
+\proofref{CycleBase} checks the first-visit argument.
+\proofref{CycleSchedule} verifies upper offers from walks and the
+clipped pointer accounting.
+\proofref{CycleCut} and \proofref{CycleRegion} check successive
+settlements, the hop bounds and the three-visit inequality.
+\proofref{CyclePass} handles bounded scans.
+\proofref{CycleTransfer} checks restart and topological composition.
+\proofref{CycleVerify} establishes capped exactness for every execution
+in the resulting semantics.
+\proofref{CycleTree} verifies the tower and work recurrence for charge
+forests satisfying the mass and span inequalities.
+
+Construction of the partition, production of the trace, queue and
+cutoff obligations, derivation of the concrete charge forest, the RAM
+analysis and the two-range reduction are paper proofs. The reference
+program uses dictionaries for convenience. Its tests against a
+separate comparison heap cannot certify a time bound. This AI-assisted
+note has had no external peer review.
+\end{document}
