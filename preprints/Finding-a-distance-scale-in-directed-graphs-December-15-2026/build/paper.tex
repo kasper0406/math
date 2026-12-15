@@ -1,0 +1,329 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=0.98in,headheight=14pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,xcolor,microtype,fancyhdr}
+\definecolor{ink}{RGB}{19,65,99}
+\usepackage[colorlinks=true,linkcolor=ink,urlcolor=ink,citecolor=ink,
+pdftitle={Finding a distance scale in directed graphs},
+pdfauthor={AI-assisted research note}]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Finding a distance scale in directed graphs}
+\fancyhead[R]{\small\color{ink}15 December 2026}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.2pt}
+\newcommand{\heading}[1]{\par\medskip\noindent{\color{ink}\large\bfseries #1}\par\smallskip}
+\newcommand{\proofref}[1]{\href{https://github.com/kasper0406/math/blob/main/preprints/Finding-a-distance-scale-in-directed-graphs-December-15-2026/lean/#1.lean}{\texttt{#1}}}
+\newcommand{\Pset}{\mathcal P}
+\setlength{\parskip}{5pt}
+\linespread{1.055}
+\setlength{\parindent}{0pt}
+\raggedbottom
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\small\color{ink}\textsc{Research note \quad / \quad 15 December 2026 \quad / \quad Version 1}}\\[13pt]
+{\LARGE\bfseries Finding a distance scale in directed graphs}\\[7pt]
+{\large Compressing the known arcs between successive cycle tests}
+\end{center}
+
+Suppose the errors in a prediction of shortest distances have spread
+at most a constant times the minimum cycle mean. Our
+\href{https://github.com/kasper0406/math/tree/main/preprints/Learning-distance-errors-in-shortest-paths-December-15-2026}{earlier reduction}
+uses an iterated-logarithm factor to find a suitable scale. We can
+confine this extra work to a parameter measuring the complexity of
+the very cheap arcs. The algorithm receives neither the scale nor
+the parameter. It also works with the constant prediction zero.
+
+\heading{1 \quad Result}
+
+Use a directed multigraph with $n\ge1$ vertices, $m$ arcs of nonnegative
+real length and arbitrary nonnegative starting costs, possibly absent.
+A single zero start gives single-source shortest paths. We output the
+minimum walk cost $d(v)$ at each vertex, including infinity for unreachable
+vertices. We use comparison and addition on costs, and ordinary integer
+operations on graph indices and counters. Write $M=m+n$.
+
+Contract the strongly connected components of zero arcs, retain the least
+start and one arbitrary representative per component, and discard loops.
+Distances agree throughout each component by free travel in both directions.
+In what follows use this contracted graph and its representative predictions
+$h(v)$. Put
+\[
+  r(x,y)=h(x)+w(x,y)-h(y),\qquad e(v)=d(v)-h(v).
+\]
+Write $B$ for the spread of $e$ on reachable vertices, zero for an empty
+set. Let $\mu$ be the minimum mean arc length of a directed cycle, positive
+unless the graph is acyclic, when we set $\mu=\infty$.
+Fix integers $1\le c\le D$. Let $f$ be the cycle rank of the undirected
+multigraph obtained by forgetting directions on the arcs with
+$r<B/D$. Count parallel edges separately. Equivalently, $f$ is the
+number of edges in excess of a spanning forest.
+
+\textbf{Theorem 1.} If $B\le c\mu$, exact deterministic search takes
+\[
+       O_{c,D}\bigl(M + f(1+\log^*(2+f))\bigr)
+\]
+time and $O_{c,D}(M)$ space, without presorting. In particular it takes
+linear time if $f(1+\log^*(2+f))=O(M)$. The predictions need not be
+feasible potentials. A failed certificate outside the promise triggers
+a heap restart, giving exact answers in
+$O_{c,D}(M(1+\log^* M)+n\log(n+1))$ time. The standard option of
+limiting the cycle search to a heap budget gives a second cap.
+
+\newpage
+\heading{2 \quad Testing a proposed scale}
+
+Let $\beta$ be the minimum, over directed cycles, of the maximum reduced
+length $r$ on the cycle. Telescoping potentials shows $\mu\le\beta$.
+Handle the acyclic case by a topological solve, so $\beta$ is finite.
+For $t\le\beta$ the arcs with $r<t$ form a directed acyclic graph (DAG).
+
+\textbf{Lemma 2.} In $O_{c,D}(M)$ time, a test at any such $t$ either
+returns exact distances or reports failure. Under the spread promise
+it always succeeds when $B\le Dt$. In particular it succeeds at $\beta$.
+
+\textbf{Proof.} Solve on the strict DAG with all original starts. Check
+the resulting vector against every start and arc. Every finite label is
+a walk cost. If no offer improves its head, induction along every walk
+proves exactness. On any shortest walk, every prefix is optimal. Every
+arc $x\to y$ along it thus has $r(x,y)=e(y)-e(x)\le B$. A failed check
+implies $t\le B$.
+
+Suppose $t>0$. Use $b=t/c$ and choose a cheapest start $s$ so
+$d(s)$ is known. Put $a_v=h(v)+e(s)$ and $R=cD$. At each vertex use
+the consecutive half-open intervals of width $b$ with left endpoints
+\[
+                  a_v+ib,\qquad -R\le i\le R.
+\]
+If $B\le Dt$ these cover every finite distance, including the two
+extremes. By the failed check and promise $b\le B/c\le\mu$.
+
+Link a slot at $x$ to one at $y$ when the first interval translated by
+the original arc length $w$ intersects the second. A link satisfies
+$l_x+w<l_y+b$ for the two left endpoints. A cycle of links would give a
+closed walk of mean below $b$, impossible by decomposition into cycles.
+Test the links for acyclicity directly and report failure if cyclic.
+For $t\le0$, try just the point $a_v$ at each vertex. A cycle of point
+links would give a zero cycle. This handles $B=t=0$.
+
+Process the slots in topological order, retaining the cheapest in-slot
+offer from a start or a retained predecessor value. Minimize over slots
+at each vertex and verify all arcs and starts again. If every reachable
+optimum is covered, then induction along any shortest walk retains every
+prefix cost in its own slot. A cheaper offer there is impossible since
+all offers are walk costs. This proves success. For $t=\beta$ use
+$B\le c\mu\le D\beta$. \hfill$\square$
+
+Use pairs $(p,q)$ for $p-q$ and compare by cross-addition. Multiply all
+input costs and predictions by $c$ with additions, so the slot width is
+the pair representing $t$. Recover original answers by following tight
+arcs from tight starts. Interval counts and the real operations per arc
+are bounded in terms of $c,D$ alone.
+
+\newpage
+\heading{3 \quad Finding the first cyclic prefix}
+
+Consider the arcs in increasing order of reduced length, breaking ties by
+input identifier. The first cyclic prefix ends at an arc of value $\beta$.
+Indeed all arcs with strictly smaller values precede it, while all arcs
+of at most that value contain the prefix. This argument also applies to
+arbitrary signed edge keys in the separate bottleneck problem.
+
+Maintain a permanent DAG $F$ of accepted low arcs and a collection $Q$ of
+unresolved arcs. Initially $F$ is empty and $Q$ contains the entire
+input. An upper sentinel stores the first excluded high identifier known
+to yield a cyclic prefix, if there is one. Discarded arcs above that
+sentinel are irrelevant.
+
+\begin{enumerate}
+\item Select the median of $Q$ by its refined order. Test $F$ plus the
+part of $Q$ through the median for a directed cycle.
+\item If cyclic, remember the median as the new upper sentinel and
+discard it and the higher part. Otherwise make the tested part permanent,
+remembering its maximum value $t$. In either case at most half of $Q$
+remains.
+\item If no unresolved arcs remain, the sentinel is the first cyclic
+identifier. If there is no sentinel the whole graph is acyclic.
+Otherwise compress $F$ as below before the next test.
+\end{enumerate}
+
+\textbf{Compression.} Mark every endpoint of $Q$ as a terminal. Repeatedly
+delete a nonterminal with no incoming or no outgoing permanent arc. Then
+replace each maximal path through nonterminals with exactly one incoming
+and one outgoing arc by a single arc. Keep parallel arcs. Retain the
+terminal vertices even if isolated in $F$. Renumber all surviving
+vertices, including the endpoints of unresolved arcs.
+
+Deleting the indicated sources and sinks cannot affect a path between
+terminals. The path replacements preserve terminal reachability in both
+directions, by contraction and expansion. The result is still acyclic.
+For any subset of $Q$, a cycle must use at least one of its arcs. The
+intervening permanent paths run between terminals. Replace them using
+the same reachability relation to obtain a nonempty closed walk, which
+contains a directed cycle. This proves equivalence for every later test,
+including after additional arcs become permanent. In particular no
+shortest distances are ever computed on the compressed graph.
+
+Maintain incidence lists, counts and a queue to delete sources and sinks.
+Start the path traces at surviving terminals and branching vertices.
+Every internal vertex occurs on just one such trace because $F$ is acyclic
+and both its degrees there equal one. This costs linear time, including
+inspection of deleted incidences. Use
+\href{https://people.csail.mit.edu/rivest/pubs/BFPRT73.pdf}{median selection}
+and an ordinary topological test for each pivot.
+\newpage
+\heading{4 \quad When to stop compressing}
+
+After compression write $v,e$ for the current number of vertices and
+permanent arcs and $q$ for $|Q|$. Put $s=v+e+q$. Let $p\le 2q$ be the
+terminal count. Each nonterminal has total degree at least three. If the
+permanent undirected cycle rank is at most $f$, then
+\[
+ 3(v-p)\le2e,\qquad e\le v+f,\qquad
+ v\le6q+2f,\qquad s\le13q+5f .
+\]
+The bound on permanent rank applies whenever all original accepted
+arcs belong to the cheap graph defining $f$. Indeed the current permanent
+graph can be expanded to arc-disjoint paths in that original subgraph,
+with distinct internal vertices disjoint from all retained vertices.
+This is initially true. Future unresolved endpoints are always retained,
+so accepting a new edge extends the representation. Pruning drops paths
+and suppressing a vertex concatenates them. Subdivision preserves cycle
+rank and taking a subgraph can only decrease it.
+
+Use the following rule at the first compressed state with $s>26q$ and
+$q>0$. There is at least one permanent arc since an empty $F$ would
+leave at most $2q$ vertices. Try Lemma 2 on the original instance at the
+last accepted value $t$. All original arcs with $r<t$ belong to the
+accepted acyclic prefix, even when some equal keys are unresolved.
+
+If that test succeeds we are done. Otherwise under the promise we have
+$Dt<B$. Every permanent arc before compression had $r\le t<B/D$.
+Thus the rank bound applies, and the triggering inequality implies
+\[
+                  s\le13q+5f < s/2+5f,\qquad s<10f.
+\]
+At this point finish the bottleneck search on the small graph using
+Section 5, and use Lemma 2 on the original instance at $\beta$.
+If there is no trigger, finish by ordinary median steps and use the same
+final test. Without the promise a failed final test switches to Dijkstra.
+
+The first pivot costs $O(M)$, even with many isolated vertices. The
+subsequent pivot steps start with $s\le26q$ and each at least halves
+$q$, so their total cost including compression is $O(M)$. The extra
+search costs $O(s(1+\log^* s))$ only at a failed trigger. This proves
+Theorem 1. No algorithmic access to $B$, $\mu$ or $f$ is required.
+
+\textbf{Standalone consequence.} With arbitrary comparable keys one
+can also find the minimum cycle bottleneck in
+$O(M+g(1+\log^*(2+g)))$ time, where $g$ counts undirected cycle rank
+on keys strictly below $\beta$. At a trigger test the original graph
+on all keys at most $t$. If cyclic, the answer is $t$. Otherwise
+$t<\beta$, so the preceding rank argument uses $g$.
+This extra equality test is needed for the strict parameter with ties.
+
+\newpage
+\heading{5 \quad Finishing a large permanent graph}
+
+For completeness here is the application of
+\href{https://arxiv.org/pdf/2507.04538#page=11}{Eppstein, Theorem 11}
+with reversed comparisons. Permanents are earlier than every candidate
+and need no ordering. If the entire remaining graph is acyclic return the
+cached upper sentinel. Otherwise seek the first cyclic group.
+
+Given an ordered partition of the candidates into groups, delete groups
+from highest to lowest, repeatedly peeling vertices of current indegree
+zero. A vertex deleted this way can never return. A nonempty residual
+exists exactly while a cycle survives, since any finite graph of positive
+minimum indegree contains a cycle. Thus the group whose deletion empties
+the residual is the first cyclic one in increasing order. Counts,
+outgoing lists and group indices suffice to skip arcs already removed.
+The scan costs $O(s)$, since each arc is inspected only constantly often.
+
+Start with $q_0$ candidates and $\alpha=1$. At each pass refine the
+current block of at most $\lceil q_0/\alpha\rceil$ elements to ordered
+blocks of size at most $\lceil q_0/\alpha'\rceil$, where
+$\alpha'=\min(q_0,2^\alpha)$. Split recursively at medians and keep
+both halves. The number of splitting levels is $O(1+\alpha)$, so
+selection and assignment cost $O(q_0)$ per pass since $\alpha\le q_0$.
+Keep the first cyclic block, making all earlier blocks permanent.
+A singleton identifies the answer. Set $\alpha=\alpha'$ and repeat.
+Integer thresholds can be capped before exponentiation. The number of
+passes is $O(1+\log^* s)$. Arrays can be recycled in $O(s)$ total space.
+
+\heading{6 \quad Examples and limits}
+
+\textbf{No prediction input.} Take $h=0$. The condition then bounds
+only the spread of actual arrival times. For example take a path of
+$n-1$ arcs of length one from the sole source and add all backward arcs
+of arbitrary lengths at least $n^2$. Every directed cycle has mean at
+least $n$. The arrival spread is $n-1$, and the cheap arcs form a forest.
+The source-to-last shortest path has $n-1$ hops. This illustrates the
+hypotheses without giving a hard instance for other methods.
+
+\textbf{A large remainder.} Put all forward arcs of length zero on
+vertices $0,\ldots,n-1$, a return of length $n$ from the last to the
+first, and a single start outside the DAG with one length-one arc to
+vertex zero. Then $B=\mu=1$ for $h=0$. The test at zero misses the unit distance.
+The next page specifies an order of the zero arcs that forces the
+compression rule to retain a quadratic number of incidences.
+
+\newpage
+\heading{7 \quad A worst case for the compression rule}
+
+A convenient identifier order makes the large-remainder example
+independent of how many forward arcs share a tail. Give the first
+$n-1$ zero identifiers to the consecutive path, then list the other
+zero arcs in any order. Order the positive arcs by length as usual.
+For $n$ sufficiently large the first median is a zero arc and is
+accepted. Both endpoints of the path are terminals because the return
+is still unresolved. Therefore no vertex of the path is pruned.
+
+There is one subtlety. Suppressing a vertex on the path cannot discard
+an accepted chord. More precisely, the permanent graph has cycle rank
+at least $\lfloor m/2\rfloor-n$ immediately after accepting the first
+median, where $m=\binom n2+2$. Suppression preserves this rank.
+At every subsequent pivot before the trigger all new accepted arcs
+are zero arcs and the terminal-to-terminal path still visits every
+surviving vertex of the original path. No pruning can decrease the rank.
+Indeed as long as $q\ge6$ the median is a zero arc, and the residual
+size lower bound forces a trigger before $q$ gets this small. Thus
+$s=\Omega(m)$ when the test at zero fails. Here $f=\Theta(m)$.
+The original instance has a trivial linear algorithm. This example
+bounds the effect of this compression rule alone.
+
+The same issue occurs with positive lengths. Set all forward lengths to
+one, the return length to $101n$ and the arc from the external source to
+100. Then $B=101$ and $\mu\ge101$. For $c=D=1$ the probe at one misses
+the cost 100 at vertex zero. The first accepted prefix still contains
+the path and the same quadratic number of chords. In the 87-vertex test
+the remaining graph has all 3,657 arcs. A single path would actually
+preserve reachability in the accepted prefix. The rule here does not
+detect these redundant chords.
+
+\heading{8 \quad Related work and verification}
+
+The fallback explicitly uses
+\href{https://arxiv.org/abs/2507.04538}{Eppstein's bottleneck cycle algorithm}.
+For terminal reachability preservation and contractions in directed
+graphs see
+\href{https://arxiv.org/abs/1702.01136}{Goranci, Henzinger and Peng}.
+Our \href{https://github.com/kasper0406/math/tree/main/preprints/Learning-distance-errors-in-shortest-paths-December-15-2026}{earlier note}
+gives the slot sweep and the reduction at the final bottleneck. This
+note analyzes an earlier scale test in terms of the strict low subgraph.
+We make no claim of priority.
+
+\proofref{ScaleReach} checks preservation of every future cycle test
+given terminal reachability. \proofref{ScaleProbe} proves the consequence
+of a failed DAG solve for the error spread and checks the width arithmetic.
+\proofref{ScaleCount} checks the size inequalities and geometric charge.
+\proofref{ScaleTrigger} checks ties, the strict cutoff and the trigger
+alternative. The graph transformations, construction of the certificate
+hypotheses, overall runtime, fallback implementation and correspondence
+to the code remain paper arguments. The repository includes finite tests
+and independent Lean replay instructions.
+
+The unrestricted deterministic linear bounds and an unrestricted
+superlinear directed lower bound remain open here.
+
+\end{document}
