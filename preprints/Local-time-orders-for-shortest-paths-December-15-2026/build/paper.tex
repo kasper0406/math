@@ -1,0 +1,179 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=0.98in,headheight=14pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,xcolor,microtype,fancyhdr}
+\definecolor{ink}{RGB}{19,65,99}
+\usepackage[colorlinks=true,linkcolor=ink,urlcolor=ink,citecolor=ink,
+pdftitle={Local time orders for shortest paths},
+pdfauthor={AI-assisted research note}]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Local time orders for shortest paths}
+\fancyhead[R]{\small\color{ink}15 December 2026}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.2pt}
+\newcommand{\heading}[1]{\par\medskip\noindent{\color{ink}\large\bfseries #1}\par\smallskip}
+\newcommand{\proofref}[1]{\href{https://github.com/kasper0406/math/blob/main/preprints/Local-time-orders-for-shortest-paths-December-15-2026/lean/#1.lean}{\texttt{#1}}}
+\newcommand{\Pset}{\mathcal P}
+\setlength{\parskip}{5pt}
+\linespread{1.055}
+\setlength{\parindent}{0pt}
+\raggedbottom
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\small\color{ink}\textsc{Research note \quad / \quad 15 December 2026 \quad / \quad Version 1}}\\[13pt]
+{\LARGE\bfseries Local time orders for shortest paths}\\[7pt]
+{\large Exact distances from forecasts that can drift along a path}
+\end{center}
+
+How accurate does a forecast have to be for exact single-source shortest paths? We show that on each edge of a shortest path, one can choose either endpoint. Even the chosen errors can be arbitrarily large. A sufficient condition limits how far they \emph{decrease} along the path. The path, the choice of endpoints and the amount of drift are all unknown to the algorithm.
+
+\heading{1 \quad Results}
+
+Use a directed graph with nonnegative real weights. Replace each undirected edge by both arcs. Compare and add real numbers, and use ordinary word operations on vertex, arc and event indices. Output distances by vertex. Put $M=m+n$, let $\delta_v$ count incident arcs with multiplicity and define
+\[
+ D=n+\sum_v\delta_v\log(2+\delta_v).
+\]
+Throughout the time bounds, logarithms have constant lower cutoffs. The forecasts $p_v$ are arbitrary real numbers. Breadth-first discovery costs are the default.
+
+\textbf{Theorem 1.} For integer $b\ge0$, let $h$ count the worst necessary number of exceptions to the path condition on page 2. Exact distances take deterministic time
+\[
+ O\left(\min\{M+n\log(n+2),\ (b+1)(D+(h+1)M)\}\right).
+\]
+For bounded degree and bounded $b,h$ this is linear. Pages 2--3 explain why the algorithm can tolerate large errors, unboundedly many competing routes and long paths.
+
+\textbf{Theorem 2.} A second condition using one scale per vertex gives time
+$O(\min\{M+n\log(n+2),\ (b+1)(h+1)M\})$ at \emph{arbitrary} degree. See page 4.
+
+\textbf{A second approach.} Pages 6--7 give a separate procedure for the trial in our \href{https://github.com/kasper0406/math/tree/main/preprints/Growing-shortest-path-forests-in-rounds-December-15-2026}{earlier forest algorithm}. It combines many unfinished updates at one root and probes possible interactions before sorting. On page 5 it escapes a large cost of the time orders.
+
+The bounds depend on the input. We have no general linear-time algorithm or general superlinear lower bound.
+
+\newpage
+\heading{2 \quad One endpoint per arc}
+
+Allow arbitrary finite starting costs at some vertices, including one source of cost zero. Remove unreachable vertices and restore their infinite outputs afterwards. Contract each strongly connected component of zero arcs, retaining the cheapest start and removing loops. Use any one forecast per remaining vertex. The zero arcs form a DAG. Let $d$ be the true distances and $U$ finite estimates with $d\le U$ at most any corresponding starting costs. A breadth-first traversal from the starts supplies $U$. These reductions take linear time. Use the reduced graph below.
+
+A tight arc $x\to y$ of cost $w$ has $d_y=d_x+w$. Each vertex can be reached from some initially correct vertex by a tight path. A path segment satisfies our condition if on each arc $i$ we can choose an endpoint $v_i$ and a real $c_i$ with
+\[
+             |p_{v_i}-d_{v_i}-c_i|\le b w_i,\qquad
+             c_1\le c_2\le\cdots . \tag{1}
+\]
+Offsets may differ across paths. One vertex may be chosen twice. An equivalent test for given choices, with $e_i=p_{v_i}-d_{v_i}$, is
+\[
+              e_i-e_j\le b(w_i+w_j)\qquad(i\le j).
+\]
+Indeed, the running maximum of $e_i-bw_i$ lies below every corresponding upper endpoint. The converse follows by comparing $c_i$ and $c_j$. Constant zero offsets give the simpler test requiring either endpoint to be accurate to $b$ times the edge weight.
+
+Allow some exceptional arcs. On each remaining consecutive segment, start (1) afresh. For each vertex minimize the exception count over tight paths from an initially correct vertex. Take the maximum of these minima as $h$. No such path is given.
+
+\textbf{Events.} For an arc $x\to y$ of positive cost $w$ and each $a\in\{p_x,p_y\}$, give it the times
+\[
+               a+jw,\qquad -b\le j\le b+1,\quad j\in\mathbb Z .
+\]
+For a zero arc use the two endpoint forecasts. Each event means a single ordinary relaxation using $w$. Only the order uses the times. Compare equal times by putting positive arcs first, then zero arcs by the topological rank of their tail in the zero DAG. Break remaining ties by fixed identifiers. Different occurrences of the same arc have separate identifiers.
+
+Represent a time by a pair $(P,N)$ for $P-N$ and compare pairs by cross addition. Build negative offsets by accumulating successive copies of $w$ in $N$ and reversing that list. No subtraction, division, multiplication or floor on real inputs is needed.
+
+\newpage
+\heading{3 \quad Ordering only incident events}
+
+\textbf{Coverage.} Write $x\to y$ for the current tight arc and $c$ for its offset. If $w>0$, there is an event at a time $t$ with
+\[
+                  d_x+c<t\le d_y+c . \tag{2}
+\]
+Indeed, the first point of the chosen progression is at most $d_y+c$, and the last is strictly above $d_x+c$. The step equals the interval length. For $w=0$ the chosen forecast equals $d_x+c=d_y+c$.
+
+Consecutive selected events increase in the specified order. If the second arc is positive, its time is strictly later because offsets never decrease. Equality can occur when the second arc is zero. Then the positive-before-zero rule or the topological rank of the two zero tails gives the right order. Starting at an exact label, the events thus transfer exact distances along a whole segment in one sweep. Every relaxation preserves the lower bounds $d$.
+
+\textbf{Local implementation.} Each vertex merges the ordered progressions of its incident arcs. Add one precedence link between consecutive entries of its merged list. The links are acyclic because they all respect a common strict order. Relax the events in any topological order of these links. Every comparison of consecutive path events needed above is preserved. The algorithm never has to sort unrelated events together. Merging at most $2\delta_v$ streams per vertex, including all occurrences, costs $O((b+1)D)$ in total. The lists and links occupy $O((b+1)M)$ space.
+
+\textbf{Iteration.} Start at $U$. After each sweep take one simultaneous relaxation over all arcs, whether scheduled early or late. This bridges an arbitrary exceptional tight arc following an exact segment. After $h+1$ sweeps all labels are exact. Each further sweep and check uses $O((b+1)M)$ time since the order is reusable. If all arc inequalities hold, the labels are already exact by following a shortest path from a start.
+
+\textbf{Unknown parameters.} For fixed $b$, stop at the inequality check. No knowledge of $h$ is needed. The implementations cap the total work at a constant multiple of $M+n\log(n+2)$ and switch to Fibonacci-heap repair from the current upper bounds. The known charges for construction and each scan can be tested before spending them. If a necessary step exceeds the budget, the uncapped bound already covers the fallback up to constants. This proves Theorem 1.
+
+With no width supplied, try $b=0,1,3,7,\ldots$, one sweep and one relaxation each. The charge is geometric. If some width $b$ suffices with no exceptions this costs $O((b+1)D)$ or the fallback bound. With $h$ exceptions the corresponding bound for this variant has an extra factor $O(2^h)$ since later widths retain all events.
+
+\newpage
+\heading{4 \quad Shared times for high degree}
+
+Assign each vertex $y$ a scale $s_y\ge0$. Use the following sufficient condition on each ordinary tight arc $x\to y$ in a segment, again with nondecreasing offsets $c$:
+\[
+    \left(s_y\le w \ \text{and}\ |p_y-d_y-c|\le b s_y\right)
+              \quad\text{or}\quad p_y=d_y+c. \tag{3}
+\]
+Define $h$ as before using (3). The second case permits a zero arc regardless of scale. For a default scale take the smallest positive incoming cost, or zero in its absence. A supplied scale can ignore short arcs as long as suitable tight paths remain.
+
+Give $y$ a list of times $p_y+js_y$ for $-b\le j\le b$, keeping just the center for zero scale. Order states by time and then the zero-DAG rank of their vertex. Every state of $y$ starts with the current upper price at $y$. Include a zero-cost waiting edge from each state to the next at its vertex.
+
+For each original arc $x\to y$ and each state at $y$, find the last strictly preceding state at $x$. Send its price plus $w$ to that state of $y$. If none precedes, use the initial price at $x$ plus $w$. A single walk through the two lists finds all these predecessors in $O(b+1)$ time per arc. The resulting graph is acyclic by construction. Evaluate it topologically and use the last price at each vertex. Repeat with a simultaneous relaxation between sweeps as on page 3.
+
+\textbf{Proof.} If the second case of (3) applies, take the center. Otherwise, when $s_y>0$, choose the last point of the list at most $d_y+c$. It lies strictly above $d_y+c-s_y\ge d_x+c$. For zero scale, (3) forces the center to equal $d_y+c$. Thus the chosen states are in the same path order as (2), using the head ranks to break ties on zero arcs. The last earlier state at the tail can only improve on a chosen earlier state, by the waiting edges. The initial tail price is available even for the first transfer. Induction proves exactness along each segment.
+
+The number of states and links is $O((b+1)M)$. This proves Theorem 2 with the same stopping rule. Doubling over unknown widths works as before with $M$ in place of $D$. One can also choose any sorted lists of at most $2b+1$ times per vertex. Strictly increasing states in the specified order along each required segment suffice.
+
+This construction uses shared times to avoid sorting distinct events at a hub. It has a different hypothesis from the choice of either endpoint on page 2.
+
+\newpage
+\heading{5 \quad What the order does and does not buy}
+
+\textbf{Large errors on alternating vertices.} Use two identical paths at positions $0,\ldots,r-1$, with $r$ a power of two. Give each position a private bottom vertex of a perfect unit binary tree rooted at the source. It offers both path vertices their initial costs by direct spokes. Take the true distance at position zero to be tree depth plus one. For $i>0$ the two forward arcs entering position $i$ have cost
+\[
+           w_i=128\cdot 2^{\lfloor i/2\rfloor\bmod 20}.
+\]
+Add a unit cross link at each position. Supply each vertex by a spoke at its true distance plus the error specified below, subtracting tree depth to get the spoke length. Add reverse arcs of equal cost for undirected graphs and one more unit for directed graphs. The path distances attained by forward arcs satisfy all arc inequalities.
+
+Position zero has no error. At positive even $i$ take error $w_i/4+(i\bmod 16)$ and at odd $i$ take $10^{25}+i$. Every forward edge can use its even endpoint with $b=1$. The tiny cross links impose no accuracy requirement. For a second test, add $10^{40}+1000i$ to each forecast at positive positions, keeping the initial prices unchanged. Choose the added amount at the even endpoint as the offset, with zero at the start. These offsets are nondecreasing. On $r=512$ both tests solve all 2,047 vertices in one sweep in both graph types.
+
+\textbf{Many sweeps.} On the same support give the forward arcs unit length. Take the breadth-first estimates as forecasts. For $i>0$ use error $(r-i+1)(8r+1)$, with position zero still exact. Beyond the first edge, the times for a forward edge at width one are all later than those for the edge two positions farther along. This follows from the gap $8r$ between adjacent forecasts. In a single sweep no tight path can use three successive forward edges beyond the first. Indeed any such transfer would require strictly ordered occurrences on both incident pairs. Only the forward arcs carry exactness beyond position zero, since all other incoming offers there are strictly more expensive at the true distances.
+
+The first sweep thus advances by at most three positions and every subsequent one by at most two. Simultaneous relaxation gains at most one more position. Repeating this fixed schedule without fallback takes $\Omega(r^2)$ work. The same argument applies to fixed $b$ for sufficiently large $r$. For $r=128$ the test counts 42 sweeps at width one. The forest procedure below uses two trials in that test. There is no lower bound for arbitrary schedules here.
+
+\newpage
+\heading{6 \quad A separate trial using permanent parents}
+
+Here we return to upper estimates $A$ and dispense with forecasts. A trial produces $d\le f\le A$ with a supporting incoming arc for each remaining violation:
+\[
+  f(x)+w<f(y)\quad\Longrightarrow\quad
+  \exists(z,y,c)\in E:\quad f(z)+c=f(y)<A(y). \tag{4}
+\]
+The following procedure computes such a trial. It bounds repeated visits to rows, then groups any remaining work at the roots of trees.
+
+\textbf{First pass.} Start with singleton trees and permanent parent pointers initially empty. Visit vertices once in a chosen order, by default a topological order of arcs with $A(x)<A(y)$. Launch a wave only from a current root $r$ with an offer $A(r)+w<A(y)$ to a current root. Start the wave at $A(r)$. At a reached vertex $x$ with price $t$, follow its existing parent-to-child arcs and claim any still unparented $y$ with $t+w<A(y)$ by giving it that parent arc. Continue at $t+w$. Stop before scanning a row if it has already been scanned by $k$ waves, for fixed $k\ge1$. With $k=0$ skip the pass.
+
+Each claim joins distinct trees. The wave cannot claim its own root by nonnegativity. A joined root has a strictly lower price, so every old descendant also remains strictly below its own $A$ at its new tree price. A wave visits each reached vertex at most once. Stopped visits cost constant work per entering arc. Hence this costs $O((k+1)M)$.
+
+\textbf{Repricing.} Recompute all tree prices from surviving root prices and original lengths. A pending root owns a tree with some strict offer from a tree vertex to a surviving root. Write $P$ for the set of pending roots. Only one record per such tree is needed. A simple finish sorts $P$ by increasing $A$, skips any already claimed origin, and launches the same waves without caps. No later wave can claim a previous origin since its costs never fall below its starting price. No row is scanned twice during the finish. Surviving roots are safe. Every other vertex has its parent witness, proving (4).
+
+\textbf{A certificate of repeated work.} For $k>0$ each pending tree has a stopped vertex on the path from its root to a remaining strict offer. Otherwise its last root wave scanned that path at the final prices, and a root which never launched could have no such offer. The stopped vertex had $k$ earlier scans from distinct origins. These origins and the final root occur along a single path in reverse launch order, since each later visiting wave attaches the old root below itself. Their $A$ values strictly increase along that path. With the default order each intervening segment must contain a nonincreasing $A$ step. The paths in distinct pending trees are vertex disjoint.
+
+\newpage
+\heading{7 \quad Probing possible interactions before sorting}
+
+Form a graph on the surviving roots. For each original arc from $x$ in the tree of $r$ to a root $y$, put $r\to y$ with length $L$ equal to the tree distance to $x$ plus the arc length. Only these arcs can make new claims. Let $B$ be the minimum price of a pending root, stopping immediately if $P$ is empty. Choose a set $Z$ of roots where the next pass will stop. Delete them temporarily. Compute strong components of the remaining arcs with $B+L<A(y)$. Every possible new claim outside $Z$ respects the topological order of these components.
+
+\textbf{Probes.} Inside a component with at least two unblocked pending roots, independently search from each such $r$ at $A(r)$. Propagate improved prices $t+L<A(y)$, starting with no other finite prices. Use a queue and discard superseded records. Count every offer passing the strict test, including those beaten by another offer. Abandon the search on offer $b+1$, for $b$ the bit length of $|P|$. Let $q_r$ be the count up to abandonment, zero for skipped probes. Call abandoned origins heavy and the remaining unblocked origins light.
+
+For a light origin, every feasible chain of new claims within its component has its endpoint reached by this search, by induction using closure of the final offers. Each other reached light origin $y$ has $A(y)>A(r)$. Require $r$ before each such $y$. Topologically order these requirements within components and concatenate components in topological order. No later light launch can reach an earlier light origin. Such a chain either moves forward between components or is covered by the search in one component.
+
+\textbf{Two passes.} Execute light launches in this order, skipping claimed origins. Use the uncapped rule, stopping when a root in $Z$ is claimed, before entering its old tree. Because no launched light origin is reclaimed, each visited row is scanned once. Reprice the forest. A remaining violation toward a root can only belong to a tree rooted at an untouched heavy origin or a tree containing a blocked root. Indeed a visited row had its final price for this pass, while an untouched nonpending tree had no violation. Thus at most $|Z|+\#\mathrm{heavy}$ origins need the simple sorted finish. There are also at most $|P|$ of them.
+
+\textbf{Work.} Heapify each outgoing list by $A(y)-L$ in linear total work, comparing by cross addition. Enumerate strictly qualifying offers by pruning whole ineligible subtrees. Each probe costs $O(1+q_r)$, using timestamps. Repeat completed searches during topological removal to avoid storing all requirements. Including the sort, one trial costs
+\[
+             O\left((k+1)M+ b|Z|+\sum_{r\in P}q_r\right)
+\]
+in linear space. The default blocks vertices incident to at least $\max(3,b)$ qualifying arcs at price $B$, so $b|Z|\le 2m$. Other choices are allowed.
+
+\newpage
+\heading{8 \quad Exactness and verification boundaries}
+
+To iterate (4), use one simultaneous relaxation after each trial. For the initial $U$, call an arc competitive if $d_x+w<U_y$. In tight topological order give initially exact vertices stage zero. At each remaining vertex let $l,u$ be the minimum and maximum stages of tight predecessors. Use $1+l$ if some competitive incoming arc is not tight, and $\min(1+l,u)$ otherwise.
+
+Trial $j$, numbered from zero, is correct through stage $j$. An earlier-stage tight predecessor already gave exactness by relaxation. Otherwise all competitive incoming arcs are tight and their tails are exact by induction along the tight order. A strict violation at an incorrect vertex would then force its supporting offer in (4) to be exact as well. This is the \href{https://github.com/kasper0406/math/tree/main/preprints/Shortest-paths-from-competing-offers-December-15-2026}{earlier iteration argument}. In particular one uncapped trial suffices if all competitive arcs are tight. The probe cost and number of trials can both be large.
+
+\textbf{Reproducibility.} The \href{https://github.com/kasper0406/math/tree/main/preprints/Local-time-orders-for-shortest-paths-December-15-2026}{code and instructions} include separate implementations. The checks compare with Dijkstra on 12,288 small directed cases and 2,200 mixed cases. They check incident orders against a global sort on test inputs. Additional tests cover a 1,024-arm hub and a family where 4,096 outstanding offers have only 64 origins and the filtered order requires no sorting. The experiments establish finite counts only.
+
+\textbf{Lean.} \proofref{TimeCover} checks event coverage, including zero ties. \proofref{TimeRoute} verifies transfer for ordered executions, a bridge across one exception, and a relaxation lemma. \proofref{TimeShift} checks ordered offsets and the drifting path argument. \proofref{TimeGrid} verifies the shared-grid theorem for zero drift from the stated table inequalities. \proofref{TimeRoots} checks the projection of feasible claims to a completed probe, safe ordering and (4) under the final forest conditions. \proofref{MergePlan} proves the stage argument. \proofref{CycleBase} supplies the graph type. Construction of the executions and tables, cap accounting, the code, machine bounds and example families remain written arguments or tests.
+
+\textbf{Context.} Time-expanded shortest paths have extensive prior work. Compare \href{https://arxiv.org/abs/2211.12136}{Brunelli and Viennot} on temporal walks, \href{https://arxiv.org/abs/2607.00857}{Polak and Schmidt} on predicted all-pairs distances and \href{https://doi.org/10.1016/0893-9659(93)90022-F}{Goldberg and Radzik} on topological label correction. For general inputs see the reported \href{https://arxiv.org/abs/2611.26453}{directed} and \href{https://hexagonmath.org/2612.00310v1}{undirected} bounds. We make no priority claim. The missing step is to obtain inexpensive orders or forecasts with a guarantee on arbitrary inputs.
+\end{document}
