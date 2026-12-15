@@ -1,0 +1,419 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=0.98in,headheight=14pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,xcolor,microtype,fancyhdr}
+\definecolor{ink}{RGB}{19,65,99}
+\usepackage[colorlinks=true,linkcolor=ink,urlcolor=ink,citecolor=ink,
+pdftitle={Adaptive shortest paths from tight runs},
+pdfauthor={AI-assisted research note}]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Adaptive shortest paths from tight runs}
+\fancyhead[R]{\small\color{ink}15 December 2026}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.2pt}
+\newcommand{\heading}[1]{\par\medskip\noindent{\color{ink}\large\bfseries #1}\par\smallskip}
+\newcommand{\proofref}[1]{\href{https://github.com/kasper0406/math/blob/main/preprints/Adaptive-shortest-paths-from-tight-runs-December-15-2026/lean/#1.lean}{\texttt{#1}}}
+\newcommand{\Pset}{\mathcal P}
+\setlength{\parskip}{5pt}
+\linespread{1.055}
+\setlength{\parindent}{0pt}
+\raggedbottom
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\small\color{ink}\textsc{Research note \quad / \quad 15 December 2026 \quad / \quad Version 1}}\\[13pt]
+{\LARGE\bfseries Adaptive shortest paths from tight runs}\\[7pt]
+{\large How much of the distance order can one path predict?}
+\end{center}
+
+Take a unit path from a source to $n-1$ other vertices. Give the
+source an additional expensive arc to each vertex after the first two.
+There can be $n-1$ different tentative distances immediately after the
+source is scanned. Yet once we try following the path, a single batch
+can check a long sequence of answers. We give an adaptive bound for
+this observation, including the cost of unsuccessful guesses.
+
+\heading{1 \quad Result}
+Use a directed multigraph with $n$ vertices and $m$ arcs of
+nonnegative real length. An undirected edge gives two arcs. Each
+vertex may have an arbitrary finite starting cost or none. Minimize
+starting cost plus walk length. Single-source distances use one start
+of cost zero. Reals support comparison and addition. Indexing and
+counting on the graph use ordinary integer operations. Put $M=m+n$.
+
+Contract the strongly connected components of the zero arcs, retaining
+the cheapest start in each, and drop loops. Movement inside a component
+costs zero in either direction. Fix a topological rank $r$ for the
+remaining zero arcs, with all ranks distinct. The key of a walk of cost
+$t$ ending at $x$ is $(t,r(x))$. Every extension increases this key
+strictly. Order the $N$ reachable representatives by their true keys
+$(d(x),r(x))$. Break the order between consecutive $x,y$ precisely when
+no arc $x\to y$ satisfies $d(x)+w=d(y)$. Call the pieces \emph{tight
+runs} and write their lengths as $L_1,\ldots,L_a$.
+
+\textbf{Theorem 1.} Without receiving the order, a prediction or a path,
+the algorithm returns the indexed distances and the above order in
+linear space and deterministic total time
+\[
+  \boxed{\quad O\left(M+\sum_{i=1}^{a} L_i\log\frac{N}{L_i}\right).\quad}
+\]
+The sum is empty if $N=0$. Logs are natural unless indicated. Concavity
+gives $O(M+N\log a)$ for $a>0$. If one tight path visits $N-b$ vertices,
+its order is a subsequence of the true order. Inserting the other $b$
+vertices creates at most $2b$ breaks. In particular a constant number
+of exceptions suffices for linear time. Even one contiguous run of
+length at least $N-N/\log N$ suffices for large $N$.
+
+Section 5 gives a separate reduction for directed cycle searches.
+Section 8 explores how to avoid sorting leaves. The unrestricted
+linear-time question remains open.
+
+\newpage
+\heading{2 \quad Testing a proposed path}
+
+Keep an initial segment of the true order committed, with exact
+distances. For every other vertex the pending value is the minimum
+of its start and all extensions by one arc from a committed vertex.
+Store the finite pending values in a heap by key. The minimum is the
+next true key. Indeed any walk to an uncommitted vertex has a first
+uncommitted vertex, whose pending key is at most that walk's key.
+All finite offers are attained by walks. An empty heap finishes the
+search, leaving the other vertices unreachable.
+
+\textbf{Growing a trial.} Let $p$ count the vertices already committed
+in the current run, initially zero. Let $s(x)=1+\deg^+(x)$. Begin a
+trial at the heap minimum with its pending cost. On appending a vertex
+$x$ with proposed cost $z(x)$, stop if the total $s$ on the trial has
+reached $p+1$. Otherwise scan the outgoing row of $x$ for an
+uncommitted vertex $y$ outside the trial minimizing
+$(z(x)+w,r(y))$. If none exists, stop. Otherwise append the winner
+with the indicated cost and repeat. All proposed keys increase strictly.
+
+\textbf{Testing a trial.} Write $D$ for the partial labels consisting
+of committed and proposed values together. An offer is a start or a
+one-arc extension from $D$. A \emph{gap} is an offer at an unlabelled
+vertex or strictly cheaper than its label. Find the least gap key,
+temporarily ignoring extensions from the last trial vertex. Take
+infinity if the following three sources are empty.
+\begin{enumerate}
+\setlength\itemsep{2pt}
+\item Remove all finite pending entries of trial vertices in one
+batch. The remaining heap minimum covers offers from starts and
+committed rows to vertices outside $D$.
+\item Compare the removed pending values to their proposed costs.
+Keep only strict improvements.
+\item Scan proposed rows except the last, testing every resulting
+offer against $D$. Committed labels can never be improved.
+\end{enumerate}
+Accept exactly the proposed vertices whose keys precede the computed
+gap. No ignored extension can be as early as the last proposed key.
+A gap cannot equal a proposed key since ranks are distinct and the
+test for improving a finite label is strict.
+
+\textbf{Updating.} Restore removed values of rejected vertices.
+Commit all accepted labels, scan their outgoing rows and update
+pending values of all remaining vertices. Compare the least such
+extension from the last accepted vertex with the new heap minimum.
+If both exist and coincide, add the accepted count to $p$. Otherwise
+end this run and set $p=0$. This comparison tests precisely whether
+the next true key is connected by a tight arc.
+
+\newpage
+\heading{3 \quad Why an interruption ends a run}
+
+\textbf{Prefix lemma.} Suppose every label of a partial map $D$ is
+attained by a walk. If there is no gap strictly before key $B$, then
+for each walk ending with key strictly before $B$, a label is present
+at its endpoint and costs at most as much. Consequently the labels
+strictly before $B$ are exactly the true keys there.
+
+\emph{Proof.} All prefixes precede $B$. The start has a dominating
+label, since otherwise it is a gap. After each step, the extension of
+the dominating label costs at most the cost of the new prefix and still
+precedes $B$. Again the absence of gaps supplies a dominating label.
+This proves the claim by induction. Apply it to a cheapest walk to
+each endpoint and use attainability for the reverse inequality.
+\hfill$\square$
+
+A first gap $(t,r(y))$ is itself attained and has the true cost of $y$.
+Otherwise a cheaper walk would give a label dominating the gap by the
+lemma. Similarly a proposed label at $B$ is exact if there is no earlier
+gap. It follows that the omitted last row never changes the acceptance
+decision. If the computed gap precedes the last key, it is the real
+first gap. Otherwise apply the lemma up to the last key and include
+that key as well. At least the first proposed vertex is accepted,
+since it was the minimum pending key and every new extension is later.
+
+\textbf{Interruption lemma.} Each trial stays in one true run.
+If any proposed vertex is rejected, the trial ends that run.
+
+\emph{Proof.} The accepted vertices are a consecutive segment of the
+true order by the prefix lemma. Their consecutive arcs are tight since
+their proposed costs are exact. Suppose $x$ is last accepted and $z$
+is first rejected. The first gap at $y$ is precisely the next true
+key. It precedes the proposed key at $z$. When choosing $z$ from $x$,
+the trial had not used $y$, since $y$ lies after the accepted segment.
+A tight arc $x\to y$ would have offered that earlier key, contradicting
+the greedy choice. This also covers $y=z$ with a cheaper offer.
+\hfill$\square$
+
+These lemmas give correctness by induction over trials. In particular
+a trial followed by another in the same run accepted its whole path,
+and its total mass was at least $p+1$. If it had stopped early for lack
+of a successor, there would be no tight extension from its last vertex
+to the next one.
+
+\textbf{Why postpone the last row?} An enormous outgoing row may
+belong to a rejected vertex. We cannot charge its full length to the
+work accepted so far. Until the budget is reached, the total mass of
+the rows actually examined during growth is less than $p+1$. The same
+holds for the second look during validation.
+
+\newpage
+\heading{4 \quad Accounting for every trial}
+
+Consider a run of length $L$ and total mass $S$. A trial proposes $k$
+vertices, with $1\le k\le p+1$. Nonfinal trials commit them all and pay
+for their budgets from their own committed mass. The last trial has
+budget at most $L$. Hence the budgets sum to at most $S+L$, and
+$\sum k\le 2L$. All row scans, proposed entries, restorations and heap
+updates other than batch removal cost $O(M)$ in total, using amortized
+constant cost for insertions and decreases.
+
+\textbf{Batch removal.} We recall the
+\href{https://github.com/kasper0406/math/tree/main/preprints/Batch-entropy-in-directed-shortest-paths-December-15-2026}{earlier batch heap argument}.
+For $h\ge1$ selected handles in a Fibonacci heap decrease their keys to
+a common sentinel below all real keys. Each selected node now has only
+selected ancestors. In the forest, exposed unselected children of
+selected nodes root disjoint subtrees. Put $d_h=\lceil\log_2(n/h)\rceil$.
+The first $2d_h+2$ children per selected node cost $O(h(1+d_h))$.
+Every later child has subtree size at least $2^{d_h}$ by the Fibonacci
+rank bound (in link order child $j$ has current degree at least $j-2$).
+There are at most $h$ such exposed children. Traverse the selected
+forest, promote exposed roots and consolidate. Old roots, links and
+degree tables contribute at most the same order plus the roots created
+by inserts and cuts, which the usual cascading-cut accounting covers.
+Indeed consolidation leaves $O(\log(n+1))$ roots and
+$\log(n+1)=O(h(1+d_h))$. As $h\le k$, monotonicity of
+$x(1+\log(n/x))$ lets us charge $O(k(1+d_k))$ to this trial.
+
+\textbf{A run pays for its own subdivision.} Write $d=d_L$, $b=d_k$
+and let $j$ count later trials in this run. Then
+\[
+             k(b+1)\le k(d+1)+kj+L\,2^{-j}.
+\]
+Only $b>d+j$ needs proof. Write $b=d+j+u+1$. By minimality,
+$k2^{d+j+u}< n\le L2^d$ and $u+1\le 2^u$, as required.
+Summing $kj$ counts the total previous trial lengths at each trial.
+Earlier trials accepted every proposal, so this sum equals $\sum p$,
+at most $S+L$. The geometric terms sum to at most $2L$. Thus
+\[
+               \sum k(b+1)\le 2L(d+1)+S+3L .
+\]
+Summing over runs and using $N\log(n/N)=O(n)$ for $N>0$ proves
+Theorem 1. The heap, graph, arrays and one path take linear space.
+
+\newpage
+\heading{5 \quad A separate result for directed cycle searches}
+
+The next result uses paths in a fixed DAG. Its input, proof and
+parameter differ from those of Theorem 1. It applies to a bottleneck
+subroutine in
+\href{https://github.com/kasper0406/math/tree/main/preprints/Finding-a-distance-scale-in-directed-graphs-December-15-2026}{Finding a distance scale in directed graphs}.
+
+Let $F$ be an acyclic directed graph. There are $q$ unresolved arcs
+$e=(s_e,t_e)$ with comparable keys, breaking ties by identifier.
+Find the first cyclic prefix when adding arcs to $F$ in key order,
+or report that none exists. The input need not be sorted.
+A chain in $F$ is a sequence of distinct vertices with a directed
+path from each to the next. Let $A=|V(F)|+|E(F)|+q$.
+
+\textbf{Theorem 2.} Suppose the distinct tails of the unresolved arcs
+can be partitioned into at most $k$ chains in $F$, or the same holds
+for their heads. For any given cap $k\ge1$ this condition can be
+tested and, if satisfied, the prefix problem solved in deterministic
+\[
+                     O(kA+k^2 q)
+\]
+time and $O(A+kq)$ space. The chains need not be supplied.
+Reversing all arcs exchanges heads and tails without changing the
+answer. We describe the tail case.
+
+\textbf{The information actually needed.} For queries $e,f$ write
+$e\leadsto f$ when $t_e$ can reach $s_f$ in $F$, allowing a path of
+length zero. For any subset of the queries, adding that subset produces
+a cycle if and only if $\leadsto$ on that subset contains a cycle.
+In one direction cut a closed walk at each query. At least one query
+occurs because $F$ is acyclic. In the other direction concatenate
+the indicated queries and the fixed paths. In particular cycles
+involving multiple queries are detected even when no query closes
+a cycle alone.
+
+\textbf{Projection.} Retain one vertex per distinct query tail. Connect
+successive tails on each chain in forward order. Give each query $e$
+its own fresh head $b_e$, redirect the query to $b_e$, and add a fixed
+arc from $b_e$ to the first tail reachable from $t_e$ on each chain
+where such a tail exists. The new fixed graph is acyclic. Reachable
+tails on each chain form a suffix. The fixed paths from $b_e$ therefore
+give exactly the old relation $\leadsto$.
+
+A reverse topological scan for each chain gives these first positions
+by taking the minimum over the vertex itself and the positions at all
+out-neighbors, with infinity for missing entries. Emit arcs immediately
+after each scan. This takes $O(kA)$ time. The projection uses at most
+$2q$ vertices and $(k+1)q$ fixed arcs.
+
+\newpage
+\heading{6 \quad Keeping the chains through the search}
+
+Select a median query by linear-time selection. Test by topological
+sorting whether the queries through this median create a cycle.
+If they do, keep the median as a provisional answer and continue
+strictly below it. Otherwise make all queries through the median
+permanent and continue strictly above it. With no remaining queries
+return the provisional answer if any. This maintains an acyclic
+fixed graph and discards at least half the unresolved queries.
+
+\textbf{Reuse.} After either decision, surviving tails still form
+subsequences of the old chains. Their connecting paths remain in
+the new fixed graph. Recompute the projection using these subsequences
+and the enlarged reachability relation. The previous projection was
+valid for \emph{every} subset, including all sets containing newly
+permanent queries, so subsequent tests are valid. After the initial
+projection a step with $q'$ queries costs $O(k^2 q')$, including
+projection for the next step. Summing a geometric series gives the
+stated time once a cover is found.
+
+\textbf{Finding the chains.} Mark the distinct tails. In a split copy
+of $F$, let a path enter any vertex and leave any vertex via a common
+source and sink. Every vertex has a zero-cost arc from its input to
+its output. Each mark gives a parallel arc of capacity one and cost
+$-1$. All other arcs, including the copies of fixed arcs, have cost
+zero and capacity $k+1$. An integral flow of value $j\le k$ and cost
+minus the number of marks is equivalent to coverage by $j$ paths.
+Flows decompose in this DAG. Record only those marks at which a path
+uses the negative arc, assigning each exactly once. Conversely any
+chain cover yields such paths by filling in their connecting segments.
+
+Start with zero flow. Compute initial shortest-cost potentials by
+topological order. Augment one unit along a shortest residual path
+at each step, stopping on full coverage. With potential $\pi$ the
+reduced integer cost from $x$ to $y$ is $c+\pi(x)-\pi(y)$. Add the
+reduced distances to the potential after each search. All residual
+costs remain nonnegative after reduction, including new reverse
+arcs, which have reduced cost zero. Thus there is no negative
+residual cycle, proving minimum cost at that flow value by flow
+decomposition.
+
+The potentials are actual shortest residual costs before augmentation.
+They lie between $-|V(F)|$ and zero. A simple path uses at most one
+negative arc per mark, and unsaturated zero-cost paths to every node
+remain available. Reduced distances therefore lie in
+$[0,|V(F)|]$. Integer buckets suffice in linear time per augmentation,
+ignoring tentative costs above this bound. These small integers count
+marks and do not encode or inspect real weights. Decomposing at most
+$k$ paths also costs $O(kA)$. This proves Theorem 2.
+
+\newpage
+\heading{7 \quad Implications and verification}
+
+\textbf{Distance scale.} Apply Theorem 2 once at the point where the
+\href{https://github.com/kasper0406/math/tree/main/preprints/Finding-a-distance-scale-in-directed-graphs-December-15-2026}{earlier search}
+would switch to
+\href{https://arxiv.org/pdf/2507.04538#page=11}{Eppstein's bottleneck algorithm}.
+For fixed $k$ the overhead is linear, even if the cover fails and we
+use the original fallback. With predictions $h$, let $B$ be the
+spread of $d-h$ on reachable representatives and $\mu$ the minimum
+mean arc length of a directed cycle after zero-component contraction
+and loop removal. Under the earlier promise $B\le c\mu$ for fixed
+$c\ge1$, the whole distance computation now takes linear time
+when the switch is unnecessary or either cover succeeds. The promise
+is separate from the cover condition.
+
+On the complete forward DAG of 86 vertices put the consecutive arcs
+first, then the remaining forward arcs. Use cost one, a return from
+last to first of cost $101\cdot86$, and a new source entering the first
+at cost 100. With zero predictions the earlier residual still has
+87 vertices and 3,657 arcs. Its 113 pending heads lie on one fixed
+path. The first projection has 128 vertices, 126 fixed arcs and 113
+queries. A sparse strip with incomparable returning endpoints in
+the tests defeats a cap of two. In general the number of chains
+can grow with the number of queries.
+
+\textbf{Sorting.} Theorem 1 gives linear time on the opening example
+in either orientation convention. But a star with distinct arbitrary
+positive costs has all singleton runs after the first two vertices.
+Producing the order sorts the costs. Returning only indexed distances
+on a star is immediate. This obstruction applies to our sorted output
+and gives no superlinear lower bound for indexed distances.
+
+\textbf{Related work.}
+\href{https://arxiv.org/abs/2011.11772}{Sandlund and Zhang} give batch
+heap deletion. \href{https://arxiv.org/abs/2311.11793}{Haeupler et al.}
+study optimal distance ordering over weight assignments to fixed
+graphs. \href{https://www.jstage.jst.go.jp/article/ipsjjip/18/0/18_0_227/_article}{Takaoka and Nakagawa}
+use entropy of acyclic parts.
+\href{https://proceedings.neurips.cc/paper_files/paper/2024/hash/e08e1a60c006ac3f0c9f953626b0f0c8-Abstract-Conference.html}{Learning-augmented priority queues}
+use supplied predictions. For chain methods see
+\href{https://drops.dagstuhl.de/opus/volltexte/2023/18352/pdf/LIPIcs-SEA-2023-2.pdf}{reachability indexing}
+and \href{https://drops.dagstuhl.de/entities/document/10.4230/LIPIcs.ESA.2026.108}{maximum coverage by chains}.
+We make no priority claim.
+
+\textbf{Lean boundary.} \proofref{RunKey} and \proofref{RunStop}
+check the prefix, first gap, last row and interruption arguments.
+\proofref{RunCharge} proves the integer charge for traces satisfying
+the stated budget rules. \proofref{ScaleTail} checks transition
+equivalence and the suffix lemma. Heap and flow invariants, the
+realization of the traces, full runtime and correspondence to the
+programs are paper arguments. The numerical checks are finite.
+
+\newpage
+\heading{8 \quad Returning distances without sorting the leaves}
+
+A different application of the prefix argument can avoid global order.
+Use the original graph and initialize $D$ to the finite starts. For
+each vertex $y$ with a gap, keep its cheapest gap $g(y)$ in a heap
+and a tail $x$ witnessing it. Starts remain dominated. Every label
+is attained. Initially scan the rows of the starts.
+
+\textbf{One step.} Take any minimum gap $g(y)=D(x)+w(x,y)$.
+It gives $d(y)$ even with zero cycles. A strictly cheaper walk would
+be dominated along all its prefixes, since their costs are strictly
+smaller than this gap. It also gives $D(x)=d(x)$, since a cheaper
+walk to $x$ could be extended to $y$.
+
+On the first selection of tail $x$, scan its row and assign every
+currently unlabelled $v$ for which $D(x)+w(x,v)=g(v)$ the value
+$g(v)$. In all cases assign $y$ its exact value. Delete these assigned
+gap entries in one batch. Only then scan every newly assigned row to
+update the gaps. Other than $y$, these assignments may be provisional.
+Compare with the consistency tests in
+\href{https://www.cs.cmu.edu/afs/cs/Web/People/maxim/files/aij04.pdf}{Lifelong Planning A*}.
+
+\textbf{Invariant and cost.} Assignments are simultaneous and at the
+old gap values, so no previous offer still improves a changed head.
+For an unchanged head, previous offers can only get cheaper when their
+tails change. Rescanning changed rows thus maintains exact minimum
+gaps using only decreases and insertions. When no gap remains, walk
+induction proves all labels exact and covers every reachable vertex.
+Each vertex gets at most one first label and one subsequent correction,
+which must be exact. Hence each row is inspected at most three times
+including the first selection as a tail.
+For batch sizes $b_i$ the cost is
+\[
+  O\left(M+\sum_i b_i\log(n/b_i)\right),\qquad \sum_i b_i\le 2n .
+\]
+On a single-source star this is linear. Unrestricted provisional
+updates can be quadratic. On a unit path $0,\ldots,k$ add arcs of
+cost $3k-2i$ from $i$ to a hub and $k$ unit exits from the hub to
+new leaves. Updating on every improvement scans all exits $k+1$
+times as successive path vertices are selected.
+
+\textbf{A common limitation.} Subdivide each spoke of a star once.
+Use distinct first lengths in $(1,2)$ and second lengths all equal
+to 2. After the first batch, the successive gap minima sort the
+second endpoints, in either graph model. Theorem 1 sorts the first
+endpoints too. Thus both procedures can require sorting work on a
+tree with trivial indexed answers. \proofref{RunGap} checks exactness
+of both endpoints of a first gap and stability of an exact label.
+\end{document}
