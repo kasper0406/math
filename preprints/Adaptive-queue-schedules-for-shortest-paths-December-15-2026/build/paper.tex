@@ -1,0 +1,363 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=0.98in,headheight=14pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,xcolor,microtype,fancyhdr}
+\definecolor{ink}{RGB}{19,65,99}
+\usepackage[colorlinks=true,linkcolor=ink,urlcolor=ink,citecolor=ink,
+pdftitle={Adaptive queue schedules for shortest paths},
+pdfauthor={AI-assisted research note}]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Adaptive queue schedules for shortest paths}
+\fancyhead[R]{\small\color{ink}15 December 2026}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.2pt}
+\newcommand{\heading}[1]{\par\medskip\noindent{\color{ink}\large\bfseries #1}\par\smallskip}
+\newcommand{\proofref}[1]{\href{https://github.com/kasper0406/math/blob/main/preprints/Adaptive-queue-schedules-for-shortest-paths-December-15-2026/lean/#1.lean}{\texttt{#1}}}
+\newcommand{\Pset}{\mathcal P}
+\setlength{\parskip}{5pt}
+\linespread{1.055}
+\setlength{\parindent}{0pt}
+\raggedbottom
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\small\color{ink}\textsc{Research note \quad / \quad 15 December 2026 \quad / \quad Version 1}}\\[13pt]
+{\LARGE\bfseries Adaptive queue schedules for shortest paths}\\[7pt]
+{\large How often must a fast scheduler pass over cheaper labels?}
+\end{center}
+
+Suppose a shortest-path algorithm may choose at every step between the oldest
+waiting vertex and \emph{any} of the $K$ cheapest waiting vertices. It may
+use comparisons between arbitrary sums to decide. On sparse graphs we prove a
+worst-case lower bound of $\Omega(n\log(n/K))$ for this rule, including
+randomized mixtures. A simple change of order solves our examples in linear
+time. The proof quantifies how often a linear-time schedule must depart from
+the rule.
+
+\heading{1 \quad The scheduling model}
+Start with distance zero at the source, infinity elsewhere, and just the
+source pending. A scan removes one pending vertex and relaxes all its
+outgoing edges. Each strict improvement updates a single label. Append its
+vertex to the tail if absent and keep its place otherwise. A tie changes
+nothing. Neighbor order, scan order and stopping are adaptive. Even
+preprocessing with knowledge of the whole graph is allowed. Output is the
+array of current labels, indexed by vertex.
+
+Edge lengths are opaque. Any dependence of control on them goes through
+comparisons, including the outcomes of relaxations used to steer the run.
+Let $C$ count ternary comparisons and $W$ count strict label improvements.
+Each costs at least a constant in the usual sequential implementation.
+The counting argument even allows arbitrary ternary questions.
+
+Call a scan \emph{exceptional} if it skips the oldest record and at least
+$K$ pending vertices have strictly smaller labels just before removal.
+Let $J$ count such scans and $J_*$ count those that also improve an
+already pending vertex. Count a scan only once.
+
+\textbf{Theorem.} Fix integers $h\ge1$, $t\ge0$. Put
+\[
+ K=2^t,\quad R=16\cdot 2^{8h},\quad r=RK,\quad n=1+2r(2h+1),
+ \qquad B=rh^2/512 .
+\]
+There are positive integer weights on a fixed sparse topology such that,
+for any given randomized scheduler, with probability at least $3/4$ it
+fails to return correct labels or incurs the indicated cost.
+\[
+\begin{array}{ll}
+ \text{strongly connected directed graph} & C+W+hJ_*> B,\\
+ \text{connected undirected graph} & C+W+2h(h+1)J> B/2.
+\end{array}
+\]
+The input can depend on the scheduler but is fixed before the random draw.
+For the FIFO or top-$K$ rule both extra terms vanish. Since $B=\Theta(nh)$
+and $h=\Theta(\log(n/K))$, this gives the stated bound on both families.
+
+\textbf{The obstruction in brief.} Each row receives offers from right to
+left. Its best route runs left to right. FIFO tends to propagate errors,
+while a priority choice can overwrite an error before it spreads. To do
+this cheaply at many levels the scheduler has to learn a large part of
+an independent permutation at each level.
+\newpage
+
+\heading{2 \quad A graph that offers the wrong labels in reverse order}
+Put $d=2h$. For each of $r$ rows create relays $x_{ij}$ and cells $v_{ij}$
+with $0\le j\le d$. Choose independent uniform permutations $\pi_j$ of
+$\{0,\ldots,r-1\}$ for $j<h$ and use the identity later. Write
+\[
+ D_{ij}=(d+1)\big[(d+2)(r+1)+j(r+1)+\pi_j(i)\big],\qquad
+ L_j=d+1-j.
+\]
+The diagram shows a row for $d\ge4$, with $i$ suppressed. The dashed section
+stands for the intervening columns.
+\begin{center}
+\setlength{\unitlength}{1pt}
+\begin{picture}(334,66)
+\color{ink}
+\put(12,56){\makebox(0,0){$x_0$}}
+\put(87,56){\makebox(0,0){$x_1$}}
+\put(190,56){\makebox(0,0){$x_{d-1}$}}
+\put(263,56){\makebox(0,0){$x_d$}}
+\put(327,56){\makebox(0,0){$s$}}
+\put(12,10){\makebox(0,0){$v_0$}}
+\put(87,10){\makebox(0,0){$v_1$}}
+\put(190,10){\makebox(0,0){$v_{d-1}$}}
+\put(263,10){\makebox(0,0){$v_d$}}
+\put(327,10){\makebox(0,0){$s$}}
+\put(76,56){\vector(-1,0){53}}\put(246,56){\vector(-1,0){37}}
+\put(318,56){\vector(-1,0){42}}
+\put(23,10){\vector(1,0){53}}\put(209,10){\vector(1,0){37}}
+\put(276,10){\vector(1,0){42}}
+\multiput(101,56)(8,0){9}{\line(1,0){4}}
+\multiput(101,10)(8,0){9}{\line(1,0){4}}
+\put(12,45){\vector(0,-1){24}}\put(87,45){\vector(0,-1){24}}
+\put(190,45){\vector(0,-1){24}}\put(263,45){\vector(0,-1){24}}
+\end{picture}
+\end{center}
+Both occurrences of $s$ denote the same source. Include each arc below
+where its indices exist.
+\[
+\begin{array}{c|l@{\qquad}c|l}
+ \text{arc}&\text{length}&\text{arc}&\text{length}\\ \hline
+ s\to x_{id}&1&x_{ij}\to x_{i,j-1}&1\\
+ x_{ij}\to v_{ij}&D_{ij}+j-L_j&
+ v_{ij}\to v_{i,j+1}&D_{i,j+1}-D_{ij}\\
+ v_{id}\to s&1&&
+\end{array}
+\]
+The undirected version deletes the returns to $s$ and forgets orientation.
+The edge counts are $3r(d+1)$ and $r(3d+2)$ respectively. Every row is
+reachable and the directed rows lead back to $s$. Both graphs are simple.
+All lengths are positive.
+
+The distances of the relays and cells are $L_j$ and $D_{ij}$. The relay
+path, the offer at $j=0$ and the forward cell path attain them. These
+distances satisfy every edge inequality, including every allowed reverse
+one. A cell label in $[D_{ij},D_{ij}+j]$ always exceeds all relay distances.
+Such intervals are disjoint, ordered by layer first and by $\pi_j$ within
+each early layer.
+
+\textbf{Directed execution.}
+Relays in a row are scanned in descending order. Each offers $D_{ij}+j$ to
+a fresh cell, since its predecessor has yet to be issued. Keep a virtual
+row with every cell initially pending, with label $D_{ij}+g_j$ and
+$g_j=j$. A cell is selectable physically only after its relay scan.
+If $a$ offers remain, the visible positions are $j\ge a$.
+A scan at $j<d$ sets $g_{j+1}=g_j$ and activates the successor. A scan at
+$d$ just removes that record in the virtual row.
+
+Let $k$ start at zero and advance by one when position $k$ is scanned.
+Induction gives nondecreasing gaps with $0\le g_j\le j$ and $g_j=0$
+exactly for $j\le k$. For $j<d$, pending membership is equivalent to
+$g_j<g_{j+1}$. Hence each such scan strictly improves its successor.
+No pending record is below $k$ and $k$ is pending if $k\le d$. Correctness
+at $d$ requires $k\ge d$. The unissued prefix has its initial gaps and
+memberships throughout.
+
+If adjacent visible cells are pending, the successor is older. Issuance
+respects this ordering. Reactivation of a successor comes just after
+removing its predecessor. Thus a FIFO scan cannot overwrite a pending
+successor. This observation also holds for the oldest visible cell in
+any chosen row.
+\newpage
+
+\heading{3 \quad Charging missed priorities}
+Use one representative per unfinished row. While $a>0$, use the next
+pending relay $x_{i,a-1}$. Otherwise use cell $k$ if $k\le d$. Each is
+physically pending. Replacing the next relay by the virtual cell $k$
+can only increase its label.
+
+For a normalized script of relay and visible cell scans define its fee
+$F$ to be one per cell scan below $d$, plus $h$ whenever that scan
+overwrites a pending successor and at least $K$ representatives are
+strictly cheaper than the scanned cell. The directed execution gives
+$F\le W+hJ_*$ by the ordering property. We will count all successful
+scripts with small fee, ignoring how a scheduler chose them.
+
+\textbf{An order from the script.}
+For each $j<h$, order the rows by the time they advance from $k=j$ to
+$j+1$. The order $o_j$ is a permutation determined by the script alone.
+Write $q_{ij}$ for the number of rows later than $i$ in $o_j$ that have
+smaller $\pi_j$ value. Mark $(i,j)$ if $q_{ij}\ge K$. Call a row late
+if it is among the last $K$ in any of these $h$ orders. At most $hK$
+rows are late.
+
+Before a non-late row reaches $k=h$, consider a scan of its position
+$\ell$ that overwrites a pending successor.
+\begin{itemize}
+\setlength\itemsep{2pt}
+\item If $\ell=k$ and $(i,k)$ is marked, each of the $q_{ik}$ later
+rows has progress at most $k$. Its representative is cheaper by the
+layer order or the within-layer permutation.
+\item If $\ell>k$, at least $K$ rows still have progress at most $k$,
+counting row $i$ itself. They all give cheaper representatives.
+\end{itemize}
+In either case the scan pays the surcharge. An unsurcharged overwrite
+can therefore occur only once for each unmarked advance in this prefix.
+
+\textbf{Accounting.}
+Give each virtual pending position $\ell$ potential $(h-\ell)_+$.
+The total starts at $\sum_{j<h}(h-j)$ and vanishes by $k=h$.
+A scan creating a new pending successor drops the total by at most one,
+and a scan at $d$ drops it by zero. An overwrite can drop it by up to
+$h$. Subtracting the possible free drops for unmarked advances shows
+that the fee in a non-late row covers $\sum_{j:\,(i,j)\ {\rm marked}}(h-j)$.
+
+Discard at most $\lfloor h/16\rfloor$ final layers of weight below $h/16$
+in each row and allow every mark on a late row. The total mark count $b$
+therefore satisfies
+\[
+ hb\le16 F+rh\lfloor h/16\rfloor+h^3K.
+\]
+For $F\le B$ this gives $b\le rh/8$, using $hK\le r/32$.
+\newpage
+\heading{4 \quad Counting scripts}
+Write $N=rh$. For a fixed successful script, the $q_{ij}$ determine
+all permutations. In order $o_j$, remove the element of zero-based
+rank $q_{ij}$ from the sorted list of remaining values to obtain
+$\pi_j(i)$. This is the Lehmer code in the order of the advances.
+
+A given mask of $b$ marks allows at most $r^b K^{N-b}$ choices of the
+digits. Thus one script with fee at most $B$ covers at most
+$2^N R^{N/8}K^N$ permutation families. The bound also holds when the
+script never succeeds. A ternary tree has at most $3^B$ leaves at depths
+at most $B$. Truncation works even for an unbounded algorithm, because
+its terminating comparison transcripts are prefix-free. The parameters
+give
+\[
+ 4\cdot 3^B\,2^N R^{N/8}K^N\le (r!)^h .
+\]
+Indeed $r!\ge(r/4)^r$ by doubling from one, using
+$(2u)!\ge u!\,u^u$. After cancellation it suffices that
+$4\cdot 3^B\,8^N\le R^{7N/8}$, immediate from $B=Nh/512$.
+
+Each deterministic seed can therefore be correct with $C,F\le B$ on
+at most a quarter of the uniform input family, even if it is allowed
+to choose any one of its shallow leaf scripts on each input.
+Average over the random seed and then over the finite input set. Some
+fixed input has probability at most $1/4$ of such success. This proves
+the directed claim.
+
+\heading{5 \quad What changes with reverse edges?}
+In the undirected graph an unissued cell can get a provisional label
+from the next cell. To handle this, track a row's relay scans at their
+true distances. The first is $x_{id}$ and thereafter it is the first
+scan of each successive relay after its predecessor in the relay path.
+These times are determined by the vertex sequence. Indeed every edge
+into a relay except the forward relay edge has strictly positive slack
+in the distance inequalities. The next relay is pending at its correct
+label until scanned, even if a more expensive offer reached it earlier.
+A successful run has to scan through $x_{i0}$ to obtain the exact label
+at $v_{i0}$, whose only tight incoming edge is from $x_{i0}$.
+
+Stop tracking new exceptions at the instant only $K$ rows remain with
+unscanned exact relays. Set these $K$ rows aside. Also set aside any row
+in which, before this cutoff, a cell is scanned before its own exact
+relay scan. We next show that each such row costs a distinct exceptional
+scan, and that all retained rows follow the directed rules. This choice
+of rows depends only on the scan sequence.
+\newpage
+
+\heading{6 \quad The undirected projection}
+Until the first premature cell scan in a row, its issued cells obey the
+directed simulation and the older-successor rule. When $a>0$, the only
+possible finite unissued cell is $v_{i,a-1}$. If present, it is pending
+\emph{behind} $x_{i,a-1}$, its label exceeds $D_{i,a-1}+a-1$, and its
+issued successor is absent from the queue.
+
+To see the invariant, initially only the last relay is pending. A
+backward relaxation to an issued cell cannot improve it by layer
+separation. Backward relaxation from an issued cell to its relay or
+from a relay to the previous relay on the path cannot improve their
+exact labels. A scan of the lowest issued cell $v_{ia}$ can reach
+$v_{i,a-1}$ prematurely, but it does so after the next relay was
+enqueued. The new offer is larger than the direct one to come, and
+$v_{ia}$ has just been removed. No edge can reactivate it until the
+lower cell is issued or scanned. No route can reach farther into the
+unissued region without scanning this provisional record or the next
+relay. On the next relay scan the direct offer either creates a fresh
+record or lowers the provisional one in place. In the latter case the
+successor is absent, so retaining the position respects the older-successor
+rule. This closes the induction for either insertion order.
+
+\textbf{Example.} Suppose the last relay $x_{id}$ appends $v_{id}$ and
+then $x_{i,d-1}$. A FIFO scan of $v_{id}$ can wake $v_{i,d-1}$ via
+the reverse cell edge. This newly woken cell waits behind $x_{i,d-1}$,
+and its successor $v_{id}$ has left the queue. The direct offer at
+$x_{i,d-1}$ therefore restores the directed state without violating
+the order of adjacent waiting cells.
+
+The first premature scan thus passes over an older relay. Before the
+cutoff, more than $K$ distinct pending exact relays are cheaper, including
+those in previously discarded rows that still have unscanned exact relays.
+This scan contributes to $J$. There are at most $K+J$ discarded rows.
+
+\textbf{Build one normalized script per leaf.}
+Put the discarded rows \emph{first}, issuing each in full and then
+scanning its cells from zero through $d$. This costs at most
+$A=2h(h+1)$ per discarded row even if every forward update incurs the
+surcharge. These rows have no remaining representatives. Append the
+original scans on retained rows in their original order, omitting the
+initial source scan. The invariant proves their legality, labels and
+completion. The representatives counted on these rows are distinct
+pending vertices in the original run. A surcharged scan must have
+skipped the oldest vertex by the older-successor rule. It is distinct
+from all scans used to discard rows.
+
+It follows that $F\le W+AJ+AK$. The choice of parameters gives
+$AK\le B/2$. Consequently $C+W+AJ\le B/2$ implies $C,F\le B$. The
+count in Section 4 now applies to these normalized scripts as well.
+This proves the undirected claim. \hfill$\square$
+\newpage
+
+\heading{7 \quad Consequences and limits}
+\textbf{How far from minimum?}
+Under FIFO or top-$K$ scheduling the worst-input expected work is
+$\Omega(n\log(n/K))$ for exact randomized algorithms. Error probability
+$\varepsilon<3/4$ leaves probability at least $3/4-\varepsilon$ of exceeding
+the appropriate threshold. For general $n,K$, round $K$ up to a power of
+two and take the largest fitting $h$, padding by isolated vertices. The
+next size increases by a factor at most $512$. When $n/K$ is bounded,
+the ordinary linear output cost suffices. Connectivity is asserted for
+the displayed sizes.
+
+For an arbitrary pending-vertex scheduler with worst-input expected work
+at most $c n$ on these sparse graphs, choose $h$ a sufficiently large
+\emph{constant} depending on $c$. Let $t$ grow. Markov's inequality makes
+$\Pr(C+W>B/4)\le1/4$ for this choice. For exact algorithms the theorem
+then forces, with probability at least $1/2$ on some input, $\Omega(n)$
+non-FIFO scans each passing over at least $K=\Theta(n)$ cheaper vertices.
+On the directed family these scans must also lower a waiting label.
+Thus the sum of the numbers of cheaper records skipped can be
+$\Omega(n^2)$. The constants can be very small.
+
+\textbf{Why the general problem survives.}
+Issue all relay offers first, then scan each row from zero to $d$. Every
+cell is scanned once, at its correct distance, with linear total work.
+This uses the freedom to skip cheap pending records. More generally, if
+an arbitrary linear-time solver existed, one could use its distances
+to traverse tight edges from the source and scan in discovery order in
+one additional linear pass. Each discovered vertex has its exact label
+when scanned, even with zero-length cycles. The unrestricted scheduler
+model with auxiliary computation therefore retains the central difficulty.
+
+\heading{8 \quad Evidence and earlier work}
+\proofref{QueueChain} and \proofref{QueueCharge} check the row invariants
+and potential. The coding and fee bounds are in \proofref{QueueCount}
+and \proofref{QueueSchedule}. \proofref{QueueTransfer}, \proofref{QueueWorst} and
+\proofref{QueueZig} check graph distances, delayed offers, finite tree
+counting, the reserve and averaging for finite multisets. The physical
+queue projections, asymptotics and arbitrary random seeds are paper
+arguments. The accompanying checks exercise the projections on small
+graphs.
+
+\href{https://doi.org/10.4230/LIPIcs.ISAAC.2024.8}{Atalig et al.} restrict
+queries in adaptive relaxation lower bounds.
+\href{https://arxiv.org/abs/2311.11793}{Haeupler et al.} study distance
+ordering. \href{https://web.mit.edu/dimitrib/www/SLF.pdf}{Bertsekas}
+changes insertion order.
+\href{https://mc.uwaterloo.ca/pubs/relaxed_sched/p377-alistarh.pdf}{Alistarh et al.}
+analyze relaxed priority scheduling.
+\href{https://odr.chalmers.se/items/72cbd8e5-8bc9-4155-8fc6-0cd0d606f0bd}{Bergl\"of and Berg}
+measure parallel SSSP work empirically. We found no matching theorem
+in the sources searched. This AI-assisted note makes no priority claim.
+\end{document}
