@@ -1,0 +1,432 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=0.98in,headheight=14pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,xcolor,microtype,fancyhdr}
+\definecolor{ink}{RGB}{19,65,99}
+\usepackage[colorlinks=true,linkcolor=ink,urlcolor=ink,citecolor=ink,
+pdftitle={Simultaneous corrections for shortest paths},
+pdfauthor={AI-assisted research note}]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Simultaneous corrections for shortest paths}
+\fancyhead[R]{\small\color{ink}15 December 2026}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.2pt}
+\newcommand{\heading}[1]{\par\medskip\noindent{\color{ink}\large\bfseries #1}\par\smallskip}
+\newcommand{\proofref}[1]{\href{https://github.com/kasper0406/math/blob/main/preprints/Simultaneous-corrections-for-shortest-paths-December-15-2026/lean/#1.lean}{\texttt{#1}}}
+\newcommand{\Pset}{\mathcal P}
+\setlength{\parskip}{5pt}
+\linespread{1.055}
+\setlength{\parindent}{0pt}
+\raggedbottom
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\small\color{ink}\textsc{Research note \quad / \quad 15 December 2026 \quad / \quad Version 1}}\\[13pt]
+{\LARGE\bfseries Simultaneous corrections for shortest paths}\\[7pt]
+{\large Choosing batches without knowing the distances}
+\end{center}
+
+Suppose a single simultaneous relaxation gives correct distances at a
+million vertices and misses one very close vertex. Can we identify
+the correct initial segment without inspecting every outgoing row?
+We give an adaptive algorithm for this problem. We then change the
+order using predictions, prove which answers survive a bad prediction,
+and show a limit of working in distance order.
+
+\heading{1 \quad A bound from the true shortest paths}
+
+Take a directed multigraph with $n$ vertices and $m$ arcs of
+nonnegative real length. An undirected edge gives two arcs.
+Reals support comparison and addition. Indexing and counting use
+ordinary integer operations. Write $M=m+n$. Minimize initial cost
+plus walk length. At each vertex take the cheaper of two optional
+starts $S$ and $D_0$, writing infinity for absence. A single zero in
+$S$ suffices for the usual problem. Putting known walk lengths in
+$D_0$ leaves its answers unchanged.
+
+Contract strongly connected components of zero arcs, retaining minima
+of each start array, and drop loops. Use a fixed topological rank $r$
+of the remaining zero arcs to break ties. At every extension the key
+$(t,r(x))$ of a walk costing $t$ at $x$ increases strictly.
+
+List the $N$ vertices with $d(x)<D_0(x)$ by their true keys. A
+partition of this list into contiguous blocks is \emph{allowed} if
+each vertex has at least one of the following witnesses.
+\begin{itemize}
+\setlength\itemsep{0pt}
+\item Its distance is its start $S(x)$.
+\item It has an incoming arc from a vertex $u$ with
+$d(u)+w=d(x)$ and either $d(u)=D_0(u)$ or $u$ in an earlier block.
+\end{itemize}
+
+\textbf{Theorem 1.} Without the list or the partition, the algorithm
+returns exact indexed distances in linear space and deterministic
+total time, for \emph{every} allowed partition with sizes $L_i$,
+\[
+   \boxed{\quad O\left(M+\sum_i L_i\log(N/L_i)\right).\quad}
+\]
+The sum is zero for an empty list. Logs are natural unless indicated.
+The algorithm need not order the vertices within a block. Bounded
+entropy of the block proportions suffices for linear time.
+
+\newpage
+\heading{2 \quad One simultaneous relaxation}
+
+Let $D$ be the current table, initially $D_0$. An update replaces a
+label only by an exact cheaper answer. Keep another table
+\[
+ P(v)=\min\left(D(v),S(v),\min_{u\to v}(D(u)+w)\right).
+\]
+Call a row active when $P(v)<D(v)$. A heap contains precisely these
+vertices with key $(P(v),r(v))$. If the heap is empty, the starts are
+dominated and the arc inequalities hold at $D$. Walk induction and
+attainability of all finite records prove correctness.
+
+\textbf{A boundary found by looking one step further.}
+Without yet changing $D$, consider the least key
+\[
+ B=\min_{\substack{x\to y,\ P(x)<D(x)\\P(x)+w<P(y)}}(P(x)+w,r(y)).
+\]
+An empty minimum is infinity. Only active tails can improve $P$,
+since the other extensions are included in $P$ already. Call each
+such improvement a signal. Every signal is strictly later than its
+generating row and cannot coincide with any finite key of $P$.
+
+\textbf{Lemma.} $B$ is the first true key missing at $P$, or infinity
+if none is missing. All active rows strictly before $B$ give exactly
+the longest initial segment of the remaining list that is allowed
+as the next block.
+
+\emph{Proof.} Consider the earliest vertex $y$ with $P(y)>d(y)$.
+Every true key earlier in the order is correct at $P$. The start
+cannot give the answer at $y$. A cheapest walk therefore ends in a
+tight edge $x\to y$ with an earlier tail. Then $P(x)=d(x)$, and
+$P(x)<D(x)$ since the old extensions did not reach $d(y)$. This
+produces a signal at the true key of $y$. Conversely any signal
+improves a label strictly and costs at least the true distance at
+its head. Thus none can precede this first missing key. If there is
+no missing key, there can be no signal.
+
+The entries of $P$ attaining the optimum strictly below $D$ are
+exactly those with a witness from the starts or the current exact
+labels. Indeed a tight offer from $D$ must have an exact tail, since
+a cheaper walk there would improve the head. This proves the claimed
+maximality. When $B$ is finite, its generating tail belongs to the
+block, so it is nonempty. \hfill$\square$
+
+\textbf{Commit together.} Set $D=P$ on the selected rows, remove
+their heap entries, then relax their outgoing arcs into $P$, with a
+heap insertion or decrease on improvement. This restores the table
+identity. A selected vertex cannot change again. Section 3 explains
+how to find the block without a full scan for $B$.
+
+\newpage
+\heading{3 \quad Finding the boundary without sorting}
+
+Freeze $P$ during a batch. Keep a running minimum $b$ of the signals
+seen so far, initially infinity. Extract unordered groups of the
+cheapest heap entries of sizes $1,2,4,8,\ldots$, truncating to the
+number left. Stop when the heap is empty or the cheapest untested
+entry is later than $b$. Inside each extracted group apply the rule
+below. No row later than $b$ can generate an earlier signal. Thus
+the final $b$ equals $B$. Before committing, restore any extracted
+entry later than $B$ with its original key.
+
+\textbf{Protecting large rows.} Extracting a group of $k$ vertices
+does not entitle us to inspect all of their arcs. The same expensive
+vertex might be restored in many different batches. Give $x$ mass
+$1+\deg^+(x)$. Use the following loop on the as yet untested part
+of the group, with the original budget $k$ throughout.
+\begin{enumerate}
+\setlength\itemsep{1pt}
+\item In key order, locate the first row $x$ through which cumulative
+mass exceeds $k$. Ordinary median selection and partitioning by the
+pivot, keeping track of the mass on the low side, take linear time.
+If there is no such row, inspect the entire remainder and end the loop.
+\item Inspect all rows of this remainder cheaper than $x$, updating
+$b$. If $b$ is earlier than the key at $x$, stop the batch. All
+untested rows are later than $b$.
+\item Otherwise $x$ will be accepted. Inspect it, discard the tested
+part of the group from the loop and continue on the later part.
+\end{enumerate}
+When a group ends with a signal earlier than its largest entry, the
+batch is over. Otherwise use the heap stopping rule.
+
+\textbf{Cost outside the heap.} Each iteration passing step 3
+certifies more than $k$ units of mass. Indeed the earlier rows and
+$x$ precede all signals still possible. Pay for partitioning from
+this mass. A final iteration not reaching step 3 costs $O(k)$
+including its scans. If the batch accepts $L$ entries, every group
+before the last was entirely accepted. The last starts with an entry
+that will also be accepted. Thus its size is at most $L$ and the
+total number extracted is less than $2L$. There are at most $m+2N$
+validation arc inspections, in addition to the initial and committing
+scans of at most $m$ arcs each.
+
+For example, maintain two cheap vertices per layer and one expensive
+hub in the heap. Only the second cheap vertex generates the next
+layer. The hub is repeatedly selected in groups of size two. In the
+test with 4,096 layers its row is restored 4,095 times but inspected
+only once during validation.
+
+\newpage
+\heading{4 \quad Accounting against a partition chosen in hindsight}
+
+Use the selectable Fibonacci heap of
+\href{https://arxiv.org/abs/2011.11772}{Sandlund and Zhang}.
+Insertions and decreases take amortized constant time and unordered
+extraction of the $k$ cheapest costs $O(k(1+\log(n/k)))$ amortized.
+The amortization here bounds total deterministic time. Section 8
+discusses the implementation.
+
+Write $c(s)$ for the least integer $i\ge0$ with $s2^i\ge n$.
+The charge for a batch of size $L$ satisfies
+\[
+  \sum_{\text{groups }k} k(1+c(k)) \ \le\ 2L(1+c(L))+4L .
+\]
+For clarity, number a group by the number $j$ of groups still to
+come. If $b=c(k)>d+j$ with $d=c(L)$, put $b=d+j+u+1$. Then
+$k2^{d+j+u}< n\le L2^d$ and $u+1\le 2^u$. In all cases,
+\[
+          k(1+b)\le k(1+d)+kj+L2^{-j}.
+\]
+The sum of $kj$ counts previous group sizes at every extraction.
+These sizes total less than $2L$ over the extractions by doubling.
+The geometric remainder is at most $2L$. This proves the estimate.
+
+\textbf{Comparing partitions.} In the true list, let $R_i$ be the
+shortest prefix making vertex $i$ available at its optimum by one
+relaxation. Its length is zero for a start or a tight extension from
+an initially correct tail. Otherwise use the smallest one-based index
+of any tight predecessor in the list. The value is less than the
+one-based index of $i$.
+
+Every block of an allowed comparison partition meets at most two
+greedy blocks. Otherwise it contains the first vertex of the third
+greedy block it meets. That vertex was unavailable even after the
+prefix ending just before the second of those blocks, by maximality.
+The comparison block began still earlier, a contradiction.
+
+For a comparison block of size $p$, consider its intersection of
+size $s>0$ with a greedy block of size $L$. By $s\le L$ and the
+same power-of-two inequality at $j=0$,
+\[
+             s(1+c(L))\le s(1+c(p))+p.
+\]
+Sum at most twice per comparison block. Thus the greedy partition
+pays at most two extra binary digits per vertex. Since
+$N\log(n/N)=O(n)$ for $N>0$, this proves Theorem 1. The proof
+compares entropy charges, without asserting a minimum runtime among
+all shortest-path algorithms.
+
+\newpage
+\heading{5 \quad Orders suggested by predictions}
+
+Let $h$ be any finite forecast on the representatives. Use the score
+\[
+                        (t-h(x),r(x))
+\]
+for a cost $t$ at $x$. Compare differences by adding the opposite
+terms, so the real operations stay comparison and addition. A
+\emph{forward} arc strictly increases score when extending a walk.
+This is independent of the starting cost. For a forecast on the
+original graph take the representative's value on contraction.
+
+Run Sections 2--3 in score order, using only forward arcs for signals.
+Always relax \emph{all} outgoing arcs to vertices outside the finalized
+set after each batch, and ignore offers into that set. A key need
+only be strictly cheaper than $D_0$ to enter the heap before its
+vertex is finalized. All initial one-step offers from $D_0$ are used.
+The increasing-signal property still gives all the work bounds
+against actual batch sizes. The first pass may now give suboptimal
+labels. Every finite label is, however, the cost of a walk.
+
+\textbf{Theorem 2.} Use the list of vertices needing correction as
+in Section 1 but sort by true score. If there exists any allowed
+partition in this order, the first pass is exact and the bound of
+Theorem 1 holds for every such partition. This holds in particular
+if each vertex needing correction has an optimal start, a tight edge
+from an initially correct vertex or at least one forward tight
+predecessor. Other edges can violate the score ordering.
+
+\emph{Proof.} Consider the first missing optimum at $P$ under the
+induction hypothesis of exact previous batches. As before, its
+optimal start or a tight extension from $D$ would contradict the
+miss. Hence it has a forward tight predecessor with an earlier score,
+already exact at $P$ and active. That extension supplies the required
+signal. Every signal is at least the true score of a missing optimum.
+Therefore the same maximality and charge proofs go through. Ignoring
+arcs into finalized vertices is safe under the induction hypothesis.
+\hfill$\square$
+
+\textbf{Arbitrary forecasts.} To ensure exact output, run the ordinary
+algorithm afterward with the provisional answers as the new initial
+table, retaining $S$. This preserves distances because the provisional
+table consists of walk lengths and never increases the original
+$D_0$. An exact first pass leaves the second heap empty. In general
+each pass costs at most $O(M+n\log(n+1))$. The actual repair
+charge depends only on the wrong answers and their grouping.
+
+\newpage
+\heading{6 \quad Partial correctness under a bad forecast}
+
+\textbf{Theorem 3.} After a forecast pass every label is at most the
+cost of any walk using only forward arcs from $S$, the initial table,
+or a single arc out of that table. Consequently after $k+1$ passes
+with the same forecast, every vertex admitting a shortest walk with
+at most $k$ nonforward arcs is exact. This assertion imposes no
+condition on paths to other vertices.
+
+\emph{Proof.} Regard the three sorts of initial offers as extra starts
+$A$ on the forward subgraph. Inductively, at previously finalized
+vertices the installed labels dominate the costs of all such walks.
+At the current cutoff $B$, any such walk with end score below $B$
+has all its prefix scores below $B$. Induct along that walk. The
+initial offer is present or dominated. If a head is already finalized,
+use the induction hypothesis. Otherwise an extension from a finalized
+tail was relaxed. From an unfinalized tail its dominating label is
+either unchanged from the initial table, whose extensions were used
+at setup, or active. In the latter case the extension still ends below
+$B$ and cannot be a strict improvement, by the signal test.
+
+When finalizing a vertex, any cheaper competing forward walk ends
+before its key and hence below $B$. The preceding argument rules it
+out. At termination take $B$ infinite and use that no unfinalized
+vertex is active. This proves domination everywhere. The next pass
+continues across one arbitrary arc from the preceding labels, then
+along any forward suffix. Induction on the number of exceptions and
+attainability of all labels prove the result. \hfill$\square$
+
+\textbf{A forecast computed from the graph.} Put the source in $D_0$.
+In a breadth-first tree let $h(v)$ be the cost of the first edge
+towards $v$ and use zero for unreachable vertices and the source.
+Consider $k$ branches, each a full binary tree of depth $D$ with
+internal edge lengths two. Enter root $j$ at fee $jR$ for
+$j=1,\ldots,k$ and $R=4(D+1)$. From every nonroot in branch $j<k$
+add a link of length $R-1$ to the corresponding parent in branch
+$j+1$. The construction also works with all edges undirected.
+
+Visit roots in increasing identifier order $j$. Depth order with
+earlier branches first gives the native parent before any competing
+discovery. The distance at depth $i$ is $jR+2i$, as the added links
+satisfy both distance inequalities. The forward link raises the
+forecast by $R$ at cost $R-1$, violating feasibility. Nevertheless
+the scores have first coordinate $2i$ and the block sizes are
+$k2^i$, of bounded entropy by a geometric sum. Even as $D$ grows
+the total bound here is linear.
+
+\newpage
+\heading{7 \quad How much distance order forces comparisons?}
+
+Take $r$ payload leaves. Independently choose classes
+$a_x\in\{0,\ldots,q-1\}$ with $q=2^h\ge2$ and $q\le r$.
+From the source give each leaf one edge costing $4a_x+1$.
+Attach a path of $2(q-1)$ edges of length two from the same
+source. Its consecutive pairs of markers have distances
+$4i+2,4i+4$ for $0\le i<q-1$. Use either outward arcs or both
+directions. The graph has size $\Theta(r)$, and copying the payload
+costs and scanning the path suffices for indexed output.
+
+\textbf{Restricted rule.} Suppose a comparison transcript fixes
+batch numbers of these vertices. For each marker pair the left marker
+must be in a strictly earlier batch than the right. All but at most
+$b$ payloads must be in a batch no later than the left marker when
+$a_x\le i$, and no earlier than the right when $a_x>i$, at every
+boundary $i$. Exceptions can depend on the input. All ordered
+one-step partitions of Section 1 with $D_0$ empty obey the rule
+with $b=0$, since the marker path has unique predecessors.
+
+For every compliant payload, count the right markers in batches no
+later than its batch. The answer equals $a_x$. Thus with $b=0$
+each transcript determines all classes. Otherwise record an
+exception mask of $r$ bits and the exceptional classes in order,
+padded to $b$ words of $h$ bits. At most $2^{r+hb}$ inputs can
+share a transcript. Under uniform inputs the leaf entropy of a
+ternary comparison tree is at least the input entropy minus the log
+of this capacity. Some input therefore needs at least
+\[
+             \frac{(h(r-b)-r)\log 2}{\log 3}
+\]
+expected comparisons, replacing $h(r-b)-r$ by $hr$ for $b=0$.
+This also holds for always-correct randomized algorithms following
+the rule, by fixing tapes and averaging on this finite family.
+For $q$ of order $r$, linear work under the rule requires
+$r-b=O(r/\log r)$.
+
+\textbf{Variable exceptions.} Even an arbitrary transcript-based
+decoder needs, under uniform inputs, mean comparison count $C$ and
+mean number of mistaken classes $e$ satisfying
+\[
+           C\log 3+(r+he)\log 2\ \ge\ rh\log 2 .
+\]
+Indeed conditional on a tape and transcript, send the mistake mask
+followed by the correct words at the marked coordinates. This is a
+binary prefix code, since the mask fixes the remaining length.
+Its conditional mean length bounds the remaining entropy in bits.
+The comparison transcript contributes at most $C\log 3$ nats by
+the ternary prefix bound averaged over tapes. This variant is a
+paper argument. A decoder reading numeric registers would need to
+charge any further comparisons.
+
+\textbf{Sharpness with prescribed class counts.} With $b=0$ and
+positive multiplicities $l_i$ summing to $r$, there are
+$r!/\prod_i l_i!$ distinct assignments. Their log count is at least
+$H-r$ for $H=\sum_i l_i\log(r/l_i)$, by the integral bound on
+$\log(r!)$. Conversely take one block per payload class, and
+singleton blocks for the source and markers. Theorem 1 gives
+$O(r+H)$ work. Indeed $H\ge(q-1)\log r$ by concentrating all
+excess at one class, which minimizes entropy by concavity. Thus the
+entropy dependence is sharp up to linear overhead for this rule.
+
+\newpage
+\heading{8 \quad Implementation and scope}
+
+\textbf{Selection.} The reference code follows
+\href{https://arxiv.org/abs/1802.07041}{Kaplan, Kozma, Zamir and Zwick},
+\href{https://arxiv.org/abs/2011.11772}{Sandlund and Zhang}, and
+\href{https://cs.au.dk/~gerth/slides/sosa21.pdf}{Brodal's soft sequence heaps}.
+Heapify the root list and each exposed child list separately.
+An item now has at most three children, two on its sibling list and
+one representing its original children. Insert the first root into
+a temporary soft heap. In $k$ extractions expand each item when it
+is first extracted or reported corrupted, inserting its children.
+Apply exact linear selection to all inserted items, then delete the
+chosen handles together from the Fibonacci heap. A corrupted item
+is expanded when announced, so a later extraction of it needs only
+a count at its upper representative. Pruning keeps the lower
+witnesses explicitly for notification.
+
+The soft error parameter is $1/16$. For $I$ insertions at most
+$k+I/16$ items have expanded, hence $I\le1+3(k+I/16)$.
+Any unseen target has a pending uncorrupted ancestor of no greater
+key. Each extraction while it remains unseen therefore accounts
+for a distinct item of original key at most the target key. This
+justifies final exact selection from the pool. The Fibonacci degree
+bound charges exposed child lists by $O(k(1+\log(n/k)))$ and the
+root list by consolidation and prior updates, as in the cited work.
+
+\textbf{Comparison to other approaches.}
+\href{https://arxiv.org/abs/1903.12085}{Kainer and Tr\"aff} study
+safe parallel settlements and an oracle for all correct vertices.
+Here only the maximal initial segment is recovered, scored against
+contiguous partitions. The total-work bound differs from a parallel
+depth bound. See also
+\href{https://www.jstage.jst.go.jp/article/ipsjjip/18/0/18_0_227/_article}{entropy of acyclic parts},
+\href{https://arxiv.org/abs/2311.11793}{distance ordering} and
+\href{https://www.cs.cmu.edu/afs/cs/Web/People/maxim/files/aij04.pdf}{incremental repair}.
+No priority claim is made.
+
+\textbf{Remaining obstacle.} Subdivide a star into three-edge arms
+with costs $1,4a_x,1$ for a permutation of $1,\ldots,r$.
+The middle endpoints reveal sorted order under both the ordinary
+and the first-edge forecasts. The latter is constant off the source.
+Add unit returns from leaves to the source for strong connectivity,
+or use both directions. The unrestricted indexed problem stays open.
+
+\textbf{Lean boundary.} \proofref{SimPrefix}, \proofref{SimScore}
+and \proofref{SimTrail} check semantic steps and protection.
+\proofref{SimCharge} checks the partition comparison.
+\proofref{Transfer} and \proofref{Trace} check transcript counting.
+The reductions to these hypotheses, data structures and full runtime
+remain written arguments. The programs are tested separately.
+\end{document}
