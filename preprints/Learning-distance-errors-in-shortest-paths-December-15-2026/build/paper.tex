@@ -1,0 +1,363 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=0.98in,headheight=14pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,xcolor,microtype,fancyhdr}
+\definecolor{ink}{RGB}{19,65,99}
+\usepackage[colorlinks=true,linkcolor=ink,urlcolor=ink,citecolor=ink,
+pdftitle={Learning distance errors in shortest paths},
+pdfauthor={AI-assisted research note}]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Learning distance errors in shortest paths}
+\fancyhead[R]{\small\color{ink}15 December 2026}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.2pt}
+\newcommand{\heading}[1]{\par\medskip\noindent{\color{ink}\large\bfseries #1}\par\smallskip}
+\newcommand{\proofref}[1]{\href{https://github.com/kasper0406/math/blob/main/preprints/Learning-distance-errors-in-shortest-paths-December-15-2026/lean/#1.lean}{\texttt{#1}}}
+\newcommand{\Pset}{\mathcal P}
+\setlength{\parskip}{5pt}
+\linespread{1.055}
+\setlength{\parindent}{0pt}
+\raggedbottom
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\small\color{ink}\textsc{Research note \quad / \quad 15 December 2026 \quad / \quad Version 1}}\\[13pt]
+{\LARGE\bfseries Learning distance errors in shortest paths}\\[7pt]
+{\large Exact answers from inconsistent predictions and unknown offsets}
+\end{center}
+
+Suppose that every vertex has an old distance estimate. The new distances
+differ from those estimates by two unknown amounts, possibly of opposite
+sign and arbitrarily far apart. Even if the two classes alternate along a
+shortest path, a linear amount of work suffices to find all the distances.
+The same is true with a bounded amount of noise and a constant number
+of guesses per vertex. No order on the vertices or feasibility of the
+estimates is needed.
+
+\heading{1 \quad Results}
+
+Take a directed graph on $n\ge1$ vertices with $m$ arcs of nonnegative real length.
+A walk pays an initial cost $c(x)$ at its first vertex and the sum of
+the lengths traversed. A start may be absent, denoted $\infty$. Write $d$
+for the minimum cost, with $\infty$ for unreachable vertices. A single
+zero start gives the usual single-source problem. Replace each undirected
+edge by two arcs. The output is indexed by vertex. Put $M=m+n$.
+
+\textbf{Theorem 1 (exact offsets).} Given arbitrary finite predictions
+$h(v)$, let $K$ count the distinct values of $d(v)-h(v)$ on reachable
+vertices. There is a deterministic algorithm taking
+\[
+ O\bigl(M(1+K)\bigr)
+\]
+time and $O(M)$ space. It discovers all $K$ offsets, including in the
+presence of zero cycles. A capped version takes the smaller of this time
+bound and $O(M+n\log(n+1))$ to compute the distances.
+
+\textbf{Theorem 2 (unknown groups).} Allow up to $r\ge1$ guesses per
+vertex, at least one each. Contract the strongly connected components
+of zero arcs, choose one representative per component, and discard loops.
+Let $b_v$ be the minimum incoming length in this graph, or zero when
+there is none. For the analysis, choose one of the representative's
+guesses at each reachable vertex $v$, giving error $e_v$. Suppose these
+vertices admit a partition into $k$ classes such that in each class
+\[
+   |e_u-e_v|\le \min(b_u,b_v) \qquad\text{for every pair }u,v.
+\]
+Without any of these choices as input, deterministic exact search takes
+\[
+ O\bigl(M[1+r^2 k(k+\log(1+r))]\bigr)
+\]
+time. In particular this is linear for fixed $r,k$. On a positive graph,
+the minimum arc length is a sufficient uniform tolerance.
+Section 8 permits larger tolerances on graphs with long returns.
+
+\newpage
+\heading{2 \quad Detecting a missing distance}
+
+A \emph{publication} at $x$ is the cost of a walk reaching $x$. Keep the
+minimum published value $D(x)$ or $\infty$ if absent. Define an offer
+to be a finite starting cost, or $D(x)+w$ along an arc $x\to y$ of
+length $w$ when $D(x)$ is finite. Write $A(y)$ for the minimum of all
+offers to $y$, with the usual convention. Call $A(y)<D(y)$ a gap.
+
+\textbf{Lemma 3.} If there is no gap, then $D=d$. Otherwise choose $v$
+minimizing $A(v)$ among gaps and put $z=A(v)$. Then $z=d(v)$.
+In particular, suppose $C_y$ is a set of candidate values at $y$, and
+\[
+           A(y)\in C_y\quad\Longrightarrow\quad D(y)\le A(y)
+           \qquad (A(y)<\infty).
+\]
+Then $z\notin C_v$.
+
+\textbf{Proof.} All offers are walk costs. For any walk of cost strictly
+below $z$, all its prefixes have cost below $z$ by nonnegativity.
+Inductively $D$ at each prefix endpoint is at most that prefix cost.
+For the first vertex this follows by the starting offer. At the next
+vertex, the extension of the preceding published value is an offer no
+larger than the new prefix cost. Any failure would give a cheaper gap.
+Thus a walk to $v$ cheaper than $z$ contradicts $D(v)>z$. With no gap
+the same induction works for every walk. The last assertion is immediate
+from the implication. \hfill$\square$
+
+This is the minimum-improvement argument of label correction. The extra
+use here is to identify \emph{which candidate value to add} at other
+vertices. It is essential to minimize over all gaps, including missing
+starting costs. For example, take arcs $s\to x$ and $x\to y$ of length
+one and $s\to y$ of length ten. Publishing only $D(s)=0$ leaves two
+gaps. Taking ten at $y$ as an exact observation would be incorrect.
+
+\heading{3 \quad Learning exact offsets incrementally}
+
+Start with no publications, $A=c$, and an empty sorted list $L$ of
+observed offsets. A vertex is ready if $A(v)<D(v)$ and
+$A(v)-h(v)\in L$. Maintain a stack of such vertices and recheck
+readiness on removal. Process a ready vertex by publishing $A(v)$
+at $v$ and lowering $A$ along every outgoing arc using this value.
+Check each head whose $A$ decreases for readiness.
+
+When the stack is empty, scan for the cheapest gap. Return $D$ if
+there is none. Otherwise insert $A(v)-h(v)$ in $L$, update the
+membership tests at all vertices, push newly ready vertices, and resume.
+No other operation adds an offset.
+
+\newpage
+\heading{4 \quad Why the incremental cost is linear in $K$}
+
+The maintained offers are exact minima over starts and extensions of
+all earlier publications. Retaining only the least publication at a tail
+gives the same minimum at every head, since it dominates every earlier
+extension. All publications are walk costs by induction. At an empty stack
+the hypothesis of Lemma 3 holds for $C_y=h(y)+L$. Every new offset is
+therefore genuine and different from every earlier one. At termination
+every finite answer was published, so all true offsets were discovered.
+
+For each $y$, maintain an integer $p_y$ counting offsets strictly below
+$A(y)-h(y)$, with $p_y=|L|$ for an absent offer. When inserting an
+offset, add one to those counts for which it lies strictly below the
+query. A decrease of $A(y)$ can only decrease $p_y$. Move backward
+while the preceding offset is at least the new query. Equality with
+the next offset now tests membership. Over the whole run, each count
+increases by at most $K$ and decreases by at most $K$ in total.
+
+Each vertex publishes at most $K$ times since successive costs decrease
+strictly within a set of at most $K$ values. Thus all sends cost $O(KM)$,
+including the constant work per arc and the total backward moves just
+counted. There are $K+1$ scans and $K$ list insertions of cost $O(n)$
+each, since $K\le n$. These facts also prove termination. A pending bit
+per vertex prevents duplicate stack entries. A vertex whose offer
+changes while waiting is rechecked on removal. This gives linear
+space.
+
+All real tests use comparison and addition. Store an offset $z-h(v)$
+as the pair $(z,h(v))$. To compare $a-b$ with $c-d$, compare $a+d$
+with $c+b$. Only original walk costs are sent, with one addition per
+extension. There is no address computation on real values.
+
+To cap the time, stop before processing the $i$th learned offset if
+$iM>m+n\lceil\log_2(n+1)\rceil$. Run ordinary Fibonacci-heap Dijkstra
+from the original starts in that case. The cost of the restart is then
+$O(M(1+K))$ as well. This completes Theorem 1.
+
+\heading{5 \quad Candidate intervals on different vertices}
+
+Now give each vertex $v$ a sorted list of $s_v$ disjoint \emph{slots}.
+A slot is a half-open interval $[l,u)$ with $l<u$, or a singleton.
+Let $C_v$ be their union. Make a node for each slot. For each arc
+$x\to y$ of length $w$ link a slot $I$ at $x$ to a slot $J$ at $y$
+precisely when $(I+w)\cap J\ne\varnothing$. Keep the arc length on
+the link.
+
+\newpage
+\heading{6 \quad One pass through the slots}
+
+\textbf{Lemma 4.} If the graph of slots is acyclic, one can either
+compute all distances or return a vertex and its exact distance outside
+its slots, in time and space
+\[
+ O\left(M+\sum_v (1+\deg^-(v)+\deg^+(v))s_v\right).
+\]
+In particular, covering every reachable optimum suffices for exact output.
+
+\textbf{Proof.} For each original arc, merge the translated tail list and
+the head list. Test the current pair for intersection, emit a link on
+intersection and advance the earlier right endpoint, advancing both on
+ties. The discarded slot cannot meet a subsequent opposite slot. Use
+ordered endpoints $(t,0)<(t,1)$ at each real $t$, encoding a singleton
+as $[(t,0),(t,1))$ and an ordinary interval by two endpoints with tag
+zero. Translation preserves tags. This gives at most $s_x+s_y$ iterations
+per arc. The same bound covers the space for links.
+
+Process slots in any topological order. In each slot retain the cheapest
+offer lying inside it, if any. Test its own start and the extensions of
+retained predecessor values on incoming links. Publish the retained
+value. All publications are actual walk costs, by induction. Take the
+minimum publication at each vertex. Any finite offer from these minima
+that lies in a slot was considered there, since its tail publication
+has a corresponding link. The slot's record is therefore no larger.
+Apply Lemma 3 by a final linear scan. \hfill$\square$
+
+The minimum in a slot need not support every transition supported by a
+larger value in that same slot. The proof uses the offers from the
+\emph{actual retained minima} and never assumes that all possible
+slot-constrained walks are preserved.
+
+\textbf{Acyclicity.} On the contracted graph of Theorem 2 take intervals
+of width at most $b_y$ at $y$, using points when $b_y=0$. On a link
+from left endpoint $l_x$ to an interval at $l_y$,
+\[
+ l_x+w<l_y+b_y\quad\text{and}\quad b_y\le w,
+ \qquad\text{so}\qquad l_x<l_y.
+\]
+At a singleton head $l_x+w\le l_y$, with a tie in left endpoints possible
+only for a zero arc. Zero arcs form a DAG after contraction. This proves
+acyclicity without sorting the endpoints across vertices. Contraction is
+valid since all members of a zero component can reach each other for
+free. Use the least starting cost in each component and copy answers
+back to all its members.
+
+\newpage
+\heading{7 \quad Discovering unknown groups}
+
+Begin with empty slot lists. On a failure of Lemma 4, let $z$ be the
+exact distance obtained at $x$. For \emph{each} prediction $h_i(x)$
+record $e=z-h_i(x)$. At every vertex $v$ and for every local prediction
+$h_j(v)$, add the center
+\[
+                        a=h_j(v)+e .
+\]
+When $b_v>0$, cover $[a-b_v,a+2b_v)$ using three slots of width $b_v$.
+When $b_v=0$, add just the point $a$. In particular both endpoints of
+$[a-b_v,a+b_v]$ are covered, even when errors differ by exactly the
+tolerance. Process centers in increasing order and clip each new slot
+on the left against the previous rightmost endpoint, omitting empty
+remainders. The start of the next three-slot block is nondecreasing, so
+this preserves the union, even with repeated centers and gaps.
+
+Choose the hidden predictions and partition in Theorem 2 for the
+analysis. A failure at $x$ includes its chosen error $e_x$ among the
+offsets. Every member $v$ of its class then has the center
+$h_j(v)+e_x$ with $j$ its chosen prediction. The difference from $d(v)$
+is at most $b_v$. Thus the entire class is covered permanently. A later
+failure cannot belong to it. There are at most $k$ failures.
+
+After $i$ failures there are at most $ir^2$ centers and $3ir^2$ slots
+per vertex. On each insertion sort just the new centers and merge them
+into the old list, in $O(r^2(i+\log(1+r)))$ time per vertex. Rebuild
+the slots and run Lemma 4 in $O(M(1+ir^2))$ time. Summing from zero
+through $k$ proves Theorem 2, using $O(M(1+kr^2))$ space. Lists need
+only be read on a failure, assuming random access to the input with
+given list lengths. Pair representations again suffice for all real
+operations. For example $a-b_v$ is represented by
+$(h_j(v)+z,h_i(x)+b_v)$.
+
+\textbf{Capping the work.} Before expanding on failure $i$, compare
+$Mr^2i(i+\lceil\log_2(1+r)\rceil)$ to $m+n\lceil\log_2(n+1)\rceil$.
+If larger, restart with the heap algorithm. The work already done and
+the new solve are bounded by a constant times the smaller time bound.
+The size parameters use integer counters. No weight bits are accessed.
+
+\textbf{Local tolerance.} For example, start at $s$ and take arcs
+$s\to x$ and $s\to y$ of length 10 and $s\to t$ of length $10^{-9}$.
+Predictions $0,0,10,10^{-9}$ at $s,x,y,t$ give errors $0,10,0,0$.
+The pair $x,y$ still qualifies as one class. The small length at $t$
+does not shrink their tolerances.
+
+\newpage
+\heading{8 \quad Using the average length of a directed cycle}
+
+\textbf{Corollary 5.} On the contracted graph Theorem 2 remains valid
+for any supplied nonnegative widths satisfying
+\[
+                \sum_{v\in C} b_v \le \sum_{a\in C} w_a
+                \qquad\text{for every simple directed cycle }C .
+\]
+In particular a uniform width can be as large as the minimum cycle
+mean $\mu$. For a DAG every width works.
+
+Indeed, a cycle of slot links projects to a closed walk. Every link
+satisfies $l_x+w\le l_y+b_y$, strictly if its head is an interval.
+Decompose the walk into simple cycles, counting occurrences. The displayed
+condition contradicts the sum of the link inequalities if even one link is
+strict. If all slots are singletons then the same sum with widths zero
+forces a zero cycle, already contracted. The implementation checks the
+actual graph of slots, so a separate minimum mean computation is
+unnecessary. If this check fails one can restart from the original graph
+using the default widths or a heap.
+
+For example, on a directed ring repeating lengths $0,1,20$ the uniform
+width seven works. Every third vertex has incoming length zero. Directed
+return lengths can therefore be useful without any symmetry hypothesis.
+
+\textbf{Corollary 6 (unknown scale, one prediction).} Suppose the spread
+$B$ of the errors on reachable representatives satisfies $B\le c\mu$
+for a fixed positive integer $c$. Without receiving $B$ or $\mu$ one can
+solve in deterministic $O_c(M(1+\log^* M))$ time. If the reduced arc
+lengths below are supplied in sorted order, the bound is linear.
+
+Handle a DAG directly. Otherwise put $r_{xy}=h(x)+w-h(y)$ and find
+$\beta=\min_C\max_{xy\in C} r_{xy}$ using
+\href{https://arxiv.org/pdf/2507.04538#page=11}{Eppstein, Theorem 11}
+with reversed comparisons. Its presorted subroutine gives the second
+bound. Telescoping around each cycle yields $\beta\ge\mu>0$. Arcs
+with $r_{xy}<\beta$ form a DAG. Solve on these arcs with the original
+starts and verify against all arcs by Lemma 3. If $B<\beta$, every
+tight arc between reachable vertices belongs to this DAG, since
+$r_{xy}=e_y-e_x$ on a tight arc. Thus a failed check implies
+$\beta\le B\le c\mu\le c\beta$.
+
+Now use $b=\beta/c\le\mu$ everywhere. At most $c^2$ groups of diameter
+$b$ cover a range of length at most $c\beta$. Theorem 2 and Corollary 5
+finish in $O_c(M)$ additional time. Multiply the input costs and
+predictions by the fixed integer $c$ using additions and use $\beta$
+as a pair-valued width. Retain the original walk costs in parallel
+for output. No division is required. This reduction is a paper result.
+
+\newpage
+\heading{9 \quad Scope and remaining obstacle}
+
+For a directed cycle with arcs of length seven, let the errors alternate
+between two very distant offsets. A prediction can violate the potential
+inequality on half the arcs and overestimate the starting cost. Theorem 1
+still applies with $K=2$. In Theorem 2 one can additionally perturb each
+offset by a value in $[0,7]$ and hide the good prediction among a fixed
+number of arbitrary alternatives. A different alternative may win at
+each vertex. All other predictions can be unrelated.
+
+There is a sharp limit to the unmodified learning rule. On a unit
+directed path starting at zero, predict $h(i)=-11i$ at vertex $i$.
+The true errors are $12i$. Each learned offset covers only one true
+answer, even with the three slots of Section 7. Both uncapped learning
+rules make $n$ discoveries. The scanned path itself is trivial in linear
+time. This example rules out a constant-pass argument for these rules
+and gives no general lower bound.
+
+\textbf{A sufficient construction still missing.} It would suffice to
+produce in linear time sorted candidate intervals with an acyclic graph
+of links, total incidence cost as in Lemma 4 of order $M$, and coverage of
+all reachable optima. Even a constant number of candidates having a
+constant number of unknown error groups would do. We do not know how to
+guarantee either outcome on unrestricted directed or undirected inputs.
+
+\heading{10 \quad Prior work and certificate boundary}
+
+\href{https://www.cs.cmu.edu/afs/cs/Web/People/maxim/files/aij04.pdf}{Koenig, Likhachev and Furcy}
+maintain local consistency in repeated search.
+\href{https://proceedings.neurips.cc/paper_files/paper/2024/hash/e08e1a60c006ac3f0c9f953626b0f0c8-Abstract-Conference.html}{Learning-Augmented Priority Queues}
+study prediction for heap operations including Dijkstra's algorithm.
+Other settings include
+\href{https://doi.org/10.4230/LIPIcs.ICALP.2025.117}{incremental approximate search}
+and \href{https://arxiv.org/abs/2607.00857}{warm-starting all-pairs distances}.
+Our \href{https://github.com/kasper0406/math/tree/main/preprints/Batch-entropy-in-directed-shortest-paths-December-15-2026}{earlier entropy bound}
+requires a feasible lower prediction and can give a better dependence
+on the number of groups under that assumption. We make no priority claim.
+
+\proofref{PredictBase} checks Lemma 3. \proofref{PredictPoint} checks
+walk witnesses, minimum offers, quiescence and the two counting arguments.
+\proofref{PredictSlot} proves the scan implication and endpoint inequalities.
+\proofref{PredictTrace} proves the failure bound for histories satisfying
+the stated expansion rule. Construction of these histories, contraction,
+lists, queues, the time and space bounds and correspondence to the
+reference code are paper arguments. The repository includes finite tests
+and independent Lean kernel replay instructions.
+
+\end{document}
