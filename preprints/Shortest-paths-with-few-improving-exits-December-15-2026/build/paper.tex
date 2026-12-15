@@ -1,0 +1,208 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=0.98in,headheight=14pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,xcolor,microtype,fancyhdr}
+\definecolor{ink}{RGB}{19,65,99}
+\usepackage[colorlinks=true,linkcolor=ink,urlcolor=ink,citecolor=ink,
+pdftitle={Shortest paths with few improving exits},
+pdfauthor={AI-assisted research note}]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Shortest paths with few improving exits}
+\fancyhead[R]{\small\color{ink}15 December 2026}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.2pt}
+\newcommand{\heading}[1]{\par\medskip\noindent{\color{ink}\large\bfseries #1}\par\smallskip}
+\newcommand{\proofref}[1]{\href{https://github.com/kasper0406/math/blob/main/preprints/Shortest-paths-with-few-improving-exits-December-15-2026/lean/#1.lean}{\texttt{#1}}}
+\newcommand{\Pset}{\mathcal P}
+\setlength{\parskip}{5pt}
+\linespread{1.055}
+\setlength{\parindent}{0pt}
+\raggedbottom
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\small\color{ink}\textsc{Research note \quad / \quad 15 December 2026 \quad / \quad Version 1}}\\[13pt]
+{\LARGE\bfseries Shortest paths with few improving exits}\\[7pt]
+{\large Local computation, a global queue, and a limit on choosing forests}
+\end{center}
+
+A distance estimate can be wrong at almost every vertex yet need very little global ordering. We give an exact algorithm that charges for the places where a better route can leave a selected subgraph. We then prove a sorting lower bound for this algorithm under a restriction on how it chooses the subgraph.
+
+\heading{1 \quad The result}
+
+The input is a directed graph on $n$ vertices with $m$ arcs of nonnegative real length. Replace each undirected edge by both arcs. Compare and add real numbers. Use ordinary $O(\log(m+n+2))$-bit integer words for indices. Output distances by vertex. Remove unreachable vertices by graph traversal and restore their infinite entries at the end. Equivalently we allow finite starting costs at some vertices, with every vertex reachable from a start. Denote the optimum by $d$.
+
+Choose free arcs $F\subseteq E$ and upper bounds $D$ with $d(x)\le D(x)$, no greater than any starting cost at $x$. A breadth-first traversal from all starts supplies such bounds. One can tighten them by solving inside $F$. Freeze $D$ during the main search. Write
+\[
+ K=\{x:d(x)<D(x),\quad d(x)+w<D(y)
+                  \text{ for some }(x,y,w)\in E\setminus F\},\qquad k=|K|.
+\]
+A vertex in $K$ has an improving exit. The algorithm receives neither $d$ nor $K$.
+
+\textbf{Theorem 1.} For $F$ of outdegree at most one, or $F$ supported on an undirected forest, deterministic worst-case time is
+\[
+                 \boxed{O(m+n+k\log(n+2))}.
+\]
+Space is $O(m+n)$. The same bound holds for $F$ supplied with a linear-size tree decomposition of fixed width. Construction of the input estimates and subgraph is charged separately. The first option has a fully automatic linear-time choice on arbitrary inputs.
+
+\textbf{Automatic choice.} Take first-discovery bounds $U$. In each nonempty row choose a single edge maximizing $U(y)-w$. Set $D=U$ or close $U$ along these edges. Every $x\in K$ has $d(x)<U(x)$ and at least two outgoing arcs satisfying $d(x)+w<U(y)$. Indeed the chosen edge scores at least as well as the improving alternative. With $D=U$ the converse also holds. Ignore loops and identify identical arcs throughout. Thus even a linear number of errors costs linear time if only $O((m+n)/\log(n+2))$ vertices have this kind of branching.
+
+\newpage
+\heading{2 \quad What the queue has to remember}
+
+Call a vertex a \emph{stop} once it joins a growing set $C$. Static stops bound the size of local problems. Other stops will appear during a search. Say a cost $t$ \emph{triggers} at $x$ if
+\[
+       t<D(x) \quad\text{and}\quad
+       t+w<D(y)\ \text{for some }(x,y,w)\in E\setminus F.
+\]
+Triggering persists when $t$ decreases. A trigger witnessed by any upper bound on $d(x)$ proves $x\in K$.
+
+\textbf{Sends.} Initially send every $D(x)$ to $x$ and every $D(x)+w$ to the corresponding head $y$. On removing a stop $x$ of minimum pending cost $t$, expand its row by sending $t+w$ on all outgoing arcs. An unchanged row can reuse the initial sends. Finish a whole row before choosing the next minimum. At exhaustion return the closure under $F$ of the least send to each vertex.
+
+\textbf{Routing invariant.} Conceptually follow each send along every free walk, stopping at its first member of $C$, including the starting point. At each reached stop the algorithm must have recorded a contact there of at most the arrival cost. At every reached non-stop the arrival must fail to trigger. All sends and contacts must dominate the costs of actual walks from starts. Store just the cheapest contact per stop. Each stop is expanded only once. The invariant is required between rows. The next sections implement it without enumerating walks.
+
+\textbf{Lemma 2.} Suppose every contact of cost below $B$ has been expanded at its vertex at a cost no greater. Then every original walk of cost $z<B$ to $v$ is matched by a routed free walk ending at $v$ of cost at most $z$.
+
+\emph{Proof.} Induct along the walk. Its starting cost is covered by $D$. Suppose the matching cost at $x$ is $u$ and the next arc is $(x,y,w)$. Nonnegativity keeps every prefix below $B$. At a stop, its contact was expanded and its row sent at most $u+w$. Away from a stop, a free edge continues the walk. For another edge, failure to trigger implies $D(x)\le u$ or $D(y)\le u+w$. The corresponding initial send suffices in either case. \hfill$\square$
+
+\textbf{Consequences.} A minimum pending cost $t$ must be exact. Otherwise Lemma 2 with $B=t$ gives a cheaper contact at that stop, already expanded, a contradiction. Future sends can never improve an expanded stop. At exhaustion take $B$ larger than the walk being tested. The final free closure is at most every attainable cost and consists of upper bounds. It equals $d$.
+
+\textbf{Order that survives.} Before a pop of cost $B$, every $x\in K$ with $d(x)<B$ has already been expanded. Apply Lemma 2 to its optimal walk. The matching arrival triggers and therefore has to be at a stop with a paid contact. In particular every member of $K$ is expanded by termination. Extra stops can violate global distance order.
+
+\newpage
+\heading{3 \quad One selected successor}
+
+Set $b=\lfloor\log_2 n\rfloor+1$ for $n\ge1$. Precompute
+\[
+ T(x)=\min\left(D(x),\ \max_{(x,y,w)\in E\setminus F} (D(y)-w)\right),
+\]
+using just the outgoing arcs in $E\setminus F$, with empty maximum $-\infty$. Triggering is exactly $t<T(x)$. Represent $a-c$ by $(a,c)$, compare via cross addition, and add an edge length to the second field when moving a threshold backward. The algorithm never subtracts costs.
+
+\textbf{Initial subdivision.} Peel vertices of free indegree zero. Pass subtree masses toward successors, counting one for the vertex itself. When the mass reaches $b$, mark the vertex as a static stop and pass zero. For each remaining directed cycle, use its cyclic order, accumulating the masses from an arbitrary starting point and resetting to zero at each mark. The paid masses are disjoint, so there are at most $n/b$ marks. Removing them leaves pieces of size less than $2b$. The only possible excess over $b-1$ comes from the suffix and prefix joining across the start of a cycle scan. A cycle without a mark has total mass below $b$.
+
+\textbf{Shortcuts.} For an interior $x$ precompute the first stop along the successor walk and the cost to reach it, if one exists. Also compute the maximum of
+\[
+                    T(v)-\operatorname{length}(x\rightsquigarrow v)
+\]
+over visits strictly before that stop. Use the same definition for a walk ending at a sink or cycling forever. A repeated cycle cannot increase the maximum. Process cycles twice backward and trees in reverse peeling order. This takes linear time. When the initial upper bounds or final sends need a forward closure, use peeling order and two forward circuits instead.
+
+\textbf{A new send.} Compare its cost to the stored maximum. If there is no trigger, jump to the recorded stop or finish. Otherwise walk to the first trigger, install a stop there, record the arriving cost and rebuild the original small piece. An old send passing this vertex before its installation had to fail its test. Its cost was at least the threshold, so the new contact covers that old send as well. After a rebuild, later comparisons again take constant time. There is one rebuild per new stop.
+
+\textbf{Accounting.} There are at most $k$ new stops. Initial sends can be combined at their heads. There are at most $n+m$ routing calls after combining since each row is expanded at most once. Use a Fibonacci heap with one handle per vertex. Insertion and decrease cost constant amortized time, and each deletion costs $O(b)$ amortized. Rebuilding and walking cost $O(b)$ per installation. The total on every input is $O(m+n+b(n/b+k))$. This proves the first case of Theorem 1.
+
+\newpage
+\heading{4 \quad Forests and delayed junctions}
+
+Allow arbitrary orientations on an undirected forest, including both directions. For parallel free arcs in a given direction keep just the cheapest. A piece is now a component after deleting stops from the underlying forest. A boundary edge joins the piece to a stop.
+
+\textbf{Initial subdivision.} In postorder, pass remaining mass as before, and the number of boundary edges below. Mark when mass reaches $b$ or two such edges meet. A mark passes mass zero and one boundary edge to its parent. There are at most $n/b$ marks paid for by mass. Each other mark merges at least two boundary edges into one. There can be at most $n/b$ of these as well. Every piece has size below $b$ and at most two boundary edges, one possibly to a parent.
+
+\textbf{Inside one piece.} Compute the same maximum as in Section 3, now over all reachable interior vertices, and store an attaining vertex. Also store distances to each adjacent stop, using only the interior before the final edge. Each table needs two tree sweeps, first toward a root then away. Every simple path has this form. Walks with repeated vertices cannot improve it. In particular a send that cannot trigger inside can be routed to all its exits in constant time.
+
+\textbf{Splitting a piece.} If a send can trigger, install a maximizing vertex. If some remaining component now has three exits, also install the median of those exits, the junction of the three paths between the outside endpoints. Such a component is unique since it must retain both old boundary edges. Removing the junction leaves at most two exits per component. The junction itself might have no improving exit.
+
+For each new stop, record the best arrival from the stored sends inside the old piece. Include the current send. A forward tree sweep before cutting computes these values in $O(b)$ time. This covers every earlier route up to its first new stop. In fact a route reaching a new stop without an old stop must start inside the old piece. Old contacts remain valid upper bounds. Rebuild the smaller tables and retry the current send until its own routing is complete. A retry costs a rebuild only after installing a distinct member of $K$. Initializing stored values with other valid upper bounds due to be sent in the same initial batch is harmless.
+
+\textbf{Cost.} Each piece has at most two external edges. No adjacency list of an outside stop is scanned when rebuilding. Work is $O(b)$ per split with at most $k$ splits and $2n/b+2k$ total stops. Nonforest tests are precomputed once. Even a high-degree vertex costs only one extra scan of its full row. This gives the second case of Theorem 1.
+
+\textbf{Why the replay matters.} Use a free star with center 0 and leaves $1,2,3$, length 10 in both directions. Add arcs $0\to1,0\to2,1\to3,1\to4,2\to4,3\to4$ of cost one and $0\to4$ of cost 50. With source 0, upper bounds $(0,10,10,10,50)$ and no initial stops, one legal pop sequence has costs $1,0,1,2$. The new junction is the source. Omitting its history would violate the routing invariant.
+
+\newpage
+\heading{5 \quad A fixed-width extension}
+
+Let the underlying undirected graph of $F$ have a supplied tree decomposition of width $a=O(1)$ with $O(n)$ bags. Thus each bag has at most $a+1$ vertices, each free arc has both endpoints in some bag and the bags of a given vertex form a nonempty connected subtree. Use only a minimum arc of each orientation. We give a reduction to a tree of constant-size bags, with the same $k$.
+
+\textbf{Copies.} Create one copy per vertex occurrence in a bag. Link copies in adjacent bags by zero arcs in both directions when they represent the same original vertex. Assign each free arc to one covering bag. The assignments can be supplied or found by listing all ordered pairs in each bag and using two stable counting sorts on integer IDs to join the lists. Assign the remaining arcs at one designated copy per original endpoint. Carry starts on designated copies and give every copy the original bound $D$. Walks lift and project at unchanged cost. Only the designated copy of a tail can trigger. There are $O(n)$ copies and $O(n)$ free arcs.
+
+\textbf{Pieces.} Subdivide the bag tree exactly as in Section 4, counting bags as units of mass. Every marked bag makes all its copies stops. Only $O_a(1)$ boundary copies are adjacent to a piece. For an interior send, keep the same maximum threshold and distances to those copies. A split at a triggering copy promotes its whole bag and possibly the extra median bag. Use the same replay for each new stop. The order of work within a row need not be prescribed.
+
+\textbf{Local computations.} In a piece with $p$ bags one can solve a multisource problem in either direction in $O_a(p)$ time. Eliminate all copies in leaf bags successively. On deleting a vertex, relax its label to its remaining outneighbors, insert or improve each shortcut through it between remaining neighbors and save its current label and incoming list. Elimination connects only vertices of its own bag and the adjoining parent bag, so each step takes constant work for fixed $a$. Keep the best cost per ordered pair. Lists can be assembled by gathering child contributions on their parent bag once.
+
+Each deletion preserves distances on the surviving vertices, since a shortest walk can avoid repeated visits and every shortcut expands to a real walk. In reverse deletion order take the minimum of the saved label and incoming offers from already restored vertices. This restores the deleted answer by its last incoming arc in the graph at deletion. To compute the maximum threshold use reversed edges with initial costs $-T$ and carry an attaining ID. Signed labels are represented as differences as in Section 3. No sign change of an edge is needed. Distances to outside stops use reversed last edges as seeds.
+
+This proves the last assertion of Theorem 1. The proof uses local linear-time shortest paths in a setting where related algorithms have long been known. The full graph can have unbounded treewidth. A small treewidth for the selected arcs alone does not bound $k$.
+
+\newpage
+\heading{6 \quad An obstruction to choosing from a menu}
+
+The order statement following Lemma 2 constrains every execution, independently of how the pieces are implemented. The following restriction on preprocessing makes it possible to exploit that constraint.
+
+\textbf{Theorem 3.} Fix integers $a\ge 1$ and $t\ge0$. Require that on every $p$ vertices each selected free graph has at most $ap$ underlying undirected edges. This allows forests, single successors and graphs of treewidth at most $a$, by the usual leaf-bag elimination. Start with first-discovery bounds from breadth-first search. Perform $t$ simultaneous full relaxation passes with a closure under selected free arcs before each pass. Do one last selected closure to give $D$, using its graph for the search. Empty graphs allow omitted closures. Before seeing lengths, allow up to $2^r$ possible sequences of these $t+1$ graphs. The search may select any listed sequence after seeing the input.
+
+There are sparse, positive-length instances with $m+n=\Theta_{a,t}(r)$ on which the resulting minimum-contact algorithm requires $\Omega_{a,t}(n\log n)$ comparisons. This holds in worst-input expectation for exact randomized choices with the menu constraint for each fixed random tape. It holds for both directed strongly connected and undirected graphs. A simultaneous pass takes the minimum of the old cost and all single-edge extensions of old costs.
+
+\textbf{Graph.} Fix the indexed arc order independently of the weights. Take $r=2^h$ groups and $q=64a(t+1)^2$. A group has $t+2$ layers of $q$ vertices each, numbered $0,\ldots,t+1$. From the source connect to every vertex, with cost one on layer zero and $H$ elsewhere. Include all arcs between consecutive layers in the forward direction. In the final layer put a complete graph with both directions and unit costs. Use length $H$ for all other arcs unless stated below. Include returns to the source for directed graphs. For undirected graphs use both directions at equal cost throughout.
+
+Pick one vertex per layer independently and uniformly. In group $i$ only the transitions along this selected path between consecutive layers are cheap. The first has cost $L(1+p_i)$ and the remaining $t$ transitions cost one, where $0\le p_i<r$, $L=t+4$ and $H=L(r+2)$. The entire terminal layer has distances in
+\[
+  [1+L(1+p_i)+t,\ 2+L(1+p_i)+t].
+\]
+The only way into the layer below $H$ uses all the selected transitions. Both directions on a link allow no shorter route. These intervals are strictly separated for different letters $p_i$.
+
+\textbf{An easy indexed instance.} Read off the cheap transitions by scanning each consecutive pair of layers. Add along the path and fill the final layer with the one-edge extension at all other vertices. All unselected intermediate vertices above layer zero have distance $H$. This is linear for every input in the family.
+
+\newpage
+\heading{7 \quad Why the restriction costs comparisons}
+
+Fix a menu sequence. In a particular group the chance that any of its selected graphs includes even one of the cheap transitions in the underlying support is at most
+\[
+              (t+1)^2\frac{2qa}{q^2}=\frac1{32}.
+\]
+Each adjacent pair is uniform among $q^2$ choices. Independence along a path is unnecessary. For this fixed sequence the different groups are independent. Using a union bound over subsets of $r/2$ groups and then sequences, the probability of some sequence touching at least half the groups is at most
+\[
+                   2^r\,2^r(1/32)^{r/2}=2^{-r/2}.
+\]
+Fix a choice avoiding this event. Whatever the selected sequence, at least $s=r/2$ groups have no selected transition in any of their free graphs.
+
+\textbf{Unavoidable triggers.} In such a group all layers above $j$ still have bounds $H$ after $j$ full passes, including the following closure. At initialization the direct arcs supply all first-discovery bounds. A closure cannot cross any cheap transition, and one full pass can advance by just one layer. This proves the claim by induction. In the final layer some undirected pair is missing from the last free support because $\binom q2>aq$. Choose a canonical endpoint and its unit arc across that pair. Its tail triggers at its optimum since even the optimum plus one is below $H$.
+
+\textbf{Leaf capacity.} Fix the hidden paths as above and vary the letters independently over $r$ values. At any comparison leaf the selected sequence is fixed. Take the first $s$ untouched groups in ID order and identify their canonical tails. Their relative pop order reveals these $s$ letters in nondecreasing order by Section 2. This observation allows a different selected half at each leaf. It applies even when extra junctions are expanded out of order.
+
+Encode all unselected letters verbatim in $hs$ bits. To encode the selected letters in pop order, add their zero-based positions to them and store the resulting strictly increasing sequence as a subset of $r+s$ positions. Thus a leaf holds at most $2^{hs+r+s}$ inputs. With $r^r$ equally likely inputs a ternary comparison tree needs expected depth at least
+\[
+          \frac{(hr-hs-r-s)\log 2}{\log 3}.
+\]
+Indeed the entropy of the leaf is at least the logarithm of the input count minus the logarithm of this cap, and each comparison supplies at most $\log 3$.
+
+Use independent uniform paths and letters before fixing the random tape. The bound holds with the extra factor $1-2^{-r/2}$ after averaging over paths, uniformly in the tape. Average again over tapes and take a worst input. This proves Theorem 3.
+
+\newpage
+\heading{8 \quad Testing a weight-dependent choice}
+
+The menu obstruction suggests choosing arcs as a function of the input. Here is a linear-time rule for arbitrary graphs. It makes no assumption that estimates are accurate.
+
+\begin{enumerate}
+\item Take first-discovery bounds $U$ by breadth-first search from all starts. For each vertex $y$ with an incoming offer $U(x)+w<U(y)$ choose a cheapest such offer and mark that arc as its parent. Assign the improved label to $y$. Use $U$ elsewhere.
+\item Put all endpoints of marked arcs in level zero. Traverse outward by breadth-first levels. Offer the current level's labels on all outgoing arcs. Attach each unvisited vertex with a strictly improving offer to its best parent from this level, and give it that offer as its label. Each vertex is visited at most once.
+\item Use the parent arcs as $F$, and close the original $U$ along $F$ to obtain $D$. If the remaining inequalities $D(y)\le D(x)+w$ all hold, return $D$. Otherwise run the forest algorithm.
+\end{enumerate}
+
+The initial arcs strictly increase $U$, and subsequent arcs increase the level. With indegree at most one, the result is an oriented forest. The final early return follows by induction on walks. Each row participates in only a constant number of scans before the forest solver.
+
+\textbf{Where the rule works.} On the layered example of Section 6, the initial strict improvements enter the selected layer-one vertices. Then only the selected cheap links can advance to later layers below $H$. Upon reaching the terminal layer, the unit clique fills it at exact costs. The free closure gives every distance. This works even with undirected edges. A breadth-first wave of improvements has selected a different forest for different inputs.
+
+\textbf{A small change forces sorting again.} Use four vertices per layer and $t=4$. From the selected layer-one vertex of each group include links to every terminal vertex, all of cost $t+5$. Take $L=t+5$ and $H=(r+3)L$, keeping the original $t$ unit transitions from layer one. These new links strictly improve the initial terminal estimates and claim the entire terminal layer in the first expansion. No terminal clique edge enters the forest. The actual path through the remaining layers costs only $t$ from layer one. Every terminal has a strictly improving exit even to another terminal, because the cost error at the selected terminal is five and at all the others is four. Thus the queue orders the selected terminals by letter. This also applies if the extra links are present at cost $H$ in the clean family and only their weights change.
+
+The two tests in \texttt{auto\_check.py} use 127 distinct letters in each graph model. The first takes the early return. The second exposes all 127 IDs in order. With arbitrary permutations this is an $\Omega(r\log r)$ comparison lower bound for this particular automatic algorithm. Scanning the path links directly still solves the family in linear time.
+
+\newpage
+\heading{9 \quad Scope and verification}
+
+\textbf{What remains open.} The upper bound becomes linear for $k=O((m+n)/\log(n+2))$. There is no guarantee of such a choice in general. The lower bound concerns a fixed upper-bound initialization, a bounded number of passes, a restricted set of subgraph sequences and a queue that must expand the true triggers in order. Even an algorithm making only linearly many comparisons can choose among more sequences than the menu allows. An unrestricted solver can also avoid the queue altogether. Neither general linear time nor a superlinear lower bound for indexed answers follows.
+
+\textbf{Formal scope.} The six local Lean modules have 33 axiom reports. In addition to walk definitions and entropy accounting from earlier notes, they include the following.
+
+\begin{itemize}
+\item \proofref{ZoneBranch} checks preservation at new triggering stops, coverage of cheaper walks, exact minimum removal and final free closure under the abstract routing and row hypotheses.
+\item \proofref{ZoneReplay} checks preservation with replay, dominance by minimum sends, charging to true triggers, the preferred-edge inequality and arithmetic for stated cost counts.
+\item \proofref{ZoneSorted} proves the order assertion for triggers, a missing-arc test and the single-step and closure inequalities for high layers.
+\item \proofref{ZoneWords} checks the variable-subset leaf encoding and the ternary-tree inequality with a decoder supplied at each leaf.
+\end{itemize}
+
+Construction of the traces and decoders, tree algorithms, bounded-width extension, running times, graph construction, probabilistic estimates and averaging are paper arguments. The Python references implement single successors and forests. Tests include 19,683 three-vertex cases, 10,125 asymmetric forest cases, 7,400 randomized cases and explicit positive and negative families. The layered test fixes missed edges directly with small layer width. It does not test the probability bound.
+
+\textbf{Related work.} Compare \href{https://pure.mpg.de/rest/items/item_1833339_5/component/file_1857922/content}{Chaudhuri and Zaroliagis} on bounded treewidth, \href{https://www.sciencedirect.com/science/article/pii/S0304397506007328}{Saunders and Takaoka} on nearly acyclic graphs, \href{https://arxiv.org/abs/2611.29660}{Grishin and Zabokritskiy} on DFS exceptions, \href{https://arxiv.org/abs/1903.12085}{Kainer and Tr\"aff} on safe settlement and \href{https://arxiv.org/abs/2311.11793}{Haeupler et al.} on distance ordering. See also \href{https://arxiv.org/abs/2611.26453}{directed bounds} and \href{https://hexagonmath.org/2612.00310v1}{Liu's undirected preprint}. Our restrictions involve improving exits at the actual distances. We make no priority claim or improvement claim for the unrestricted problem.
+
+\medskip
+{\small\color{ink}AI-assisted research note. No external peer review. The accompanying repository contains source, checker instructions and reproducible tests.}
+\end{document}
