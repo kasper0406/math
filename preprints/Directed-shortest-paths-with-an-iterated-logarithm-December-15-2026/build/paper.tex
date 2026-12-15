@@ -1,0 +1,362 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=0.98in,headheight=14pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,xcolor,microtype,fancyhdr}
+\definecolor{ink}{RGB}{19,65,99}
+\usepackage[colorlinks=true,linkcolor=ink,urlcolor=ink,citecolor=ink,
+pdftitle={An iterated logarithm for directed shortest paths},
+pdfauthor={AI-assisted research note}]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}An iterated logarithm for directed shortest paths}
+\fancyhead[R]{\small\color{ink}15 December 2026}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.2pt}
+\newcommand{\heading}[1]{\par\medskip\noindent{\color{ink}\large\bfseries #1}\par\smallskip}
+\newcommand{\proofref}[1]{\href{https://github.com/kasper0406/math/blob/main/preprints/Directed-shortest-paths-with-an-iterated-logarithm-December-15-2026/lean/#1.lean}{\texttt{#1}}}
+\newcommand{\Pset}{\mathcal P}
+\setlength{\parskip}{5pt}
+\linespread{1.055}
+\setlength{\parindent}{0pt}
+\raggedbottom
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\small\color{ink}\textsc{Research note \quad / \quad 15 December 2026 \quad / \quad Version 1}}\\[13pt]
+{\LARGE\bfseries An iterated logarithm for directed shortest paths}\\[7pt]
+{\large Exact distances in two weight ranges via additive estimates}
+\end{center}
+
+Suppose the lengths of the arcs in a directed graph lie in $[1,2]$ or in
+$[X,2X]$. All lengths can be distinct. The gap between the intervals
+and the directions of the arcs are unrestricted. A difficult case is a
+new source with a long arc to every vertex of a graph of short arcs.
+These long arcs can prescribe unrelated starting times across the graph.
+Locating each time in a list of $n$ unit intervals by binary search
+would already cost $O(n\log n)$.
+
+\heading{1 \quad Result}
+
+Use comparison and addition on opaque real costs, and ordinary word
+operations on vertex names, indices and counters. Write $n\ge1$ for
+the vertex count and $m$ for the arc count. Put $T_0=1$, $T_{j+1}=2^{T_j}$
+and $\log^* n=\min\{j:n\le T_j\}$. This counts iterations until reaching
+one. The number of iterations is unbounded.
+
+\textbf{Theorem.} There are deterministic worst-case algorithms taking
+\[
+  \boxed{\quad O\big((m+n)(1+\log^* n)\big)\quad}
+\]
+time for each of the following directed problems.
+\begin{enumerate}
+\item All arc lengths belong to $[a,2a]$, $a>0$. Given arbitrary
+nonnegative starting costs $c(x)$, possibly infinite, return
+$d(v)=\min_x(c(x)+\operatorname{dist}(x,v))$ at every vertex.
+\item One source, with positive arc lengths covered by two factor-two
+intervals. The intervals need not be supplied.
+\end{enumerate}
+The output is indexed by vertex. Empty minima are infinite.
+
+This improves the $4^{\log^* n}$ factor in our
+\href{https://github.com/kasper0406/math/tree/main/preprints/Directed-shortest-paths-with-two-weight-ranges-December-15-2026}{earlier algorithm}
+for these same problems. The earlier recursion could create four times
+the input at each level. Here a linear-time estimate narrows each arrival
+to two neighboring cells. Choosing where to put the boundaries between
+groups of cells limits the total cost of overlap. Section 7 explains
+why the new algorithm still takes superlinear time on some inputs.
+
+\newpage
+\heading{2 \quad Subproblems, unit cells and directed cycles}
+
+Take $a$ to be the minimum arc length in the first problem and keep this
+unit fixed throughout the recursion. An edgeless graph just returns its
+starts. A capped call has a strict cutoff $B$. Ignore starts at or above
+$B$ and return all answers below it. An empty set of starts gives no
+answers. For the least remaining start $A$, maintain a positive integer
+span $L$ with $B\le A+La$.
+
+Process strongly connected components (SCCs) in topological order, passing
+offers from processed tails to later heads. A path cannot leave a component
+and return. In an SCC of $s$ vertices recompute $A$ locally and trim $B$
+to at most $A+2sa$. From the minimum a simple path to any vertex costs
+at most $2(s-1)a$. Reset $L$ to $\min(L,2s)$, or use $2s$ at the root
+where there is no external cutoff. The local minimum never decreases.
+
+\textbf{Unit cells.} Form the $L+1$ boundaries $A+ia$ by addition.
+For starts with known cell indices, scan the half-open cells in order.
+Take the minimum offer per unsettled vertex in the cell, settle the batch
+and relax its outgoing arcs. Each new cost advances one or two cells.
+One comparison with a boundary distinguishes them after testing the cutoff.
+A shortest path's last arc comes from an earlier cell, proving exactness.
+
+Inside a strongly connected block of $t$ vertices, even if $L$ is large,
+scan at most $2t$ cells from the first occupied one. A simple path from
+a minimum start gives this bound, including the fractional offset.
+Discard later inputs. Thus each internal solve with known indices takes
+linear work in its vertices and scanned arcs. When $L\le2048$ locate
+all starts by binary search and finish directly. Otherwise put
+$k=\lceil\log_2 L\rceil$.
+
+\textbf{Partition.} As in the earlier algorithm, modify
+\href{https://doi.org/10.1016/S0020-0190(00)00051-X}{Gabow's path-based search}.
+Maintain a stack of strongly connected blocks of size below $k$ with a
+forward arc between consecutive blocks. Scan arcs from the top block.
+Push unseen heads as singletons. An arc into an earlier active block
+closes a suffix into a cycle. Merge the suffix if its size is below $k$.
+Otherwise mark and remove the entire cycle, retaining the list of blocks.
+Ignore other seen heads. Pop exhausted top blocks as residual. Restart
+at an unseen vertex when the stack empties.
+
+Examined arcs among active vertices go within blocks or forward along
+the stack. Thus residual pops have outgoing arcs only to themselves or
+removed vertices. Reverse pop order is topological among residual blocks.
+Stacks of active vertices, block boundaries and unfinished scans suffice.
+Each boundary is pushed once and popped once, and only removed vertices
+need enumeration. The total work is linear.
+
+\newpage
+\heading{3 \quad Paying for the location of a starting cost}
+
+Write $H$ for all marked vertices. We first ignore arcs leaving $H$.
+The goal is a label $f$ capped at $B$, below the starts, satisfying
+\[
+ f(y)\le f(x)+w(x,y)\quad(x\notin H).
+\]
+Every $f(v)<B$ will have a witness, an original walk to $v$ costing
+at most $f(v)+4ka$. A walk's cost includes its start.
+
+Keep two kinds of offers at each vertex, the best of each kind.
+A located offer has a cost and a known unit cell index. A token contains
+an original vertex name $o$ and the unchanged cost $c(o)$. Initially
+each finite start below $B$ gives a token at its own vertex. No offer
+has cost at or above $B$. Process the residual blocks in topological order.
+
+\textbf{At a block of size $t<k$.} Find a least token over the block,
+breaking ties by vertex name. Ignore the other tokens. If there is a
+winner $o$ with no cached cell index, credit it with $t$ vertices.
+At the first total of at least $k$, find the cell of $c(o)$ by binary
+search and cache it. Each block gives credit once at most. Hence at most
+$s/k$ searches of cost $O(k)$ are purchased.
+\begin{itemize}
+\item If the index is still unknown, copy the token unchanged to every
+vertex of the block and across every arc leaving it. No arc cost is added
+to these copies.
+\item If the index is known, introduce $c(o)$ as a located start at
+every vertex of the block. Send no token out of the block.
+\end{itemize}
+In all cases solve the block exactly for the located starts by Section 2.
+Pass these answers across outgoing arcs with the actual arc lengths
+and updated indices. Take $f$ to be the minimum of the two channels and
+$B$ at each vertex, including the unprocessed heads in $H$. A token
+entering a residual block is matched or improved everywhere in that
+block. A located offer is matched or improved at its own head. These
+observations prove the seed and arc inequalities, including internal arcs.
+
+\textbf{Why the error cannot accumulate.} Trace a token backwards by
+origin. Every earlier block that emitted it did so before that origin
+was paid. The blocks on this path are distinct and their sizes sum to
+less than $k$. Crossing a block of size $t$ from entry to the next head
+takes at most $t$ arcs. A final block, even one that receives a stale
+copy after payment elsewhere, adds fewer than $k$ internal arcs. At most
+$2k$ arcs of length at most $2a$ have been omitted. Located extensions
+pay every subsequent arc. They never turn back into tokens. This proves
+the witness claim even when the path giving the minimum changes.
+
+\newpage
+\heading{4 \quad Completing a feasible estimate}
+
+Each marked set consists of a cycle of blocks $C_i$ of sizes $t_i<k$.
+Put $m_i=\min_{v\in C_i}f(v)$, interpreting $B$ as infinity for this
+calculation. Skip a cycle with all values infinite. Rotate the cycle
+to start at a block of least $m_i$. In one tour compute
+\[
+ r_1=m_1,\qquad p_i=r_i+2t_i a,\qquad
+ r_{i+1}=\min(m_{i+1},p_i).
+\]
+For each $v\in C_i$ with $f(v)<B$ put $q(v)=\min(f(v),p_i)$.
+No $q$ is required elsewhere.
+
+Some vertex in $C_i$ has a witness walk costing at most $r_i+4ka$.
+This holds initially by Section 3. From that vertex one can reach any
+member of $C_i$ or the head of the arc to $C_{i+1}$ in at most $t_i$
+arcs. This proves the induction and gives a witness of cost at most
+$q(v)+4ka$ for every $q(v)$.
+
+\textbf{Locating the offers.} Use cells of width $ka$ from $A$, clipping
+indices to the last cell before $B$. Charge one $O(k)$ binary search at
+the minimum of each cycle to its at least $k$ vertices. Track the cell
+of $r_i$ by moving a pointer in either direction. A rise is at most two
+cells. Since the pointer starts at the cycle minimum, all retreats
+together cost at most all advances. Each $q$ is between $r_i$ and $p_i$,
+so is located within two more cells. This is linear work altogether.
+
+Round each $q(v)$ down to its cell start $b(v)$. The location in unit
+cells is now known, and rounding loses at most $ka$. Run the exact unit
+cell routine on the whole SCC from only these starts $b$, setting missing
+answers to $B$. Call its result $g$. Put
+\[
+ \ell(v)=\min(f(v),g(v)),\qquad E=5ka.
+\]
+
+\textbf{Estimate lemma.} In linear time we obtain
+\[
+ A\le\ell(v)\le\min(d(v),B)\le\ell(v)+E,
+ \qquad \ell(y)\le\ell(x)+w(x,y).
+\]
+Indeed, $g$ satisfies the arc inequalities throughout the graph.
+At marked tails $g\le f$ by construction, while elsewhere $f$ also
+satisfies the arc inequalities. Thus their minimum is feasible. It is
+below the starts, so below all walk costs. Every value below $B$ has
+a witness within $E$ by the two witness arguments and exact extensions.
+All rounded costs are at least $A$. This proves the claim. In particular
+on a shortest path below $B$ the difference $d-\ell$ never decreases.
+
+\newpage
+\heading{5 \quad Delete, shift and solve exactly}
+
+Set $W=6ka$. Delete every vertex with $\ell\ge B$ and every arc for
+which either endpoint label exceeds the other by more than $W$.
+This uses additions and comparisons. Every shortest path ending below
+$B$ survives. Its prefixes are optimal, forward label increases are at
+most $2a$, and decreases are at most $E$. In fact, if a walk below $B$
+uses a deleted arc, a witness for its head beats the cost just before the
+arc. Replacing the prefix through that head saves at least $a$. This
+gives a separate induction on the cost span.
+
+\textbf{Local grids.} Process the remaining weak components independently.
+In each, begin a grid of cells of width $W$ at the minimum label.
+Breadth-first traversal ignoring arc directions locates each label. Across
+one edge its cell number changes by at most one. A component of size $t$
+therefore needs only $t+2$ boundaries. No floor operation on costs is
+used. If $\ell(v)$ lies in cell $j$, the answer below $B$, if any, lies
+in $j$ or $j+1$.
+
+Group $k$ consecutive cells into a window, permitting short end windows.
+Choose a common residue $r$ for the last cell of each full group.
+Assign $v$ to the windows of $j$ and $j+1$, just once if these agree.
+A vertex can repeat only for $j\equiv r\pmod k$. With $M=s+\#\text{arcs}$
+before pruning, minimize over $r$ the total weight of vertices in that
+residue, giving each vertex weight $1+\deg^+(v)$ before pruning.
+An array of $k$ totals finds a residue of weight at most $M/k$.
+
+\textbf{Exact refinement.} Process the windows chronologically in each
+component. In $[X,Y)$, truncate $Y$ to $B$. Use the induced graph on
+unsettled members. Starts are the best of original starts and offers from
+settled tails below $Y$. Skip an empty start set. Recurse with cutoff
+$Y$, reset spans as in Section 2, and settle the returned vertices.
+Scan outgoing arcs of newly settled vertices to update later starts.
+
+At entry all answers below $X$ have been settled. Initially this follows
+from the minimum label. Every pending offer is a real walk cost, hence
+is at least $X$ at an unsettled head. For a shortest path ending in
+the window, the suffix after its last settled vertex stays among these
+members, since every prefix in the suffix has distance in $[X,Y)$.
+The suffix starts from an available offer. Conversely every returned
+value comes from a walk, so cannot undershoot. This proves the induction
+and handles ties at window endpoints. In recursion the estimates need
+never be used as starting costs for an exact solve of the original problem.
+
+\newpage
+\heading{6 \quad Cost of the recursion}
+
+The width of a window is at most $6k^2a$. Thus every child has span
+$L'\le6k^2<L$ when $k\ge11$ and $L>2^{k-1}$. The last strict inequality
+follows by induction from $6\cdot11^2<2^{10}$. This proves termination.
+The SCCs of a window are disjoint, so the sum of child masses is at most
+$(1+1/k)M$. Scanning all memberships, building induced graphs and
+computing SCCs are linear in $M$ by the same charging to tails. Empty
+cells are scanned only up to the last possible answer cell. Reuse local
+index arrays with touched lists. All indices fit in $O(\log(m+n+2))$
+bits.
+
+Write $j=\lceil\log_2(6k^2)\rceil$. For $k\ge32$ one has $2j\le k$.
+Indeed $6(2i+1)^2\le2^i$ for $i\ge16$, by induction. Put
+$\phi(k)=2-2/k$ for $k\ge2$. Then
+\[
+ (1+1/k)\phi(j)\le(1+1/k)(2-4/k)\le\phi(k).
+\]
+Give each child the common upper bound $j$ on its parameter. Since $\phi$
+is increasing, the sum of mass times potential does not increase down
+these levels. The potential lies between one and two. Below $32$ there
+are only constantly many remaining levels, because $j<k$ for $k\ge11$.
+Even a doubling at every one of these levels costs a constant factor.
+
+For the depth, if $k\le16T_{h+1}$ then
+$6k^2\le2^{11+2T_h}\le2^{16T_h}$, hence $j\le16T_h$.
+Initially $k\le2n$. This gives $O(1+\log^* n)$ levels. Each level has
+linear total mass, proving the first time bound.
+
+\textbf{Two ranges.} Greedily take arcs of length at most twice the
+minimum $a$ as light. The rest, if any, lie in $[p,2p]$ for their minimum
+$p>2a$. Process time windows of width $p$ from source time zero up to
+$2np$. No heavy arc fits inside one window. From pending offers below
+the window end, run breadth-first search through unsettled light arcs,
+expanding at hop depth $i$ while $ia<p$. This contains every required
+shortest suffix. Solve the induced light problem by the first result.
+Settle answers in the window and pass offers on all outgoing arcs.
+
+For a window starting at $X$, every searched vertex has true distance
+in $[X,X+p+2a\lceil p/a\rceil)\subseteq[X,X+4p)$. Each vertex occurs
+at most four times. New offers at unsettled heads are in the next two
+windows or past the horizon. This proves the second bound. The code
+reuses the narrower $3p/4$ windows of the
+\href{https://github.com/kasper0406/math/tree/main/preprints/Shortest-paths-with-separated-weight-ranges-December-15-2026}{earlier reduction}
+by comparing fourfold sums.
+
+\newpage
+\heading{7 \quad Limitations, prior work and checks}
+
+\textbf{A shortcut and its limit.} If at most $M/k$ finite starts
+are outside the first eight unit cells, locate them by binary search
+and the rest by constant work. This gives linear time at such a node.
+It eliminates the repeated recursion on the all-zero star in the
+earlier algorithm.
+
+Now take a bidirected unit star on $n$ vertices with center start zero
+and every leaf start nine. At a branching call the mass is $M=3n-2$
+and all $n-1$ leaves lie outside the first eight cells. All true distances
+are zero or one, so the labels lie in cell zero of the coarse grid.
+No vertex or arc is deleted. Every minimum-weight boundary avoids
+residue zero. The first window includes the entire graph and extends
+at least two cells before clipping, since cell one is included as a
+possible answer cell. All starts survive. The next SCC is the same
+instance with parameter span $6k^2$ in the stated implementation.
+This remains true down to the fixed base case. Since
+$6\lceil\log_2 L\rceil^2\ge\log_2 L$, this family costs
+$\Omega(n\log^* n)$ for this algorithm. A small-diameter shortcut
+could dispose of these stars. This is no lower bound for shortest paths.
+
+\textbf{Related results.}
+\href{https://doi.org/10.1016/S0020-0190(00)00051-X}{Gabow (2000)}
+supplies the path-based SCC method. The early removal rule in Section 2
+retains a cycle of small blocks when a threshold is reached.
+\href{https://www.cse.psu.edu/~kxm85/papers/kSSSP-JDA09.pdf}{Orlin et al.}
+and \href{https://arxiv.org/pdf/1102.4842#page=12}{Koutis, Miller and Peng}
+consider few distinct lengths. Two ranges may have $m$ distinct lengths.
+\href{https://arxiv.org/abs/2504.17033}{Duan et al.} use bounded
+multi-source subproblems for directed shortest paths. For general
+directed inputs see also
+\href{https://arxiv.org/abs/2611.26453}{Grishin and Zabokritskiy}
+and \href{https://arxiv.org/abs/2611.36521}{Hu and Song}.
+The present parameter restricts the weights, with no restriction
+on the support or directions. We make no priority claim.
+
+
+\textbf{What is checked.}
+\proofref{IntervalEstimate} verifies token and carry witnesses,
+rounding and recombination given their local contracts.
+\proofref{IntervalFilter} proves that pruning preserves answers,
+including a walk replacement proof independent of minimum existence.
+It checks the two-cell arithmetic and the window step.
+\proofref{IntervalVerify} proves exactness by induction on a recursive
+execution with unit cells, topological splits, filters and intervals.
+\proofref{IntervalTree} proves the tower and work bounds for forests
+satisfying the child mass and parameter inequalities.
+
+The partition, construction of the estimate and execution traces,
+implementation of queues and grids, charging overlap to obtain the
+forest, and two-range reduction are paper proofs. The reference code
+uses dictionaries where the RAM argument uses indexed arrays.
+Tests compare with an independent heap implementation and check the
+estimates inside recursive calls. They do not prove a time bound.
+This AI-assisted note has had no external peer review.
+\end{document}
