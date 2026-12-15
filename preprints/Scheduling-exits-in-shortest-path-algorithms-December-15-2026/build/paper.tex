@@ -1,0 +1,163 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=0.98in,headheight=14pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,xcolor,microtype,fancyhdr}
+\definecolor{ink}{RGB}{19,65,99}
+\usepackage[colorlinks=true,linkcolor=ink,urlcolor=ink,citecolor=ink,
+pdftitle={Scheduling exits in shortest path algorithms},
+pdfauthor={AI-assisted research note}]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Scheduling exits in shortest path algorithms}
+\fancyhead[R]{\small\color{ink}15 December 2026}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.2pt}
+\newcommand{\heading}[1]{\par\medskip\noindent{\color{ink}\large\bfseries #1}\par\smallskip}
+\newcommand{\proofref}[1]{\href{https://github.com/kasper0406/math/blob/main/preprints/Scheduling-exits-in-shortest-path-algorithms-December-15-2026/lean/#1.lean}{\texttt{#1}}}
+\newcommand{\Pset}{\mathcal P}
+\setlength{\parskip}{5pt}
+\linespread{1.055}
+\setlength{\parindent}{0pt}
+\raggedbottom
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\small\color{ink}\textsc{Research note \quad / \quad 15 December 2026 \quad / \quad Version 1}}\\[13pt]
+{\LARGE\bfseries Scheduling exits in shortest path algorithms}\\[7pt]
+{\large Local solves, a bound on repeat visits and the cost of global order}
+\end{center}
+
+How often does an exact shortest path algorithm have to revisit a region? We give a rule under which each visit has a distinct witness. Its true distance and cheapest outgoing exit length determine an interval. Within a region these witness intervals occur in order and can overlap only at endpoints. This gives linear time on some graphs with arbitrarily many length scales. It also exposes a limitation of insisting on a single global order.
+
+\heading{1 \quad A bound from the true distances}
+
+Use nonnegative real weights, comparison and addition on costs, and ordinary word operations on indices. A start at $x$ has a nonnegative cost $c(x)$, possibly infinite. One zero start gives single-source distances $d$, returned by vertex. Give each undirected edge both orientations. Write $M=m+n$. Logarithms in time bounds have a constant lower cutoff.
+
+Partition the vertices into $q$ regions. Designate any arcs within each region $R$ as local. All other arcs are \emph{exits}, even if both endpoints lie in $R$. Write $b(x)$ for the least exit weight at $x$. Omit vertices without exits or with infinite distance. Let $P_R$ be the maximum number of distinct remaining vertices in $R$ that can be listed with
+\[
+  d(x_i)+b(x_i)\ \le\ d(x_{i+1}).
+\]
+In particular a zero-length interval can count once per vertex. Let $C_R$ bound the cost of a seeded distance computation on the local arcs in either direction, including one scan of the region and its local arcs.
+
+\textbf{Theorem 1.} Given the partition, exit flags and deterministic local solvers, exact distances take deterministic worst-case time
+\[
+ O\left(M+\sum_R (1+P_R)C_R+\log(2+q)\sum_R P_R\right).
+\]
+The algorithm never needs the distances or the packing numbers in advance. It sends each reachable exit once. A single region is allowed.
+
+\textbf{Example.} If the spread of distances at reachable exit tails in each region is strictly less than the minimum exit weight there, each $P_R\le1$. Internal directed diameter below that minimum suffices. With linear local solves and $q\log(2+q)=O(M)$, the bound is linear even if every exit weight is different. Page 3 gives one source of local solvers. Page 5 shows how to beat a sorting obstruction for unshifted visits.
+
+\newpage
+\heading{2 \quad One queue item per region}
+
+Keep an entry $I(v)$, initially $c(v)$, updated by taking minima with received exit offers. A tail is open until we send all its exits. Write $\delta$ for distance on local arcs only, including the empty walk. While some open tail has a finite tentative distance, the next key is
+\[
+ T=\min_{R}\ \min_{\substack{x\in R\\x\ {\rm open}}}
+          \bigl(U(x)+b(x)\bigr), \qquad
+ U(x)=\min_{v\in R}\bigl(I(v)+\delta(v,x)\bigr).
+\]
+Visit just one minimizing region. Compute its $U$ by a forward solve. Close every open tail in that region with $U(x)\le T$. Send the offers $U(x)+w(x,y)$ on all its exits. Apply same-region offers after deciding the full batch. At termination perform a final forward solve in every region.
+
+\textbf{Implementation.} Store for each region the minimum over $v$ of $I(v)+p(v)$, where
+\[
+ p(v)=\min_{x\ {\rm open\ in\ the\ region}}\bigl(\delta(v,x)+b(x)\bigr).
+\]
+This is one reverse solve with starts $b$ at open tails. Interchanging the minima gives the key exactly. Recompute $p$ initially and after a visit to that region. A new entry elsewhere requires only a comparison and a possible decrease of one heap key. Precompute $b$ once and keep each exit list until its tail closes. Use a Fibonacci heap with one handle per region. Its aggregate cost for decreases and insertions is linear in their count plus the usual logarithmic charge per extraction.
+
+\textbf{Proof.} All entries are genuine walk costs. Inductively every closed tail has sent its exact offers. A walk that uses only closed exits is matched or improved by the current local solve, by considering its last exit. On any other walk consider its first open exit. Its prefix through that exit costs at least $T$, by the same reasoning at its tail. Nonnegativity preserves this bound on the suffix.
+
+Hence a tentative cost at most $T$ is exact, and every vertex with $d<T$ already has $U=d$. These differ at equality. Even on a path of two unit exits the middle vertex can first become known just after the key one. When there is no finite key, every finite walk is covered.
+
+The minimum key is the least true $d(x)+b(x)$ at any open reachable tail. Indeed the prefix argument gives the lower bound on every such crossing. A minimizer of the tentative key has $U(x)\le T$, hence witnesses equality and closes. Thus keys never decrease. A later witness in the same region has $d\ge T$, since all strictly earlier tails there closed. The witnesses give the asserted packing. Counting solves, exit sends and extractions proves Theorem 1.
+
+\newpage
+\heading{3 \quad An automatic local solver on one length range}
+
+Take local weights in $[a,2a]$, $a>0$, and arbitrary starts. Process strongly connected components in topological order, passing offers forward. Ignore loops. In a component of size $s>1$ with at least one finite start let $A$ be the minimum start and $B=A+2sa$. All optima are strictly below $B$, by simple paths. Form the grid from $A$ to $B$ in steps of $a$ by addition.
+
+\textbf{Theorem 2.} In this component with $e$ arcs one can compute a collection of $k$ vertex-disjoint closed directed walks of total length at most $e$, and solve in
+\[
+ O(s+e+k\log(2+s)).
+\]
+Vertices can repeat within one walk. If the component is Eulerian then $k=1$. More generally $k$ is bounded by the maximum number of vertex-disjoint directed cycles. For example, directed girth at least $\log(2+s)$ suffices for linear cost. Apply the bound separately in each orientation.
+
+\textbf{Construction.} Keep a simple active path, scanning each outgoing arc once. On hitting a vertex already on the path, save the resulting cycle and pop its suffix back to that vertex. Popped vertices are available again with their remaining scans. Ignore arcs to finished vertices. Finish the last vertex and backtrack when its row is exhausted. Restart at unfinished vertices as necessary. A root remains active until finished. Every push and pop costs constant time per arc or root. Each unsaved arc points to an earlier finished vertex, including a tree arc retained until its child finishes. The saved arcs are balanced. Join them by Hierholzer's algorithm in each nonempty weak component. The remaining graph is acyclic. A balanced input leaves a balanced acyclic remainder, necessarily empty.
+
+\textbf{Placement.} Mark all tour vertices. First disable arcs leaving marks and solve this DAG in reverse finishing order, giving $f$. On each tour with some $f<B$, start at its minimum and find its grid cell by binary search. Traverse the tour once, replacing the carried cost by $\min(f(x),t+2a)$ on moving to $x$ from cost $t$. Clip cell indices at $2s$. The pointer never goes below its initial index and rises by at most two per step. Its total movement is at most four times the tour length.
+
+Keep the cheapest carried offer below $B$ per marked vertex. Each dominates the cost of some actual walk and is at most the raw offer whenever that offer is below $B$. Solve from the placed offers on the full component in increasing half-open cells. Every arc advances one or two cells, so one minimum per vertex in its first occupied cell suffices. Take the smaller of this answer and $f$. On a shortest path either the first solve suffices or the offer at its first mark covers the prefix. This proves exactness and the bound.
+
+\newpage
+\heading{4 \quad What a global order can cost}
+
+Here is a lower bound for a specific intermediate output. The partition and the choice of local arcs may depend arbitrarily on the weights. Suppose each directed subpath of local arcs has largest length at most twice its smallest. This includes the one-range local solver and permits different scales in different regions.
+
+\textbf{Theorem 3.} Consider procedures producing a nondecreasing sequence of real visit times and assigning each reachable exit tail $x$ to an explicit visit at time
+\[
+                        d(x)\le T_x\le d(x)+b(x).
+\]
+On bounded-degree positive-weight graphs, directed strongly connected or undirected, this can require $\Omega(n\log n)$ comparisons, also in worst-input expectation for exact randomized procedures. The unshifted algorithm of Theorem 1 produces such a sequence, by settlement and the minimum-key rule.
+
+\textbf{Proof.} Take $r=2^h$ and a perfect binary tree with $4r$ leaves and unit edges in both directions. The root is the source. Give each leaf $v$ a private arm
+\[
+ v \ \xrightarrow{\ 32r+5j\ }\ x\ \xrightarrow{\ 1\ }\ y\
+     \xrightarrow{\ 3\ }\ z.
+\]
+Use either an arc from $z$ to $v$ of weight $32r$ or make the whole arm undirected without that return. The tree depth is $h+2$. Set $A=h+2+32r$. The two small forward arcs cannot both be local, so one of their tails has a recorded visit in
+\[
+                              [A+5j,A+5j+4].
+\]
+The trace identifies such a visit using the exit flags. The intervals for different integer types $j$ are disjoint and ordered.
+
+Use $r$ variable arms of types $3p_i$ with $0\le p_i<r$, two sets of $r$ markers of types $3j+1,3j+2$ for $0\le j<r$, and $r$ fillers of type zero. The number of first-set marker visits strictly before the chosen visit of variable arm $i$ recovers $p_i$. Count markers with multiplicity. On a fixed comparison transcript all discrete choices are fixed. Each leaf can therefore serve at most one word. Under the uniform distribution on the $r^r$ words the average ternary depth is at least $r\log r/\log 3$. Fix the coins and average for the randomized claim, using finiteness of the support to exclude null sets of incorrect or nonterminating runs.
+
+The indexed distances on these graphs are elementary path sums. Neither the order nor the flags are required outputs of general SSSP. The construction also works for a fixed allowance of $k$ factor-two ranges along a local path. Use $k+1$ small arcs of lengths $1,3,\ldots,3^k$ and type spacing strictly exceeding their sum.
+
+\newpage
+\heading{5 \quad Shifting the times}
+
+A feasible potential $h$ has $h(y)\le h(x)+w(x,y)$ on every arc. Use starts $c(x)-h(x)$ and weights $h(x)+w(x,y)-h(y)$. The distance becomes $d(x)-h(x)$ by telescoping. Store each difference as a pair, add componentwise and compare by cross addition. Recover the actual distances by following tight arcs from starts attaining their shifted values, with the original additions. Each vertex is visited once in this recovery. Theorem 1 applies with the shifted intervals.
+
+\textbf{Automatic choices.} Use one region, let $a$ be the least positive weight, and take as local all arcs with original lengths in $[a,2a]$. If all lengths vanish, use reachability for the one-source problem. Form weak components of arcs of length at most $4a$. Choose one potential per component. This keeps local weights unchanged.
+
+First try the quotient which makes movement inside each component free. Start each component at its minimum start. On the quotient use breadth-first levels from all finite starts. Take the cheapest costs using minimum-hop paths, by a pass from each level to the next. If all arc inequalities hold on reachable components, the costs there are exact for the quotient. Use their maximum on unreachable components, or zero when none is reachable. If the test fails, take instead the minimum of the starts and all incoming intercomponent weights at each component, or zero for an empty list. This is feasible because the potentials are nonnegative. Both choices cost $O(M)$.
+
+\textbf{The marker family.} On page 4 the tree contracts to one component and each arm to its own. Both choices give zero on the tree and the entry fee on each arm. Write $D$ for tree depth. After reweighting, all entries from leaves cost zero. At time $D$ send all leaf exits, at $D+4$ send all $y$ exits, and on the third visit send all $z$ exits together because their shifted distances are equal. The local graphs are the bidirected tree and the individual unit links, so the total time is linear. Theorem 3 requires the original intervals.
+
+Adding a two-way edge of weight five from each $x$ to a private dead end forces the second choice down to five on every arm. The quotient test still succeeds. The new dead ends receive potential equal to entry fee plus five. A separate visit sends the new zero-cost exits at $x$. All original distances are unchanged.
+
+\textbf{A remaining barrier.} On a path with forward weights three and reverse weights one, the same choices give a constant potential. The local arcs all point backward. Starting at the first vertex, each visit sends one more forward arc. Recomputing both directions over the entire region then takes quadratic work. A cap followed by ordinary Dijkstra can protect the general bound. The reference scripts leave that cap off to measure the cost. The next section removes the quadratic work on this path.
+
+\newpage
+\heading{6 \quad Visiting only the reachable part}
+
+Here is a refinement for one region. It can take linear time even when $P_R$ is linear in $n$. Keep all finite tentative costs as starts for future rounds. On a visit, take the vertices reachable on local arcs from finite starts among the unretired vertices, staying within the latter. Compute the local closure on just this induced graph. Find the minimum exit key by scanning the result. Retire every reached vertex at or below that key, send its exits and carry all remaining finite costs forward. If there is no finite key, retire everything reached and finish. Keep a list of the remaining finite entries, appending newly reached vertices only once.
+
+\textbf{Why deletion works.} At retirement a vertex is exact, and its local successors have already received costs at least as good as extending this exact label. Subsequent offers can only lower those costs. Any later local walk through retired vertices can thus start again, no dearer, immediately after its last retirement on the walk. Retired labels themselves remain exact. Induction therefore gives the same local minima on the surviving vertices as in section 2. Carrying previous local walk costs cannot lower these minima either. All unreached provisional values are infinite. This proves correctness, including the final round without a key.
+
+\textbf{Theorem 4.} Suppose each induced local solve is linear in its input, for example on a directed acyclic graph. Write $\lambda_v$ for one plus the local outdegree. For reachable $v$ let $A_v=-\infty$ when an original start reaches $v$ locally. Otherwise let
+\[
+ A_v=\min\{d(x):(x,y)\text{ is an exit and }y\text{ reaches }v\text{ locally}\}.
+\]
+Let $K_v$ be the packing number of section 1 restricted to intervals with \emph{right endpoint} in $[A_v,d(v)]$. Total time is
+\[
+             O\left(M+\sum_{v\ {\rm reachable}}\lambda_v K_v\right).
+\]
+Indeed, charge each appearance except the first to the preceding visit. Once reached, a vertex stays active until it retires. If $A_v$ is finite, some exit into a local ancestor of $v$ was transmitted before its first appearance at a key at least $A_v$, by tracing the carried entry back. All subsequent keys are at least that large. While $v$ survives, the preceding key is at most $d(v)$ by strict coverage. Distinct visits have distinct packed witnesses. The charge follows by scanning local rows only for reached vertices and exit lists only on retirement.
+
+On the path of page 5 each vertex appears once. Conversely, use no local arcs and give a source exits of weights $3i$ to leaves $i=1,\ldots,n-1$, each with a unit exit back. Leaf $i$ appears $i$ times. Reaching many vertices cheaply can still leave too many labels pending.
+
+\newpage
+\heading{7 \quad Where global placement also fails}
+
+The local algorithm on page 3 can be used with a smaller set of tours. Disable departures at their vertices and solve the remainder exactly by its own strongly connected components. Then use exactly the same placement and restart proof. This permits small remaining components to use separate grids.
+
+To see why this matters, take a directed unit path from $v_0$ to $v_L$ with $L=3k+6$ and a zero start at $v_0$. Add $k$ pairs $u_i\leftrightarrow w_i$, arcs $v_L\to u_i$ and $u_i\to v_0$, all of unit length. Give $u_i$ a start $3p_i+1$ for an independent letter $0\le p_i<k$. The true costs of its pair are $3p_i+1,3p_i+2$. Hitting every cycle with marks forces at least one mark on every pair. Even if both are marked, the first marked vertex on the route from the pair start has its exact raw cost. Any placement giving a walk upper bound at most that raw cost there must reveal its exact unit cell on the grid based at zero. From the mark flags and the cells one can recover all $k$ letters. This again forces sorting-scale comparisons for the specified placement.
+
+A single tour through the common path and one pair leaves only two-vertex components off the tour. This gives linear time using separate grids. On the supplied ordering the cycle search takes exactly that tour and the remaining pairs as disjoint circuits.
+
+\heading{8 \quad Scope and related work}
+
+The exit key is closely related to the outgoing-edge criteria of Crauser et al.\ discussed by \href{https://arxiv.org/abs/1903.12085}{Kainer and Tr\"aff}. Compare the region queues of \href{https://theory.stanford.edu/~virgi/cs267/papers/planar-sssp.pdf}{Henzinger, Klein, Rao and Subramanian} for planar graphs, \href{https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/7d7d5c35490f41b7b037cafbda7019ad_MIT6_006S20_lec14.pdf}{Johnson reweighting}, and prior work on \href{https://arxiv.org/abs/2311.11793}{distance ordering}. Here the ordering bound concerns exit intervals. We make no priority claim. General linear time and a general superlinear lower bound remain open.
+
+\textbf{Verification.} \proofref{RegionBase}, \proofref{RegionKey}, \proofref{RegionStep} and \proofref{RegionTrace} check the semantic execution, key identity, separation, distinct witnesses and final distances. \proofref{RegionLive} checks deletion given saved offers, their preservation and the upper endpoint of the charge. \proofref{CycleBase} and \proofref{CycleSchedule} cover the restart and pointer inequalities. \proofref{VisitWords} checks the two-arc obstruction, decoding and ternary count for traces satisfying the window hypotheses. Constructing traces, randomized averaging, graph decomposition, implementation and time bounds are written arguments. The repository supplies exact tests against a separate heap solver.
+\end{document}
