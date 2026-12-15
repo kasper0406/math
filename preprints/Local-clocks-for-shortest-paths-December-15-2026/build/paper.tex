@@ -1,0 +1,318 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=0.98in,headheight=14pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,xcolor,microtype,fancyhdr}
+\definecolor{ink}{RGB}{19,65,99}
+\usepackage[colorlinks=true,linkcolor=ink,urlcolor=ink,citecolor=ink,
+pdftitle={Local clocks for shortest paths},
+pdfauthor={AI-assisted research note}]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Local clocks for shortest paths}
+\fancyhead[R]{\small\color{ink}15 December 2026}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.2pt}
+\newcommand{\heading}[1]{\par\medskip\noindent{\color{ink}\large\bfseries #1}\par\smallskip}
+\newcommand{\proofref}[1]{\href{https://github.com/kasper0406/math/blob/main/preprints/Local-clocks-for-shortest-paths-December-15-2026/lean/#1.lean}{\texttt{#1}}}
+\newcommand{\Pset}{\mathcal P}
+\setlength{\parskip}{5pt}
+\linespread{1.055}
+\setlength{\parindent}{0pt}
+\raggedbottom
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\small\color{ink}\textsc{Research note \quad / \quad 15 December 2026 \quad / \quad Version 1}}\\[13pt]
+{\LARGE\bfseries Local clocks for shortest paths}\\[7pt]
+{\large Exact distances with a small exceptional set}
+\end{center}
+
+Two edges far apart in a network can have very different lengths even
+when lengths change gently at every vertex. Can a shortest-path algorithm
+exploit the local variation? We give a deterministic linear-time algorithm
+in that setting. We also allow arbitrary nonnegative lengths on all arcs
+entering a small set of vertices. The algorithm finds a suitable set itself.
+
+\heading{1 \quad A parameter for general real weights}
+Let $G$ have $n$ vertices and $m$ directed arcs, with nonnegative real
+lengths. Treat an undirected edge as two arcs. A set $P$ is
+\emph{admissible at factor $C$} if, after ignoring arcs whose head is in
+$P$, all remaining lengths are positive and, at each vertex, the largest
+remaining incident length is at most $C$ times the smallest. Include
+incoming and outgoing arcs, even at vertices in $P$. The condition is
+vacuous at vertices with no remaining incidences. The omission is for
+testing admissibility only. Every original arc participates in the solve.
+
+\textbf{Theorem.} Let $k$ be the minimum size of a set admissible at factor
+two. Given just the graph and source, exact distances indexed by vertex
+can be computed deterministically in worst-case time
+\[
+ \boxed{\quad O(m+n+k\log(k+1))\quad}
+\]
+and linear space. Real operations are addition and comparison. Integer
+indices and pointers use standard word operations. The theorem includes
+multigraphs, unreachable vertices and zero cycles.
+
+In particular the bound is linear for $k=O((m+n)/\log(n+2))$, including
+when only $O(n/\log(n+2))$ arbitrary arcs disrupt an otherwise regular
+graph. There is no global bound on the ratio between positive lengths.
+Using two orientations of a disrupted undirected edge costs at most two
+exceptional heads.
+
+\textbf{Limits.} On disjoint pairs of outgoing arcs of lengths one and
+nine, at least one head per pair must be exceptional if all heads are
+distinct. Such pairs can occur in a sparse reachable graph. When
+$k=\Theta(n)$ the theorem gives the classical sorting-scale bound on
+sparse graphs. It gives no general lower bound.
+
+\textbf{Plan.} We first select at most $2k$ vertices at factor eight.
+A heap orders just those vertices. The others use lists at local length
+scales. Each list has a deadline for its next inspection. We maintain
+the deadlines in scale order, so one tick scans a prefix of occupied
+lists. The work proof charges those scans to individual waiting labels.
+\newpage
+
+\heading{2 \quad Finding the exceptional vertices}
+At a vertex $x$, group its incident arcs by their original head $v$.
+In particular, arcs entering $x$ belong to a single group. Process the
+vertices in any order, ignoring heads selected earlier. For each nonempty
+group let $a_v,b_v$ be its extreme lengths, in increasing order.
+
+\textbf{Forced choices.} Select and remove every head for which $a_v=0$
+or $2a_v<b_v$. Each such head belongs to every admissible factor-two
+solution. If no groups remain, proceed to the next vertex.
+
+\textbf{Conflicting pairs.} Take a median $z$ of the remaining $a_v$.
+The low extreme consists of $v$ with $2a_v<z$ and the high extreme of
+those with $2z<a_v$. Pair opposite extremes until one side runs out.
+Pair any leftover low extremes with unused central groups of minimum
+at least $z$. Symmetrically, leftover high extremes take central partners
+of minimum at most $z$. Select both heads of every pair.
+
+There are enough partners. For $b$ low and $a$ high extremes out of $q$
+groups, each of $a,b$ is at most $q/2$. When $b>a$, at least
+$\lceil q/2\rceil-a\ge b-a$ central groups have minimum at least $z$.
+The other case is symmetric. Ties at $z$ can serve either way, and only
+one side needs them. Each pair witnesses a ratio strictly greater than
+two. Every feasible solution must contain at least one of its heads.
+
+\textbf{Why the choices suffice.} Singletons and pairs are disjoint
+throughout the graph because a selected head is never considered again.
+Consequently the selected set $P$ has $p=|P|\le2k$. At any vertex with
+survivors every surviving arc has length in $[z/2,4z]$, by the median
+test and the within-group test. Later deletions preserve this bound.
+Thus $P$ is admissible at factor eight.
+
+The procedure is linear. Lists of incidences have total length $2m$.
+A reusable array indexed by head, with a stamp for the current vertex,
+builds the extrema in one pass. Each local median can be chosen by
+\href{https://doi.org/10.1145/800152.804904}{deterministic linear selection}.
+Pairing uses four lists and linear total work. No auxiliary graph of
+conflicts needs to be built.
+
+\heading{3 \quad Length scales without logarithms}
+Restrict to the reachable subgraph by an ordinary traversal. Call arcs
+with head outside $P$ regular. Form weak components of just these arcs.
+Each contains $s$ or a vertex of $P$, by considering the last entrance
+into $P$ on a path from $s$. Thus there are at most $p+1$ components.
+Isolated vertices need no scale. Every reachable vertex outside $P$
+except possibly $s$ has a regular incoming arc.
+\newpage
+
+For a nonisolated vertex $v$ write $a(v),b(v)$ for the minimum and maximum
+regular incident lengths. For each nontrivial component compute its
+minimum and maximum. Sort the components by minimum. Build one increasing
+table of widths $u_i$ for all components. For the next component with
+extremes $a,b$, append $a$ if the table is empty or $a$ is at least
+twice the current last entry. Then append doublings of the last entry
+while the next doubling is at most $b$.
+
+Consecutive widths differ by a factor at least two. Every length $w$
+in a covered component interval has a unique index with
+$u_i\le w<2u_i$. A gap larger than a doubling can only occur just before
+a new component minimum, beyond all earlier intervals. Later intervals
+start at or above that minimum. Thus widths covering any one component
+are consecutive doublings, even if gaps between components are unbounded.
+
+Let $\ell_v,r_v$ be the indices for $a(v),b(v)$. The interval
+$I_v=[\ell_v,r_v]$ has at most four indices because $b(v)\le8a(v)$.
+Adjacent intervals for a regular arc intersect at the index for its
+weight. By connectivity the number of widths built is at most the sum of
+all interval sizes. A monotone pointer locates component minima in their
+sorted order. Start a traversal at an endpoint of a minimum edge.
+From a known vertex interval the lower index of any neighbor is within
+three steps. Direct comparisons with table entries and their doubles
+therefore find all indices in linear time after the sort.
+
+\heading{4 \quad State of the search}
+Use four times the original lengths, so a scaled offer uses only
+additions. At a settled vertex the distance label is exact. At every
+other vertex store the cheapest offer across the settled cut, or
+infinity if none exists. Initially settle the source at zero and send
+all its offers. A finite unsettled label $c$ is stored once per head.
+At a head in $P$ use a Fibonacci heap. At any other head $v$ put the
+record at some level $i\in I_v$. Write $\mu_v=u_{\ell_v}$ for a regular
+head and $\mu_v=0$ for an exceptional one. The source can use zero
+settlement allowance.
+
+The global clock $t$ starts at zero. Store occupied levels in increasing
+index order. Level $i$ has an unsorted list and a deadline $D_i$. At
+tick boundaries maintain
+\[
+  t\le D_i\le t+u_i,\qquad D_i\le D_j\ \ (i<j),\qquad
+  D_i+2u_i<c\le D_i+11u_i
+\]
+for each listed key $c$. Heap keys are at least $t$. Empty scratch levels
+may exist during a tick. Insert a new level with the preceding deadline,
+or the current time if first. This preserves the deadline inequalities.
+Deleting an empty level preserves them as well.
+\newpage
+
+\heading{5 \quad A tick and its correctness}
+Stop when both structures are empty. Otherwise let $T$ be the smaller
+of the minimum heap key and the first listed deadline, ignoring a missing
+structure. Every unsettled vertex has true scaled distance at least $T$.
+Indeed all finite offers are at least $T$. Every source path to an
+unsettled vertex must first leave the settled set, and its remaining
+length is nonnegative.
+
+\textbf{Settlement test.} A waiting record at $v$ is final whenever
+$c\le T+3\mu_v$. A path whose last predecessor is settled costs at least
+$c$ by definition of the label. With an unsettled last predecessor it
+costs at least $T+4\mu_v$ because every arc into $v$ has scaled length
+at least $4\mu_v$. This works at $\mu_v=0$ even for ties on zero arcs.
+
+\textbf{Refresh.} If the minimum heap key equals $T$, include one such
+vertex in this batch. Set $t=T$. Starting at the first occupied level,
+use $a=0$ initially. While the next old deadline satisfies
+$D_i\le T+a$, replace it by $T+u_i$ and put $a=u_i$. Stop at the first
+failure. The refreshed prefix is ordered. The first unrefreshed deadline
+exceeds the last new one, or exceeds $T$ for an empty prefix. All the
+time bounds persist. Each refreshed deadline increases by at least
+$u_i/2$, since $2a\le u_i$ before that replacement.
+
+\textbf{Place records.} Traverse the frozen prefix in increasing order.
+At each visited record descend one level at a time while
+$c\le T+3u_i$ and $i>\ell_v$. Apply the same test at the base to include
+the vertex in the batch. Otherwise keep it at the stopping level. A
+descending item always moves to a previously visited or new level.
+A record left waiting has $c>T+3u_i\ge D_i+2u_i$. Its upper bound
+persists if stationary. If it descended, the last descent gives
+$c\le T+6u_i$, since adjacent widths within $I_v$ double.
+
+\textbf{Send offers.} After identifying the entire batch, settle it and
+relax all outgoing arcs to remaining vertices. For a regular head $v$
+and arc $x\to v$ of original weight $w$, a new offer $c=d(x)+4w$
+satisfies
+\[
+ T+3\mu_v<c\le T+11u_j,\qquad j=\min(r_x,r_v).
+\]
+Indeed $T\le d(x)\le T+3u_j$, $w\ge\mu_v$ and $w<2u_j$. The two incident
+intervals intersect, so $j$ belongs to both. Start a new record at $j$.
+A decreased key starts at its current level. In either case apply the
+placement rule above. The strict lower bound prevents immediate settlement.
+Offers to $P$ use ordinary heap updates. The same initialization works
+at the source with $T=0$.
+\newpage
+\heading{6 \quad Work and termination}
+A vertex's record moves only to lower levels. At a fixed level it starts
+with $c\le D_i+11u_i$. Its key never increases. Every inspection increases
+the deadline by at least $u_i/2$. If still there, $c>D_i+2u_i$ at
+the new deadline. Thus fewer than twenty visits suffice at that level,
+including the final departure. While a record remains, its level cannot
+be deleted. The number of record inspections, individual descents and
+refreshed levels is therefore linear. Each tick either inspects at least
+one record or extracts one heap minimum. These bounds imply termination.
+An empty frontier leaves no reachable unsettled vertex by the same
+cut argument as before.
+
+A witness arc for each new minimum gives a shortest-path tree, because
+it came from an earlier batch. Recover the original unscaled distances
+by adding original lengths along that tree in settlement order. No
+division is necessary. A second pass over outgoing arcs in the same
+order to select tight witnesses also works.
+
+\textbf{Implementing the level list.}
+Keep array entries for all widths, with links between currently present
+levels. Use intrusive lists with vertex handles for records. A settled
+regular vertex has a finger at its base. Retain the base level until
+after sending offers. Starting there, insert any missing levels in
+$I_x$ in increasing order as temporary empty lists. This costs a bounded
+number of known-position updates per settled vertex. Every possible
+starting index for a first offer from $x$ is now present. A descent to
+an absent index uses the immediately preceding position in the list.
+Keep a list of touched levels and remove empty ones at the end of the
+tick. The total number of touches, including temporary insertions, is
+$O(m+n)$.
+
+For the source and each extracted heap vertex with outgoing regular
+arcs we may need one search for its base. Maintain also a
+\href{https://people.mpi-inf.mpg.de/~mehlhorn/ftp/Huddleston-Mehlhorn-ActaInformatica.pdf}{$(2,4)$-tree}
+on present indices with handles to keys. A search costs $O(\log(n+2))$.
+There are at most $p+1$ searches. At a known gap, one adjacent key
+is in a leaf. For deletion of an internal key its successor is in a
+leaf. Direct links give both neighbors. Updates at these positions
+cost amortized constant time. Give nodes with one, two or three keys
+potential one, zero or two respectively. A propagating split replaces
+a full node by nodes with one and two keys. A propagating fusion takes
+two one-key nodes to one two-key node, accounting from before the loss
+of a key. Each saves at least one potential unit excluding the parent.
+The final balancing step and root changes cost a constant.
+The \href{https://www.cl.cam.ac.uk/teaching/1011/AlgorithII/1987-FredmanTar-fibonacci.pdf}{Fibonacci heap}
+uses $O(m+p\log(p+1))$ total time for at most $m$ offers and $p$
+minimum extractions. Amortized bounds here hold for each entire run.
+
+The component sort and the searches cost $O(n+p\log(p+1))$ in total,
+using $p\log(n/p)=O(n)$ for $1\le p\le n$. All structures use linear
+space. Substituting $p\le 2k$ proves the theorem. \hfill$\square$
+\newpage
+
+\heading{7 \quad A second bound and a preprocessing obstacle}
+The same solver accepts any supplied set $P$ capturing all zero arcs
+by head. Allow arbitrary positive local ratios on regular arcs. Write
+$s_v=r_v-\ell_v$ for a nonisolated vertex, zero otherwise, and
+$S=\sum_v s_v$. Suppose these indices fit the word model, for example
+by capping $S$ at $O((n+m)\log(n+2))$ and restarting with ordinary
+Dijkstra on overflow. Before overflow the work bound for a successful
+clock run is
+\[
+ O\left(m+n+S+p\log(p+1)
+    +\sum_{v\text{ nonroot}}\log(2+s_{\mathrm{parent}(v)})\right).
+\]
+Here the parents come from traversals of regular components rooted at
+a minimum edge endpoint. The traversal tree may be any such spanning
+tree. Locate a child's lower index starting at the parent's lower index.
+A downward walk costs at most $s_v$ steps because the intervals overlap.
+For an upward move use binary search in the parent interval. Walk to
+the child's upper index in $s_v$ more steps. Building the width table
+takes $O(n+S)$ work apart from sorting the roots. One can extend the
+table during traversal, doubling only when a local interval reaches its
+end. The interval visits and list updates now cost $O(m+n+S)$. The
+$p+1$ occasional searches on the larger universe still fit the bound.
+
+For bounded degree the sum of search terms is $O(n+S)$. At high degree,
+consider a star with lengths $1,2^r$ and $r$ additional edges, each
+independently a power of two from $1$ to $2^{r-1}$. The requested
+common dyadic indices distinguish $r^r$ inputs, requiring
+$\Omega(r\log r)$ ternary comparisons, although $S=r$. The distances
+themselves are immediate. This is a limitation of that preprocessing
+request.
+
+\heading{8 \quad Verification and context}
+\proofref{ClockBound} checks the prefix refresh and ordered deadlines.
+\proofref{ClockCredit} bounds visits and descents in a per-record trace
+by a decreasing integer potential. \proofref{ClockFront} proves exact
+output for the semantic batch execution. \proofref{ClockPlace} checks
+placement and the charge for an inspected record. \proofref{ClockSelection}
+checks the median inequalities and disjoint witness bound. The bridges
+between traces, construction of the scale table, data structures and
+RAM complexity are paper proofs. The reference includes both queue
+implementations and tests them separately.
+
+The safety test is a conservative version of the static incoming criterion
+of Crauser et al., discussed by
+\href{https://arxiv.org/abs/1903.12085}{Kainer and Tr\"aff}.
+\href{https://www.cs.utexas.edu/~vlr/papers/sicomp04.pdf}{Pettie and Ramachandran}
+analyze global spread in undirected graphs. We found no matching
+local-spread parameter bound in the sources searched. This AI-assisted
+note makes no priority claim.
+\end{document}
