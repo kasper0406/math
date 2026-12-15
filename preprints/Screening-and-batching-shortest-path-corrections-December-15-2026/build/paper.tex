@@ -1,0 +1,243 @@
+\documentclass[12pt]{article}
+\usepackage[letterpaper,margin=0.98in,headheight=14pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,xcolor,microtype,fancyhdr,booktabs}
+\definecolor{ink}{RGB}{19,65,99}
+\usepackage[colorlinks=true,linkcolor=ink,urlcolor=ink,citecolor=ink,
+pdftitle={Screening and batching shortest path corrections},
+pdfauthor={AI-assisted research note}]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Screening and batching shortest path corrections}
+\fancyhead[R]{\small\color{ink}15 December 2026}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.2pt}
+\newcommand{\heading}[1]{\par\medskip\noindent{\color{ink}\large\bfseries #1}\par\smallskip}
+\newcommand{\proofref}[1]{\href{https://github.com/kasper0406/math/blob/main/preprints/Screening-and-batching-shortest-path-corrections-December-15-2026/lean/#1.lean}{\texttt{#1}}}
+\newcommand{\code}[1]{\href{https://github.com/kasper0406/math/blob/main/preprints/Screening-and-batching-shortest-path-corrections-December-15-2026/checks/relay_#1.py}{\texttt{relay\_\detokenize{#1}.py}}}
+\setlength{\parskip}{5pt}
+\linespread{1.045}
+\setlength{\parindent}{0pt}
+\raggedbottom
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\small\color{ink}\textsc{Research note \quad / \quad 15 December 2026 \quad / \quad Version 1}}\\[13pt]
+{\LARGE\bfseries Screening and batching shortest path corrections}\\[7pt]
+{\large When can competing starts share a scan?}
+\end{center}
+
+Suppose many new paths enter a common suffix. Following each path to its end repeats work. Assigning every path a place in a global price order can also be costly. We study three ways to combine their effects, and compute the exact price of requiring explicit intermediate answers on a family with two directed paths.
+
+\heading{1 \quad Results}
+
+Use a graph with $n$ vertices and $m$ directed arcs, counting an undirected edge twice. A vertex can have a nonnegative starting cost $p(v)$ or none. Minimize starting cost plus walk length, with nonnegative real weights. A single zero start gives ordinary single-source distances. Use comparison and addition on costs, and word operations on vertex names and integer indices. Return the vector $d$ indexed by vertex, including infinity for unreachable vertices. Write $M=m+n$.
+
+\textbf{General weights.} A linear scan can restrict attention to suffixes beginning at violated inequalities. A depth-first search with frozen first prices gives a second algorithm. Its time is $O(M+k\log(2+k))$, where $k$ counts the improved vertices having no optimal suffix in the resulting order. We give a sufficient condition for $k=0$ and a sparse family on which the repair queue sorts.
+
+\textbf{One positive range.} When all lengths lie in $[a,2a]$, $a>0$, we race local propagation against placement in a shared array. The cost depends on the smaller of the affected volume and the lookup cost for each group. A family with a common suffix defeats the uncapped race even after any fixed list of the specified preliminary passes. The depth-first order solves the same family in linear work.
+
+\textbf{Explicit updates.} With $k$ positions on two rails, process at most $B$ positions per batch. With a fixed return price, the minimum number of rail changes is $k\log_{1+\sqrt B} k+O_B(k)$ for each fixed $B\ge1$. Section 9 gives the exact answer for all $B$. The final vector alone takes linear work. We obtain neither an unconditional linear-time algorithm nor a general superlinear lower bound.
+
+\newpage
+\heading{2 \quad Screening by the last covered prefix}
+
+Discard unreachable vertices for the proofs. An incumbent $U$ is the cost of an actual walk at each vertex, with $U(v)\le p(v)$ at all starts. One choice installs the starts, then extends first prices to undiscovered vertices in breadth-first order. Form
+\[
+ q(y)=\min\{U(x)+w:(x,y,w)\in E,\ U(x)+w<U(y)\}.
+\]
+An empty minimum is infinity. A walk from $q$ is \emph{guarded} when its cost at every prefix, including its initial offer, is strictly below $U$ there.
+
+\textbf{Lemma 1.} For any lower estimates $L$ on the ordinary distances from $q$, keep arcs $F=\{(x,y,w)\in E:L(x)+w<U(y)\}$. With $D_F(q)$ the ordinary distances from $q$ using $F$,
+\[
+ d=\min\{U,D_F(q)\}.
+\]
+The same result holds using only guarded walks.
+
+\textbf{Proof.} Every finite candidate expands into a real walk. Consider a walk costing less than $U$ at its end. At the start $U$ covers its prefix cost, meaning $U$ is no larger. At the last covered prefix, continue from $U$ along the next arc. This gives a violation, and $q$ offers at most that price. The remaining prefixes all beat their incumbents. Their costs dominate the corresponding lower estimates, so every suffix arc survives. Taking a shortest walk proves the claim. In particular every prefix on the replacement suffix of an optimum is itself optimal. See \proofref{RelayScreen}.
+
+\textbf{Computing $L$.} If $q$ is empty, return $U$. Otherwise take $\min q$ plus the minimum arc length added once per hop of a shortest unweighted path from the finite offers. Construct the values during breadth-first search. Outside the reached set use infinity. For any fixed number of rounds replace $L(y)$ simultaneously by the minimum of $q(y)$ and all $L(x)+w$ entering $y$. This preserves the lower bound by considering the last step. The initial bound can only increase under this operation, and monotonicity continues the property.
+
+Keep the part of $F$ reachable from the offers. Process its strongly connected components in topological order, passing intercomponent offers once. An acyclic remainder takes linear time. In \code{screen}, nontrivial components use the one-range method below when possible and a heap otherwise. Screening and decomposition cost $O(M)$ for a fixed number of rounds.
+
+\newpage
+\heading{3 \quad Sharing work by first visits}
+
+Use $q,U$ from Section 2. Run depth-first search from the finite offers in vertex order, skipping visited roots. A fresh root receives first price $f(x)=q(x)$. At $x$ examine an arc to $y$ of weight $w$ only for discovery when
+\[
+ f(x)+w<U(y).
+\]
+Give an unseen $y$ that sum and recurse. Freeze first prices even on cheaper arrivals. Order reached vertices by decreasing finish time, then append all others in vertex order. Write $\rho$ for the resulting rank.
+
+\textbf{The pass.} Start again from $A=\min(U,q)$. Scan in increasing rank. If $A(x)<U(x)$, relax every arc to a later vertex, including arcs that failed the discovery test. Thus all starts take part, even those skipped as roots. This order lets a later search that meets a completed subtree send into it before its rows are scanned.
+
+\textbf{Theorem 2.} Let $k$ count the vertices with $d(v)<U(v)$ having no guarded walk from $q$ of cost $d(v)$ strictly increasing in $\rho$. The pass followed by minimum-price repair takes $O(M+k\log(2+k))$ deterministic time and $O(M)$ space.
+
+\textbf{Proof.} Induction in rank identifies $A(v)$ as the minimum of $U(v)$ and all rank-increasing guarded costs there. A nonimproving extension can be discarded under the strict prefix rule. An improved optimum is therefore missed exactly at the $k$ stated vertices.
+
+Freeze $A$. Put the least violation of $A$ at each head in a Fibonacci heap and install those prices. Repeatedly remove a minimum and send its price, inserting or decreasing only on strict improvements. By Lemma 1 with $A$ as incumbent, every still wrong price has a cheaper guarded route. Along such an optimal route the first vertex yet to be removed already has its optimal offer if all predecessors have been removed at their optima. Its price is at most the endpoint's optimum by nonnegativity. This proves minimum removals final by induction, including ties. Exactly the $k$ vertices are removed. A row is sent at most once in the repair. The amortized bounds of \href{https://doi.org/10.1145/28869.28874}{Fredman and Tarjan} give the stated total. The code is \code{order}. \proofref{RelayOrder} checks the characterization under forward closure and walk witnesses.
+
+\newpage
+\heading{4 \quad A visibility condition and an obstruction}
+
+The following sufficient condition is for analysis. Suppose integer heights $h$ increase along all discovery tree arcs. For every tight arc $x\to y$ between improved vertices with $x$ visited, suppose
+\[
+ f(x)+w<U(y),\qquad h(x)<h(y).
+\]
+Then $k=0$. In particular one may take a topological height on the graph of all arcs with $d(x)<U(x)$ and $d(x)+w<U(y)$ when it is acyclic. In that case the first-price inequality on the tight arcs is still needed for this criterion.
+
+\textbf{Proof.} Every finite $q$ is reached. For any visible arc, the head finishes before the tail unless it is on the current stack when tested. A stack ancestor has height at most the tail's. Hence the displayed conditions force the head to be reached and to come later in the final order. Apply this argument along the optimal guarded suffix from Lemma 1. The proof uses the actual first prices, which can exceed the correct ones. A final scan for violations tests success without knowing $h$ or $d$.
+
+\textbf{A common shift that defeats screening.} Take any strongly connected graph with lengths in $[a,2a]$ and at least one finite start. Let
+\[
+ H=2a+2\sum_{e\in E}w_e+\sum_{p(x)<\infty}p(x).
+\]
+Use one new zero source $s$, a new vertex $b$, and arcs $s\to b$ of length $a$, $s\to x$ of length $2H$ for all old vertices, and $b\to x$ of length $H+p(x)$ at the old starts. Add reverses too for an undirected input. The two positive ranges suffice.
+
+Breadth-first discovery gives $U(x)=2H$ on old vertices. The only offers are old starts shifted by $a+H$. A simple old path from a start to $x$ costs at most the sum of all finite starts and all old weights. Even after one further old arc and the shift, this costs strictly less than $2H$. Thus even exact lower estimates from the offers retain every old arc. Arcs returning to $b$ or $s$ cannot belong to a guarded improvement. A coarse lower bound could retain such arcs in general, but here every offer is above $a$, so the stated hop bound excludes them. The old distances acquire just the common shift. \proofref{RelayWrap} checks shift equivalence and retention given the path bound.
+
+\newpage
+\heading{5 \quad A tree gives clocks for one positive range}
+
+First note a limitation of the order in Section 3. Use $k$ disjoint pairs, with unit arcs both ways within each pair. The first endpoint has price four, the second has price $z_i\in[0,1)$, all $z_i$ distinct. Apply the construction of Section 4, with or without reverse auxiliary arcs. The same shift argument works since every old vertex has a start. Visit the first endpoint before the second in each pair. Its large first price still discovers the second. The cheaper return is backward. Each first endpoint needs a correction to $a+H+z_i+1$, all inserted before any removal. The sequence of removals sorts the $z_i$, so some inputs require $\Omega(k\log k)$ comparisons for this repair rule. Direct pairwise solution is linear.
+
+\textbf{A different approach.} In one strongly connected component suppose every length lies in $[a,2a]$, $a>0$, with some finite start. Let $s$ be the least price. Construct boundaries $s+ia$ for $0\le i\le 2n$ by addition. A simple path from a minimum has at most $n-1$ arcs. Discard starts at or above the last boundary. Cells are closed on the left and open on the right.
+
+Choose a breadth-first tree of the undirected support. Give its edges symmetric nonnegative tolls $\tau_e$, by default $2a$. For the remaining starts compute
+\[
+ f(v)=\min_x\bigl(p(x)+\operatorname{treeCost}(x,v)\bigr).
+\]
+Send subtree minima up the tree, then pass minima down from each parent. A trip back into the same subtree cannot help, so these two passes suffice. This $f$ is a new estimate, independent of Section 3.
+
+Find the cell of the root by binary search. From each parent cell search in the appropriate direction by doubling, then bisect. Use one sentinel index at the right boundary. Since $|f(x)-f(y)|\le \tau_e$ on each tree edge, total placement costs
+\[
+ O\left(n+\sum_{e\text{ in tree}}\log(1+\tau_e/a)\right).
+\]
+Ratios occur only in the analysis. Admit each start with $p(x)<f(x)+a$. Since $f(x)\le p(x)$, one comparison with the next boundary locates it. The list includes a global minimum.
+
+\newpage
+\heading{6 \quad Guarded propagation and the race}
+
+Process admitted starts in cell order on the original arcs to obtain distances $d_0$. Minimize all offers in a cell before sending. A send advances by one or two cells since lengths lie in $[a,2a]$. A row that improves sends once. A global sweep costs $O(M)$, including empty cells. If $d_0$ covers every start, it is exact. This holds whenever $|d(x)-d(y)|\le\tau_e$ on tree edges. Indeed these inequalities along a tree path give $d\le f$, so every optimal start passes admission. Every shortest walk starts at such a start. See \proofref{RelayClock}.
+
+\textbf{Corrections.} With no preliminary passes take barrier $U=d_0$ and use the starts that beat it. This works since $d_0$ satisfies every arc inequality, so a walk beating it at the end must beat it at every prefix. Alternatively install all starts by minima into $d_0$, take any fixed number of acyclic relaxation passes, and use the resulting $U$ and its violations $q$ from Section 2.
+
+A wave from a subset of offers keeps only strict improvements over the current vector. In a local array, begin at the group's minimum, allocate cells through the largest offer and extend only as needed. Empty cells beyond this span cost at most twice the number of sends. The cell argument still applies, since suppressed prefixes are excluded by the guard.
+
+\textbf{Why waves combine.} Relative to a fixed $U$, call a vector closed if it is at most $U$ and the supplied offers, every improved value is guarded and every improved row satisfies its outgoing inequalities. These conditions identify exactly the minimum of $U$ and the guarded costs, by induction along each guarded walk. After one wave use its result as barrier for another. Every old improvement still present satisfies its inequalities, since heads only decrease. Each new improvement has a witness strictly below both barriers. Thus the result is closed for the union. This also proves that each newly improved row improves in a standalone wave from the new group at the original $U$. See \proofref{RelayRace} and \proofref{RelaySlot}.
+
+\textbf{Grouping.} Join neighboring offer sites in either direction when their prices differ by at most $2a$. Traverse a spanning tree per connected group, repeating parents on returns. Starting at the group minimum as array origin, walk cell boundaries along this list. The total movement and initial span are linear in group size. The same statement holds on the global grid once the minimum is located.
+
+\newpage
+\heading{7 \quad Paying for the cheaper operation}
+
+For each group $g$, let $V_g$ sum $1+\deg^+(x)$ over rows improved by its standalone wave. At its minimum site $v_g$ let $\Delta_g$ be the absolute cell displacement between the offer and $f(v_g)$ on the global grid. Here all correction offers are below the last boundary, since they beat prices at most $d_0$.
+
+\textbf{Theorem 3.} For default tolls, \code{lift} takes deterministic time
+\[
+ O\left(M+\sum_g\min\{V_g,\,1+\log(1+\Delta_g)\}\right)
+\]
+before applying an optional cap. With arbitrary tolls add the placement sum of Section 5. Take the smaller of this time and $O(M(1+\log^* n))$ with the cap, assuming constant-time access to tolls.
+
+\textbf{Proof.} Skip a group if every offer is already covered. Race its local wave against a doubling search for its minimum starting at the saved index. Before scanning a changed row, give the search one step per unit of row volume. If the wave finishes first, commit. If the lookup finishes first, undo the trial's writes, place the group by its traversal and defer it. Run one final global wave with all deferred offers.
+
+A completed local trial improves a subset of its standalone rows. A stopped trial agrees up to the stopping point with the uninterrupted wave, and never starts the row on which it stops. Its lookup ticks are bounded both by the search cost and by the uninterrupted row volume, up to a constant for termination. Charge local setup and repeated list entries to group size. Charge pending writes to initial offers and arcs already sent, including the last partially processed cell. The same charges pay for the undo log and clearing touched flags. This proves the sum bound. The two global sweeps and grouping are linear. Storage for one trial is reused.
+
+Cap the total lookup and row work at a sufficiently large constant times $M(1+\log^* n)$. Checking between groups or placements costs at most one extra linear trial and logarithmic search. Restart from the original instance with the earlier \href{https://github.com/kasper0406/math/tree/main/preprints/Directed-shortest-paths-with-an-iterated-logarithm-December-15-2026}{interval algorithm}. This uses its previously derived bound. Strong components can be processed separately, and the earlier \href{https://github.com/kasper0406/math/tree/main/preprints/Shortest-paths-with-separated-weight-ranges-December-15-2026}{two-range reduction} passes only linear total input volume to the one-range problem.
+
+\newpage
+\heading{8 \quad Circuit launches and opposite rails}
+
+Another grouping in \code{waves} needs no tree clocks. Extract edge-disjoint directed cycles until the remainder is acyclic. Use a stack and consume outgoing arcs. On hitting a stack ancestor, take the closing arc and intervening stack arcs as a cycle and pop the segment above that ancestor. Exhausted vertices finish permanently. Each pushed arc is popped at most once. Every unselected nonloop arc goes forward in reverse finish order, since its head finished before its tail. Ignore loops. Join touching cycles into Euler tours by splicing, in total linear time.
+
+Suppress all outgoing rows at tour vertices. Solve the resulting DAG from the starts, obtaining raw prices. Launch the finite raw prices on the tours into the full graph from infinity, then take the minimum with raw prices everywhere. This is exact by splitting at the first suppressed departure.
+
+\textbf{Local placement.} Start each active tour at a least raw price. At each successive occurrence take the lesser of the raw price and the previous launch plus $2a$. These upper estimates can exceed the costs of their witnessing walks. Each dominates some real walk price since the tour arc costs at most $2a$, and each is at most the corresponding raw price. They therefore preserve the final minimum. Cell indices from the tour minimum rise by at most two per step and stay nonnegative. Total downward movement is at most total upward movement. This gives linear initial placement even with repeated vertices.
+
+Use one wave per tour, optionally joining tours through close offers as in Section 6. The actual work beyond $O(M)$ is the volume of strict records of standalone group answers at each vertex. Under a uniform random group order the expected record count at a vertex is at most $\sum_{i=1}^r 1/i$ for $r$ groups reaching it. The $i$th finite candidate has probability at most $1/i$ of being a strict record, by symmetry. This is an expectation for this rule only.
+
+\textbf{Two rails.} At each position $i=0,\ldots,k-1$ a private launch $x_i$ of price $z_i\in[0,1)$ feeds $L_i,R_i$ and a private two-cycle through a new vertex. The left rail points to smaller indices and the right to larger ones. The outer ends feed a return vertex $r$. All arcs have length one. From $r$ go to $t$, with an immediate reverse, and from $t$ along $3k$ steps to a full binary fan of height $h$, $k=2^h$. Its leaves feed the respective $x_i$. This strongly connected graph has $9k$ vertices.
+
+\newpage
+\heading{9 \quad The exact price of intermediate answers}
+
+First fix a zero start at $r$ and propagate it before counting. Insert every launch once, at most $B\ge1$ per nonempty batch. Count changes of the $2k$ explicit rail distances after each batch, allowing any order, simultaneous choices and complete foreknowledge. The fixed return makes all indirect alternatives constant until beaten by a direct launch. Any direct route along a rail costs less than $k+1$, while any initial route from $r$ to a rail costs more than $3k$.
+
+\textbf{Theorem 4.} Put $C(0)=0$ and, for $t\ge0$, let
+\[
+ C(t+1)=B(t+1)+2C(t)+(B-1)C(\max\{0,t-1\}).
+\]
+The optimum number of changes is exactly
+\[
+ \boxed{\displaystyle\max_{t\ge0}\bigl((t+2)k-C(t)\bigr).}
+\]
+
+\textbf{Proof.} Consider a maximal gap of positions without a processed launch. The first batch hitting it splits it at $j+1\le B$ positions, leaving two exterior and $j$ interior gaps, possibly empty. Each selected position and each interior position changes on both rails. Each exterior position changes on exactly one rail due to the launches in this gap. Indeed direct offers on either rail are ordered by hop count since price differences are below one. Previously chosen positions separate gaps, so a batch touching several gaps makes just the sum of their changes.
+
+Record a node with $j+1$ keys for this split. Edges into the exterior gaps cost one and into the interior gaps cost two. Each key pays two at its own node plus the weighted depth of that node. Embed the tree in the complete tree with $B$ slots per node, two unit children and $B-1$ double-cost children. For any integer target $t$, the sum of positive savings below depth $t$ in the full tree is $C(t)$ by splitting at the root. Hence the total is at least the displayed value for each $t$. \proofref{RelayDepth} checks this bound for gap trees allowing extra changes.
+
+Fill the $k$ shallowest slots, filling whole nodes before starting another at equal depth. Only a final leaf can be partial since child costs are positive. Number positions by visiting child subtrees and separating keys alternately from left to right. Process one node at a time, parents first. All shallower slots are full, and at the final depth $t$ no deeper key occurs. Equality follows at that $t$.
+
+For example, with $B=2$ and $k=8$ the root takes two keys. Its two exterior children take four more at depth one. The final two slots cost depth two each. Thus $16+4+4=24$ rail distances change in total.
+
+\newpage
+\heading{10 \quad Consequences and the unanchored case}
+
+The number of nodes at depth $i$ in the full weighted tree satisfies $N_0=1$, $N_1=2$ and $N_{i+2}=2N_{i+1}+(B-1)N_i$. Thus
+\[
+ N_i=\frac{(1+\sqrt B)^{i+1}-(1-\sqrt B)^{i+1}}{2\sqrt B}.
+\]
+For fixed $B$ this grows geometrically with ratio tending to $1+\sqrt B$. The final filled depth is $\log_{1+\sqrt B} k+O_B(1)$ and the saving $C(t)$ there is $O_B(k)$ by summing the geometric tail with linear weights. This proves Section 1. The schedule in \code{depth} builds the occupied nodes in linear work by retaining lists for the next two depths. A partially filled node allocates children only for its actual keys.
+
+\textbf{Without the initial return.} The gap calculation still gives a lower bound. On a side with no earlier direct route, an indirect route or infinity is beaten by any new direct offer. Extra indirect changes can now occur. For an upper bound insert the cheaper of the two outer launches alone first. By reflection call it position zero. It fixes the return at cost $2+z_0$ forever. The remaining $k-1$ positions constitute one gap, with fixed alternatives from the return and position zero. The same schedule applies. The initial step costs $2k$ rail changes.
+
+Uniformly for $1\le B\le k$ the order of growth in both cases is
+\[
+ \Theta\bigl(k(1+\log k/\log(B+1))\bigr).
+\]
+For the lower bound each position changes at least once. Ignoring the extra charge for interior gaps, a split in a gap of size $m$ costs at least $m$. In the first $u$ levels at most $(B+1)^u-1$ keys can be chosen. Charging the positions still unchosen at each level gives at least $u(k+1)/2$ changes if $2(B+1)^u\le k+1$. See \proofref{RelayGaps}. For the upper bound split at up to $B$ evenly spaced positions, leaving gaps of size at most $m/(B+1)$ when $m>B$. Each level costs at most $2k$.
+
+With $z_i=i/(4k)$ in the unanchored tests, the arc order in \code{family} makes the stack take the $r,t$ cycle first, finishing $r$ before traversing the fan. The rail paths now end at a finished vertex. Only the private two-cycles remain active, each launched at its one position. All original launch prices share a cell. Placing them together and doing a single sweep solves the final problem in $O(k)$.
+
+\newpage
+\heading{11 \quad A shared suffix that defeats the race}
+
+Fix a list of passes in Section 6. A \emph{price} pass relaxes along strictly rising prices frozen at the start of that pass, in topological order. A \emph{clock} pass uses strict increase of $d_0$. A \emph{hop} pass uses strict increase of unweighted distance from the original pending starts $p<d_0$. Choose a fixed integer $q\ge1$ larger than the number of price passes. In this section $q$ denotes an arm length.
+
+\textbf{Construction.} Set $k=2^h$. Use only unit weights. A hub feeds a path of $8h+9$ steps to a vertex $r$ with price zero. The hub is the root of a full height-$h$ binary tree directed toward it. Each leaf receives a private $q$-step arm with starting price $k+i$ at its beginning, for a permutation of $0\le i<k$. All $q$ subsequent vertices on that arm, including the leaf, have price $5k$. Call all vertices so far except $r$ targets. From $r$ take $8k$ steps to a full outward binary tree of minimum height having at least as many leaves as targets. Connect the leaves cyclically to the target list, one arc per leaf. This graph is strongly connected with bounded degree and size $\Theta_q(k)$.
+
+\textbf{First sweep.} For all sufficiently large $h$, the support distance from $r$ to every arm vertex is $O(h+q)$ by reversing the return path and the merging tree. Thus the default breadth-first tree estimates are $O(h+q)$ there. Only $r$ passes admission. All targets receive the same $d_0$, the cost through the outward fan. No shorter path from $r$ enters the target set.
+
+\textbf{After installing the starts.} The clock pass cannot move between targets. The hop pass cannot move along an arm because every arm vertex was pending. A price pass moves the cheap front exactly one step along each arm, since successive unreached decoys have equal price. No cheap front reaches a leaf. Therefore the next step on every arm is a separate improving offer with price in $[k,2k+q)$. Their heads are pairwise nonadjacent. All other improving offers cost at least $5k$. For an empty list using the original pending starts directly, the isolated cheap starts and the expensive decoys give the same obstruction.
+
+\newpage
+\heading{12 \quad Rollback, recovery and evidence}
+
+Each cheap group is a singleton. Before reaching $r$ it would improve the remainder of its arm, its branch in the merging tree and the internal return path. These costs stay below $5k$ for large $h$. Expensive groups cannot interfere. The grid displacement is $\Theta(k)$, so the implemented doubling and bisection need $\Theta(h)$ comparisons, at most $2h+O_q(1)$ since the grid has $O_q(k)$ cells. The return alone has $8h+8$ internal rows. Thus the lookup wins and restores all writes. Induction over the groups gives $\Omega(k\log k)$ work before the final sweep in the uncapped race. This also applies inside the wrapper of Section 4, since the common shift preserves all local comparisons.
+
+\textbf{Recovery.} Without the wrapper, the breadth-first incumbent from all starts already covers $r$ and the outward fan optimally. Corrections can only proceed inward along the arms, merge and return up to $r$. The only arm violations are the first steps from the cheap starts. At the merge the breadth-first incumbents are at least $5k$, since the leaves already carry the decoys. Even the most expensive cheap first visit beats these barriers throughout. The visibility criterion applies with heights increasing toward $r$, excluding $r$. The screen also deletes arcs entering $r$ and leaves an acyclic reachable remainder.
+
+With the wrapper, number $r$ first. Its shifted offer discovers the whole original graph before another search starts, by the simple path bound of Section 4. Every original arc except the last return lies in a DAG. The last return into $r$ cannot be tight and cannot be a discovery edge. The height condition holds on the DAG. Thus one pass suffices even though every original arc survives screening.
+
+\textbf{Checks.} With $q=5$, $h=11$ and two price passes followed by clock and hop, the instance in \code{check} had 63,582 vertices, 2,048 deferred groups and 28,641 tentative writes undone. In \code{order_check}, independently permuted prices gave zero heap removals on both the original and the 63,584-vertex wrapped graph. On the pairs of Section 5 with 512 pairs the heap removed 512 vertices in each orientation model. These are counts, without timing claims.
+
+\newpage
+\heading{13 \quad Checks and related work}
+
+\textbf{Reproduction.} Against separate heap calculations the first suite checked 19,683 three-vertex cases, 4,000 fractional and 4,000 mixed cases, 2,000 wrappers and 80 forced fallback calls. It also checked 5,040 insertion orders with one launch fixed last. The order tests used 19,683 cases including zero weights and 3,000 further fractional trials, testing the exact repair count by tight forward reachability. Subset dynamic programming with recomputed distances, allowing batches across arbitrary gaps, matched Theorem 4 for 150 combinations of small instances and capacities.
+
+\begin{center}
+\begin{tabular}{lrrrrrrr}
+\toprule
+$k=512$, capacity $B$ & 1 & 2 & 4 & 8 & 16 & 64 & 512\\
+\midrule
+Fixed return optimum & 4619 & 3696 & 3044 & 2528 & 2144 & 1792 & 1024\\
+Unanchored example & 5632 & 4959 & 4248 & 3704 & 3406 & 2927 & 1024\\
+\bottomrule
+\end{tabular}
+\end{center}
+The second row uses the endpoint then balanced splits, or a single batch at full capacity. These are different initial states.
+
+\textbf{Verification boundary.} Nine Lean modules replay with 40 axiom reports. \proofref{CycleBase} supplies walks. The screening and shift lemmas treat finite incumbents. The order proof assumes first-visit properties, feasibility of witnesses and forward closure. The wave proof assumes cell timing, origin and delivery, and the race identity assumes the smaller charge wins. The clock proof takes the tree distances as given. The gap proofs start at a split trace. Graph constructions, algorithm-to-trace arguments, the full-tree schedule, asymptotics, randomness, implementation and RAM cost are written arguments. No priority claim is intended.
+
+\textbf{Context.} Compare \href{https://doi.org/10.1016/0893-9659(93)90022-F}{Goldberg and Radzik} on topological scans and \href{https://i11www.iti.kit.edu/extra/publications/bw-bdss-tr.pdf}{Bauer and Wagner} on batch dynamic distances. \href{https://www.sciencedirect.com/science/article/pii/S0304397506007328}{Saunders and Takaoka} use nearly acyclic structure. \href{https://arxiv.org/abs/2611.29660}{Grishin and Zabokritskiy} use exceptions in a DFS tree of the undirected support. Here discovery depends on the first arrival and the incumbent. See \href{https://theoryofcomputing.org/articles/v008a019/}{Felzenszwalb and Huttenlocher} for distance transforms, \href{https://doi.org/10.1016/S0196-6774(03)00076-2}{Meyer and Sanders} for stepping, and \href{https://doi.org/10.4230/LIPIcs.ICALP.2025.93}{Górkiewicz and Karczmarz} for approximate incremental source updates. \href{https://www.cs.ucr.edu/~neal/Golin96Prefix.pdf}{Golin and Young} study unequal letter costs for equiprobable leaves. Our two-rail accounting puts keys at internal nodes.
+\end{document}
