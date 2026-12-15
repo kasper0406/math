@@ -1,0 +1,389 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=0.98in,headheight=14pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,xcolor,microtype,fancyhdr}
+\definecolor{ink}{RGB}{19,65,99}
+\usepackage[colorlinks=true,linkcolor=ink,urlcolor=ink,citecolor=ink,
+pdftitle={Batch entropy in directed shortest paths},
+pdfauthor={AI-assisted research note}]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Batch entropy in directed shortest paths}
+\fancyhead[R]{\small\color{ink}15 December 2026}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.2pt}
+\newcommand{\heading}[1]{\par\medskip\noindent{\color{ink}\large\bfseries #1}\par\smallskip}
+\newcommand{\proofref}[1]{\href{https://github.com/kasper0406/math/blob/main/preprints/Batch-entropy-in-directed-shortest-paths-December-15-2026/lean/#1.lean}{\texttt{#1}}}
+\newcommand{\Pset}{\mathcal P}
+\setlength{\parskip}{5pt}
+\linespread{1.055}
+\setlength{\parindent}{0pt}
+\raggedbottom
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\small\color{ink}\textsc{Research note \quad / \quad 15 December 2026 \quad / \quad Version 1}}\\[13pt]
+{\LARGE\bfseries Batch entropy in directed shortest paths}\\[7pt]
+{\large Exact distances from a feasible prediction and an acyclic order}
+\end{center}
+
+Suppose the errors in a prediction of shortest distances form two tight
+groups. The groups might be very far apart, and within each group every
+distance might be different. Under a local feasibility condition there is
+a linear-time algorithm, even without being told either group. More
+generally the work can be bounded by the entropy of \emph{any} partition
+of the errors into sufficiently narrow groups.
+
+\heading{1 \quad Statement}
+
+In a directed graph on $n\ge1$ vertices with $m$ arcs of nonnegative real
+lengths, let $d(v)$ be the minimum cost of a walk ending at $v$.
+A walk pays the starting cost $c(x)$ at its first vertex and the lengths
+of all arcs traversed. Starting costs are nonnegative or absent, giving
+infinite distance when no walk exists. One zero start gives single-source
+shortest paths. The output is indexed by vertex. Undirected edges may be
+represented by two arcs. Costs support comparison and addition. Integer
+indices and counters use ordinary word operations.
+
+Call $f$ feasible on arcs if $f(y)\le f(x)+w$ for every arc $x\to y$ of
+length $w$. Suppose a supplied label $\ell$ is feasible on arcs and below
+the starts. In particular $\ell\le d$. Take $b>0$ such that the arcs with
+$\ell(x)+w<\ell(y)+b$ form a directed acyclic graph (DAG). For positive
+lengths the minimum length works, since every such arc strictly raises
+$\ell$. Both conditions can be checked in linear time.
+
+\textbf{Theorem 1.} Partition the $N$ reachable vertices in any way into
+classes of sizes $s_i$ in each of which the spread of $d-\ell$ is at
+most $b$. There is a deterministic algorithm taking worst-case time
+\[
+  \boxed{\quad O\left(m+n+\sum_i s_i\log\frac{N}{s_i}\right).\quad}
+\]
+It needs neither the partition nor the distances as input. Logs are
+natural unless indicated. The sum is zero for $N=0$.
+
+Section 2 gives a more flexible result with individual thresholds. It
+also constructs valid thresholds in linear time for general inputs after
+contracting zero-length strongly connected components. The resulting
+entropy can still be $\Theta(n\log n)$ on sparse graphs.
+
+\newpage
+\heading{2 \quad Individual thresholds}
+
+Take a second label $p$ feasible on arcs, with $p(v)>\ell(v)$ everywhere.
+It need not be below the starts. Supply or compute a topological order
+$r$ of the arcs satisfying
+\[
+                      \ell(x)+w<p(y).                      \tag{1}
+\]
+The case $p=\ell+b$ gives Section 1. Consider the following partition
+defined using the true answers, solely for analysis. Among remaining
+reachable vertices set $t=\min_v(d(v)-\ell(v))$. Remove as a batch all
+remaining vertices with $d(v)<p(v)+t$. Repeat. Each batch contains a
+minimizer, so this procedure terminates. Write $k_j$ for its sizes.
+
+\textbf{Theorem 2.} In the same model one can compute all answers and
+these batches in order in deterministic worst-case total time
+\[
+                   O\left(m+n+\sum_j k_j\log\frac{N}{k_j}\right).
+\]
+The minima used to define the batches will be recovered from pending
+offers. In particular the implementation does not have to sort the
+members of a batch by their distances.
+
+\textbf{Constructing the largest thresholds for a fixed order.}
+Take any order $r$ putting all arcs with $\ell(x)+w=\ell(y)$ forward.
+Cycles of these arcs have length zero by telescoping. Contract maximal
+zero-length strongly connected components first, dropping internal arcs.
+All vertices of such a component have the same $\ell$ and the same
+distance. Use the cheapest of their starts. This gives linear overhead,
+and the order exists on the quotient. One can always start with $\ell=0$.
+
+Take a finite ceiling $C$ strictly above all labels and finite distances,
+for example one plus the sum of all lengths, finite starts and positive
+labels. Simple paths suffice. For each vertex $y$ in order, put
+\[
+ p(y)=\min\left\{C,\
+ \min_{\substack{x\to y\\ r(x)\ge r(y)}}(\ell(x)+w),\
+ \min_{\substack{x\to y\\ r(x)<r(y)}}(p(x)+w)\right\}.        \tag{2}
+\]
+Empty minima are infinite. Each term exceeds $\ell(y)$ by induction.
+The second term controls the nonforward arcs, making (1) forward.
+The two arc terms give feasibility of $p$. Conversely every admissible
+profile below $C$ for this order satisfies these same upper bounds
+using its own earlier values. Induction proves pointwise maximality.
+This takes two arc scans. Maximality for a fixed order need not minimize
+the total batch entropy.
+
+\newpage
+\heading{3 \quad Computing one batch without knowing the distances}
+
+Every unsettled vertex $v$ has key $K(v)$ equal to the minimum of its
+original start and offers $d(x)+w$ from settled tails. Missing keys are
+infinite. Finite keys are walk costs. Maintain two heaps on vertices
+with finite keys, ordered by
+\[
+                     K(v)-\ell(v),\qquad K(v)-p(v).
+\]
+In each batch take $t$ to be the minimum in the first heap. From the
+second heap report all vertices whose key there is strictly below $t$.
+Mark their ranks in a binary tree described in Section 4.
+
+Scan marked ranks in increasing order. When visiting a vertex $x$, settle
+it at its current $K(x)$ and relax its outgoing arcs to unsettled heads.
+Maintain both heaps on every improvement. Mark a head $y$ whenever its
+new key satisfies $K(y)<p(y)+t$. The sweep sees new marks made to its
+right. Keep both heap records for each fresh settlement until the end of
+the batch, then delete all those records together. Repeat until the heaps
+are empty. To compare $u-v$ with $x-y$, compare $u+y$ with $x+v$.
+No subtraction, division or inspection of bits of real costs is needed.
+
+\textbf{The pivot is exact.} Consider a shortest path to an unsettled
+vertex. Start its final unsettled suffix after the last settled vertex,
+or at the original seed if none has settled. The first cost on that
+suffix is an available offer. Walk cost minus $\ell$ is nondecreasing
+along arcs, so $t$ is at most every unsettled finite $d(v)-\ell(v)$.
+The reverse minimum inequality follows because the keys are walk costs.
+This argument also proves that empty heaps imply completion.
+
+\textbf{Every qualifying path is covered.} For an endpoint with
+$d(v)<p(v)+t$, feasibility of $p$ gives that same strict inequality
+at every prefix vertex of a shortest path. Along the final unsettled
+suffix, any arc $x\to y$ must satisfy
+\[
+                \ell(x)+t+w\le d(x)+w=d(y)<p(y)+t.
+\]
+Thus every arc on this suffix goes forward in $r$. Its first vertex is
+marked initially. The scan passes an optimal offer along the suffix in
+rank order. Conversely any mark has a walk cost below threshold, hence
+its optimum qualifies. Induction on rank proves exact settlement. Even
+a new mark from a nonoptimal offer would have to be forward by the same
+inequality with the actual walk cost at $x$. This proves that the
+computed batches agree with Section 2, including ties at the cutoff.
+
+\newpage
+\heading{4 \quad Paying for the active ranks and the heaps}
+
+Fix a batch of size $k$. We charge $O(k(1+\log(n/k)))$ work beyond
+a linear total for input preparation, arc scans and key improvements.
+
+\textbf{Ranks.} Use a complete binary tree with the $n$ positions as
+leaves, padded to the next power of two. Tag a leaf and its ancestors
+up to the first already tagged node, using the batch number as timestamp.
+Scan by depth-first traversal, left first. Test a child's tag only at the
+moment of visiting it. A newly marked leaf to the right of the current
+leaf is still available, even if its parent was entered earlier.
+Repeated marking stops immediately. Each of the $k$ distinct leaves
+settles in this batch. The number of tags at depth $i$ is at most
+$\min(2^i,k)$. Summing gives $O(k(1+\log(n/k)))$ visits, including
+unsuccessful child tests up to a constant factor. The array is allocated
+once.
+
+\textbf{Threshold reporting.} Use Fibonacci heaps with handles, following
+the degree argument of
+\href{https://arxiv.org/pdf/2011.11772#page=6}{Sandlund and Zhang,
+Theorem 4.1}. Here a threshold is known. Traverse the root list and
+descend only through eligible nodes, which form a set closed under
+parents. The report size $s$ is at most $k$. Apart from the roots,
+one visits the reported nodes and their unreported children.
+
+For completeness let $d=\lceil\log_2(n/k)\rceil$. At each reported node
+allow $2d+2$ external children for free, in link order. A later external
+child has rank at least $2d$ since the $j$th surviving child has rank at
+least $j-2$, counting from one. The standard Fibonacci subtree bound
+gives it at least $2^d$ descendants including itself. The external
+subtrees are disjoint, so there are at most $n/2^d\le k$ such later
+children altogether. Thus the boundary costs $O(k(1+d))$.
+
+\textbf{Deletion.} Decrease all $k$ keys to a common formal minus infinity.
+The selected nodes are now closed under parents. Remove them with the
+same traversal, promote exposed subtrees and consolidate equal-degree
+roots. This costs $O(k(1+d))$ besides the old roots and an $O(\log(n+1))$
+degree array, absorbed by the same bound. Root lists are scanned a constant
+number of times per batch. After consolidation only $O(\log(n+1))$ roots
+remain. Additional roots at the next scan are paid by inserts and cuts.
+The usual marked-node accounting bounds all cascading cuts by a constant
+times the number of updates and deletions. Thus both heaps together meet
+the charge. Summing and using $N\log(n/N)=O(n)$ proves Theorem 2.
+
+\newpage
+\heading{5 \quad What distribution of errors suffices?}
+
+Write $e(v)=d(v)-\ell(v)$ on reachable vertices. For $p=\ell+b$, the
+greedy batches are half-open intervals $[t,t+b)$ of errors. Consecutive
+left endpoints are at least $b$ apart. Any class with spread at most
+$b$ meets at most two batches. Indeed the errors of any member of a
+first batch and any member two batches later differ by more than $b$.
+
+Choose a uniformly random reachable vertex. Let $I$ be its class and
+$J$ its batch. Then $H(J)\le H(I)+H(J\mid I)\le H(I)+\log 2$.
+Multiplication by $N$ proves Theorem 1. This also covers arbitrary classes
+that interleave within an interval. Their membership need never be
+computed. In particular any fixed number of narrow groups gives linear
+time independently of the size of the gaps.
+
+\textbf{A logarithmic error bound.} For a second consequence take the
+classes with index $i=\lfloor e(v)/b\rfloor$. Compare their distribution
+to the probability law $q_i=1/((i+1)(i+2))$, $i\ge0$. This sums to one
+by telescoping. Nonnegativity of relative entropy gives
+\[
+             N H(I)\le\sum_v \log(1/q_{i(v)})
+                       \le 2\sum_v \log(2+e(v)/b).
+\]
+Thus a bounded geometric mean of $2+e(v)/b$ suffices for linear time.
+A bounded arithmetic mean is a stronger requirement. The class theorem
+goes further still, since even all errors near one enormous value
+can be cheap. By concavity of log, for mean error $\mu$ the bound is
+$O(m+n+N\log(2+\mu/b))$.
+
+\textbf{Two ranges.} On a strongly connected graph with $s$ vertices,
+positive lengths in $[a,2a]$ and arbitrary nonempty starts, our
+\href{https://github.com/kasper0406/math/tree/main/preprints/Directed-shortest-paths-with-an-iterated-logarithm-December-15-2026}{earlier estimate}
+gives feasible labels in linear work with error at most
+$5a\lceil\log_2(2s)\rceil$. Taking $b=a$ gives
+$O(m+n\log(2+\log n))$ time over all components in topological order.
+The same bound for one source and two positive factor-two intervals
+follows by the
+\href{https://github.com/kasper0406/math/tree/main/preprints/Shortest-paths-with-separated-weight-ranges-December-15-2026}{linear-size reduction}.
+This is linear when $m=\Omega(n\log\log n)$, independently of the
+gap between the intervals. Our earlier $O((m+n)(1+\log^* n))$ algorithm
+has the better guarantee on sparse graphs. In both results the estimates
+are used only to schedule exact operations.
+
+\newpage
+\heading{6 \quad A tradeoff for two positive length ranges}
+
+Put $L_0(n)=n$ and $L_{i+1}(n)=\max(1,\lceil\log_2 L_i(n)\rceil)$.
+In either problem of the preceding paragraph, for each integer $j\ge0$
+we obtain deterministic total time
+\[
+         \boxed{\quad O\big((j+1)(m+n)+n L_{j+2}(n)\big).\quad}
+\]
+The constant is uniform in $j$. For any \emph{fixed} $j$ this is linear
+when $m\ge n L_{j+2}(n)$. This density requirement is still superlinear
+in $n$ for every fixed $j$.
+
+\textbf{Where to switch.} Run at most $j$ refinements from the
+\href{https://github.com/kasper0406/math/tree/main/preprints/Directed-shortest-paths-with-an-iterated-logarithm-December-15-2026}{earlier algorithm, Sections 2--6}
+before using Theorem 1. Recall the needed properties. A component call has
+a strict cutoff $B$ and a span of $L$ units, initially at most $2n$.
+Small spans are solved directly. In a branching call, $k=\lceil\log_2
+L\rceil\ge11$. In linear work the algorithm gives feasible lower labels
+for $\min(d,B)$ within $5ka$. The refinements use windows of $k$ cells
+of width $6ka$. Each label determines two adjacent possible cells of
+the answer. Child spans are at most $6k^2$.
+
+At the switch give every vertex an extra start of cost $B$. The new
+distances are exactly $\min(d,B)$ by nonnegativity. The estimate now
+controls all errors. Use $b=a$ and discard answers at $B$. There are
+at most $5k+1$ batches. At depth $i$, $k\le16L_{i+1}(n)$ by induction,
+since $k\le16u$ gives
+$\lceil\log_2(6k^2)\rceil\le11+2\lceil\log_2 u\rceil\le16L_1(u)$
+for $u\ge1$. Thus at the switch the entropy per vertex is
+$O(L_{j+2}(n))$.
+
+\textbf{Charging vertices separately.} For a call of $s$ vertices and
+mass $M=s+\#\text{arcs}$, group possible boundary cells by residue
+modulo $k$. At least half the residues repeat at most $2s/k$ vertices.
+Among these choose one minimizing repeated mass, weighting each vertex
+by one plus outdegree. It repeats at most $2M/k$ mass. Thus child totals
+grow by a factor at most $1+2/k$ for both quantities.
+
+For $k\ge32$, the child bound $k'=\lceil\log_2(6k^2)\rceil$ satisfies
+$2k'\le k$. The increasing function $\phi(k)=2-4/k$ satisfies
+$(1+2/k)\phi(k')\le\phi(k)$. This controls both totals at any frontier.
+Below 32, the parameter strictly decreases until the fixed base case,
+so even doubling at every remaining step costs a constant factor.
+There is linear mass at each depth and only $O(n)$ vertices at the
+switch. Summing proves the tradeoff. The earlier two-range reduction
+uses subproblems of total linear size and at most $n$ vertices each.
+
+\newpage
+\heading{7 \quad Examples and limits}
+
+\textbf{A single batch.} Give a directed path arbitrary positive lengths
+and add a positive arc from its end back to its source. Use $\ell=0$ and
+the path order. Formula (2) puts $p$ at the source equal to the return
+cost and adds each forward length along the path. Every vertex therefore
+qualifies at $t=0$. One queued start generates a full batch even when
+the distances are all distinct.
+
+\textbf{An obstruction to repeated scans.} On a bidirected unit path
+with vertices $0,\ldots,n-1$, use start zero at 0 and $H+i/n$ at $i>0$,
+for an integer $0<H<n$. With $\ell=0$ and $b=1$ the first $H$ batches
+have size one and the last has size $n-H$. Scanning all remaining
+vertices per batch costs $\sum_{i=0}^H(n-i)$. Our bound is
+$O(n+H\log n)$, linear even for $H=\lfloor\sqrt n\rfloor$. All tests
+scale these costs by $n$ for exact arithmetic. The path itself also has
+a direct linear-time solution.
+
+\textbf{Why the schedule can force sorting.} Attach $q$ private pairs of
+vertices to a source. Each pair gets two outgoing arcs from the source
+of the same cost $x_i$, one per member, and the two members are joined
+in both directions at cost one. Use $\ell=0$. For any order and any
+feasible profile making (1) forward, some
+member of every pair has $p\le1$, and the other has $p\le2$. Otherwise
+there would be a cycle of required forward arcs or a violated inequality.
+For the $q!$ permutations of $3,6,\ldots,3q$, Section 2 must report the
+source first and then one whole pair per batch in increasing order.
+The output sequence identifies the permutation. A ternary comparison
+tree therefore needs depth at least $\log_3(q!)$ on some input. This
+matches the order of the entropy term for this family when reporting
+the batches. The distance vector simply copies the incoming values.
+There is no lower bound here for unrestricted shortest paths.
+
+The example can even be made undirected, since returning to the source
+through a positive edge cannot improve a distance. In both orientations
+the obstruction concerns the specified schedule with fixed lower labels.
+A better lower label on this family is the initial direct cost itself.
+
+\textbf{Open step.} A linear construction of suitable feasible labels
+and thresholds with $O(m+n)$ total entropy charge would suffice for
+linear time. The theorem supplies a testable target but no general
+construction meeting it.
+
+\newpage
+\heading{8 \quad Prior work and verification boundary}
+
+\textbf{Comparison with earlier work.}
+\href{https://arxiv.org/pdf/1903.12085#page=10}{Kainer and Tr\"aff}
+describe the static incoming criterion of Crauser et al.\ and its
+implementation by an extra priority queue. With $\ell=0$ and $p$ the
+least incoming length, there is a closely related threshold test, up
+to strictness and the treatment of empty sets. Here dependencies below
+the thresholds may also be propagated during a batch in a fixed order.
+Compare \href{https://www.sciencedirect.com/science/article/pii/S0196677403000762}{Meyer and Sanders on $\Delta$-stepping}
+and \href{https://www.cs.cmu.edu/~blelloch/papers/BGST16.pdf}{Blelloch et al.\ on radius stepping}.
+
+\href{https://www.jstage.jst.go.jp/article/ipsjjip/18/0/18_0_227/_article}{Takaoka and Nakagawa (2010)}
+already use entropy in shortest paths for decompositions involving acyclic
+parts of the graph. Our classes in Theorem 1 group prediction errors,
+and the resulting classes need not induce acyclic subgraphs. The heap
+analysis uses the selectable heap bound of
+\href{https://arxiv.org/abs/2011.11772}{Sandlund and Zhang (2022)}.
+For worst-case guarantees on unrestricted directed graphs see
+\href{https://arxiv.org/abs/2611.26453}{Grishin and Zabokritskiy}
+and \href{https://arxiv.org/abs/2611.36521}{Hu and Song}. We make no
+priority claim or unrestricted worst-case improvement.
+
+\textbf{Lean.} \proofref{ProfileBatch} proves the pivot lower bound
+on every remaining walk, the rank condition for propagation,
+coverage of all qualifying walks, the exact batch formula, progress
+and correctness at termination. In particular its main correctness
+argument does not assume the existence of a shortest-distance oracle.
+\proofref{ProfilePlan} checks the threshold conditions, maximality for
+a fixed order, separation of pivots and the obstruction to meeting
+three batches. \proofref{ProfileCharge} checks arithmetic bounds on
+the sparse tree traversal and the heap boundary under stated level
+and subtree hypotheses. \proofref{ProfileRange} checks cutoff starts,
+the resulting error bound, the parameter recurrence and the frontier
+charge for the hybrid under the stated child size inequalities.
+
+\textbf{Paper proofs and tests.} The operations that realize the traces,
+the heap invariants, the entropy inequalities, the overall runtime and
+the comparison-tree argument are outside Lean. The accompanying Python
+implementation uses two actual Fibonacci heaps, compares differences
+by cross-addition and marks the topological tree online. The independent
+checks include zero cycles, missing starts, rational lengths, huge gaps
+and deletions from arbitrary heap positions. Operation counts are separate
+from elapsed time. The examples provide finite corroboration only.
+This AI-assisted note has had no external peer review.
+\end{document}
