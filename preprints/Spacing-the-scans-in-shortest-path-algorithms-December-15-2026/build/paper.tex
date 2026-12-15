@@ -1,0 +1,205 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=0.98in,headheight=14pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,xcolor,microtype,fancyhdr}
+\definecolor{ink}{RGB}{19,65,99}
+\usepackage[colorlinks=true,linkcolor=ink,urlcolor=ink,citecolor=ink,
+pdftitle={Spacing the scans in shortest path algorithms},
+pdfauthor={AI-assisted research note}]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Spacing the scans in shortest path algorithms}
+\fancyhead[R]{\small\color{ink}15 December 2026}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.2pt}
+\newcommand{\heading}[1]{\par\medskip\noindent{\color{ink}\large\bfseries #1}\par\smallskip}
+\newcommand{\proofref}[1]{\href{https://github.com/kasper0406/math/blob/main/preprints/Spacing-the-scans-in-shortest-path-algorithms-December-15-2026/lean/#1.lean}{\texttt{#1}}}
+\newcommand{\Pset}{\mathcal P}
+\setlength{\parskip}{5pt}
+\linespread{1.055}
+\setlength{\parindent}{0pt}
+\raggedbottom
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\small\color{ink}\textsc{Research note \quad / \quad 15 December 2026 \quad / \quad Version 1}}\\[13pt]
+{\LARGE\bfseries Spacing the scans in shortest path algorithms}\\[7pt]
+{\large A bound from tight paths and a sharp limit on two ladders}
+\end{center}
+
+A vertex with many outgoing arcs can be expensive to scan after each price improvement. Waiting combines arrivals, but delaying a critical edge can make other vertices do more work. We analyze a rule that scans only changed rows, with no global order on the distances. Even allowing individual waiting periods, two graphs on the same vertices can force $\Theta(n\log^2 n)$ worst-case scans if first release times are chosen without knowing which graph was supplied. Computing release times from the weights circumvents this example.
+
+\heading{1 \quad The algorithm}
+
+Use directed nonnegative real weights, or give undirected edges both orientations. Real operations are comparison and addition. Ordinary integer indices occupy words. Output distances by vertex. Put $c_v=1+\deg^+(v)$ and $M=\sum c_v=m+n$. The algorithm supports an optional starting cost at each vertex. Write $d$ for the true distances. Ignore unreachable vertices in statements about paths.
+
+Initialize $a$ by keeping all finite starts and extending them to unseen vertices in breadth-first order. Any valid walk costs that retain the starts or improve them work as well. Choose integer releases $h_v\ge0$ and periods $b_v\ge1$ with
+\[
+                        \max_v h_v+\sum_v b_v=O(M).
+\]
+Send every finite $a_x$ once, simultaneously, by offering $a_x+w$ on each outgoing arc. We call this the warm pass. It does not start the waiting periods. From then on keep one label and at most one booking per vertex.
+
+On a strict improvement, lower the label. If already booked, retain the appointment. Otherwise an offer sent at tick $t$ books the vertex at
+\[
+               \max\{t+1,\ h_v,\ \text{last scan at }v+b_v\}.
+\]
+Omit the last term until the first ordinary scan. Use $t=-1$ in the warm pass. At each integer tick snapshot the labels of all booked vertices and clear those bookings. Use the snapshots for all sends of this tick. Terminate when the bookings are exhausted.
+
+\textbf{Theorem 1.} With $b_v=c_v$, the algorithm returns exact distances in time $O(M+\sum_v L_v)$, where $L_v$ measures lateness along tight paths as defined on page 2. A work cap gives the minimum of this bound and $O(M+n\log(2+n))$. The general linear-time question remains open.
+
+\newpage
+\heading{2 \quad From lateness to work}
+
+An initially correct vertex has $a_x=d_x$. Start at any such vertex. Along any path of tight arcs $d_y=d_x+w$ give its first successor date $h_y$. Thereafter extend a date $T_x$ by the rule
+\[
+                         T_y=\max\{h_y,T_x+b_y\}.
+\]
+For each initially incorrect $v$, minimize its terminal date over these paths to obtain $T_v$. Let $L_v=T_v-h_v$ there and zero elsewhere. Every reachable vertex has such a path or is initially correct. Cycles can be deleted without increasing dates. Thus the array of ticks through $\max h+\sum b$ suffices. No dates depending on the unknown $d$ are computed by the algorithm.
+
+\textbf{Proof.} All offers are walk costs. Once a label reaches its optimum it stays there. We claim an initially incorrect vertex sends its optimum by every assigned date. For a first step it receives an optimal offer in the warm pass. For a later step the predecessor either sent its optimum in the warm pass or does so at some tick $s\le T_x$. In the latter case the successor, unless it has already sent the optimum, must have an appointment by $\max(h_y,s+b_y)$. Any earlier appointment is retained, and any previous scan including one at tick $s$ starts a wait of at most $b_y$. This proves the claim by induction. One can first reason with an unbounded calendar. No later booking is possible because each ordinary scan strictly improves on the last transmitted cost.
+
+If $v$ was initially correct it is never booked. Otherwise, its $k_v$ scans are separated by at least $b_v$ ticks between $h_v$ and $T_v$. Hence
+\[
+           k_v c_v \le c_v\bigl(1+\lfloor L_v/b_v\rfloor\bigr).
+\]
+Tick lists and the warm pass add linear work. Taking $b_v=c_v$ proves the bound. If a budget of $3M+n\lceil\log_2(n+1)\rceil$ ordinary row work would be exceeded, run heap Dijkstra with the current labels as starts. Those costs dominate true distances and preserve every original optimum. A Fibonacci heap suffices for the stated cap.
+
+\textbf{Automatic releases.} Orient attention to arcs going up in a forecast, breaking ties by vertex ID and putting infinite estimates last. In topological order take $h_y$ to be the maximum of zero and $h_x+b_y$ over retained incoming arcs. It costs linear work and $\max h\le\sum b$. If one tight path per vertex is increasing after its first step from an initially correct vertex, every changed vertex scans once. More generally, an edge increases lateness by at most $(h_x+b_y-h_y)_+$. The recurrence can also absorb past delay.
+
+\newpage
+\heading{3 \quad Two graphs, one choice of releases}
+
+\textbf{Theorem 2.} In either graph model there is a pair of strongly connected, bounded-degree, positive instances with the same topology and identical initial labels before the warm pass. Require the uncapped rule of page 1, with the same releases on the pair. Even if the periods can depend on the input subject to $\sum b=O(n)$, the optimal worst-case number of ordinary scans on the pair is
+\[
+                           \Theta(n\log^2 n).
+\]
+The lower bound holds in worst-input expectation with randomized common releases. Use a fixed linear period budget large enough for page 6. With bounded periods the lower bound is quadratic. This is a result on execution of this particular update rule. Page 7 gives the sharp tradeoff when some releases may differ.
+
+\textbf{Construction.} Use two parallel rails of $N=2^k$ vertices. Number physical positions from zero on the left. One rail runs left to right, the other right to left. The instances differ in which rail launches from its first vertex. In the chosen orientation denote the launching rail by $A_0,\ldots,A_{N-1}$, the opposite vertices by $B_0,\ldots,B_{N-1}$. Thus the other rail runs from $B_{N-1}$ to $B_0$.
+
+Use a unit perfect binary tree rooted at the source, with $4N$ leaves at depth $H=k+2$. Each rail vertex $x$ has its own leaf with an edge to $x$ of weight $9N$. A second private leaf has a unit edge to an auxiliary vertex $p_x$, with edge $p_x\to x$ of weight $50N+10$ except for the unit edge to $A_0$. Breadth-first initialization gives $H+9N$ at every rail vertex. Only $A_0$ improves on the warm pass, to $D=H+2$.
+
+\textbf{Directed.} Both rails have unit forward arcs. At forward index $i$ on either rail the rung to the opposite vertex has weight $8N-3i$. Give tree, feeder and rail edges reverse arcs of weight $50N+10$. Only the two launch-edge weights change between inputs.
+
+\textbf{Undirected.} Use both directions at equal cost. Give each rung weight $8N-3\max(i,N-1-i)$. Use unit rail edges except for the central edge on the receiving rail, of weight $50N+10$. The two launch edges and the two central edges change.
+
+The common height assumption allows arbitrary information shared by the pair. In particular it allows fixed rules from the topology and breadth-first prices. The lower bound needs agreement only on the rails. Page 8 forces this agreement even for procedures that inspect nearby weights.
+
+\newpage
+\heading{4 \quad A stream that survives waiting}
+
+Let $S=N/2$. Choose the launching rail to maximize the largest release in its own first half. Each $A_i$ sends exactly once, at time $t_i$, with price $D+i$. Indeed two rungs already cost more than $9N$, so no route back across the ladder can improve the initial estimate. Positive backward steps cannot improve the sending path. Tree and private prices are exact. Thus $t_0=h_{A_0}$ and $t_{i+1}=\max(t_i+1,h_{A_{i+1}})$. In the suffix $S\le i<N$ all receiver releases have been reached by $t_i$.
+
+On this suffix the rungs cost $8N-3i$. The cost at $B_i$ coming by rung $j\ge i$ and moving left in index is
+\[
+                         D+8N-i-j .
+\]
+It strictly decreases with $j$. For directed graphs, smaller indices cannot send forward to this suffix. In the undirected case the blocked middle edge prevents interference from the other half. Earlier rungs $j<i$ within the suffix can arrive early, but cost $D+8N+i-3j$, strictly worse than rung $i$. They cannot improve $B_i$ once rung $i$ has arrived.
+
+Translate a scan at $B_i$ from time $t$ to $t+i$. Consider only scans from $q_i=t_i+i+1$ onward. This is the first translated date that can send rung $i$. The $q_i$ increase by at least two. A retained scan at $B_{i+1}$ now feeds $B_i$ at that very translated date. It supplies a strict improvement. Indeed the only way to deliver any rung from further right is through this same edge, the sent indices strictly increase, and a return along an undirected edge cannot improve its origin. Early scans may cause waits even at $q_i$.
+
+\textbf{Window lemma.} If $i\le j$ are in the suffix and all periods from $B_i$ to $B_j$ are at most $B$, then $B_i$ scans at a translated date in $[q_j,q_j+B)$.
+
+To prove this, take a qualifying input available at translated date $u$ inside that interval, initially the direct rung at $j$. Either there is already a scan in $[q_j,u]$, or the previous scan was strictly before $q_j$, if any. In the second case the input must cause a send no later than the maximum of $u$ and the previous date plus $B$, strictly before $q_j+B$. A better intermediate input may replace its price. This scan supplies a qualifying input one row earlier. Induct down to $i$. The largest wait controls the window even across arbitrarily many rows.
+
+\newpage
+\heading{5 \quad Counting disjoint windows at many scales}
+
+Partition the $S$ suffix positions into consecutive blocks of size $s$ for each power of two from $4$ to $S$. Write $L=\log_2 S-1$ for the number of these scales, and assume $\sum b_{B_i}\le CS$ over the suffix, with $C\ge1$ fixed. For sufficiently large $S$ put
+\[
+                        J=\lfloor L/(16C)\rfloor .
+\]
+In each block let $B$ be the largest period there. Call the block good if $JB\le s/4$. Bill each bad block's size to one vertex realizing its maximum.
+
+\textbf{Bad blocks.} Sizes billed to any vertex $x$ are distinct powers of two strictly below $4Jb_x$. Their sum is at most $8Jb_x$. Across all vertices this costs at most $8JCS\le LS/2$. Good blocks therefore account for at least $LS/2$ of the total mass $LS$.
+
+\textbf{Good blocks.} For each index $i$ in the first half, use the $J$ rung indices
+\[
+                         j=i+s/4+uB,\qquad 0\le u<J .
+\]
+They lie in the block. The window lemma gives a scan in each $[q_j,q_j+B)$. Since $q_{j+B}\ge q_j+B$, these are disjoint and lie inside
+\[
+                              [q_{i+s/4},q_{i+s/2}).
+\]
+Here the exclusive endpoint index is still inside the block. For a fixed receiving vertex those larger intervals are disjoint across scales, too. Scans on distinct vertices count separately. Thus the suffix needs at least $JLS/4=\Omega(S\log^2 S)$ scans. When all periods are bounded, the single largest block already permits $J=\Theta(S)$ in this argument.
+
+For each fixed vector of releases one of the two inputs has this cost for \emph{every} admissible choice of periods. Under a uniform input bit this gives half the bound on average. Averaging over common random releases independent of that bit and any subsequent choices gives the worst-input expectation statement. The number of vertices is $12N-1$, with maximum outdegree five.
+
+The proof counts scans, even when the final answer is already apparent by some other argument. Requiring execution until bookings drain is essential. The capped version can stop this calculation early and repair. With its stated cap it still spends order $n\log n$ work before switching on the hard input for sufficiently large $n$.
+
+\newpage
+\heading{6 \quad Matching schedule for the pair}
+
+Set all releases to zero. At each physical rail position $z$ on either rail put
+\[
+ b_z=\left\lceil \frac{\sigma(z)}{k}\right\rceil,\qquad
+ \sigma(0)=N,\qquad \sigma(z)=2^{\nu_2(z)}\quad (z>0),
+\]
+where $\nu_2(z)$ counts trailing binary zeros of the \emph{index}. Off the rails use period one. Every scale contributes at most $N$ to the sum of $\sigma$ on one rail, so the periods sum to $O(N)$. This assignment is common to both inputs.
+
+The launch times now satisfy $t_i=i$. The directed receiver analysis applies on the entire rail. In the undirected case the first half has increasing rung weights. The optimal entry there comes from rung zero and reaches $B_i$ at its earliest possible scan, tick $i+1$. The first half thus costs just one scan per vertex. On the second half even an earlier rung from within that half cannot trigger before tick $i+1$ at $B_i$. The direct rung beats any such simultaneous cost. The suffix analysis from page 4 applies throughout.
+
+Fix a receiver $i$ in the part with decreasing rung weights. Partition possible origins $j\ge i$ into pieces. At each next unassigned $j$, let $s=\sigma(z_j)$ at its physical position. Take $s$ consecutive indices, truncated at the rail end. If another piece exists its physical start is $z_j+s$ or $z_j-s$ and its scale at least doubles. There are at most $k+1$ pieces.
+
+Every report originating in a piece that reaches $i$ must have been sent at its first receiver $j$, with distinct origins requiring distinct scans there. In translated time, offers from the piece enter over an interval of length at most $2s$. They propagate toward $j$ with no additional translation cost. Each row can delay an offer by at most its period or replace it with a better one. More precisely, for a particular origin that survives to $j$, its transmission time is at most its entry date plus the periods on its route.
+
+The sum of periods on the piece is at most $3s$. Indeed its start contributes scale $s$, and all later offsets $0<u<s$ have scale $2^{\nu_2(u)}$ in either direction. Total raw scale is at most $(k+1)s$, followed by division by $k$ and at most $s$ for rounding. Thus the times at $j$ span at most $5s$ with separation at least $s/k$. At most $5k+1$ reports per piece suffice to bound the scans at $i$. Summing gives $O(N\log^2 N)$ scans, as claimed.
+
+\newpage
+\heading{7 \quad How many releases must change?}
+
+\textbf{Theorem 3.} Permit the releases on the two inputs to differ at up to $p$ vertices. Allow separate period vectors of linear total mass. On the pair of page 3, the optimal worst-case number of ordinary scans for the uncapped rule is
+\[
+             \Theta\left(n\log^2\left(2+\frac{n}{p+1}\right)\right).
+\]
+The lower bound again holds for randomized schedules when the two release vectors, coupled with shared coins, obey the change bound on each draw. In particular linear work forces changes at a linear number of vertices, even though just two directed weights changed.
+
+\textbf{Lower bound.} There are always $N$ scans along the sending rail. It suffices to treat $S/(p+1)$ sufficiently large. Compare the release maxima in the two first halves using only unchanged vertices. Choose the input that launches from the larger side. At every unchanged receiving vertex in the suffix, the release test on page 4 still holds. Each contiguous interval without changes therefore satisfies the same window lemma. Inputs from further along the rail can still supersede earlier offers, which the proof allows.
+
+Use just the $L'$ dyadic scales from four up to $s_{\max}$, the largest power of two at most $S/(8(p+1))$. Discard each block meeting a changed receiver. The discarded mass is at most $2p s_{\max}\le S/4$. Set $J=\lfloor L'/(32C)\rfloor$. Bad blocks among the rest cost at most $8JCS\le L'S/4$. At least half the total mass remains good. The count on page 5 applies, with $L'=\Theta(\log(S/(p+1)))$ in this regime.
+
+\textbf{Upper bound.} For $p<2$ use page 6. Otherwise take a power of two $g$ between $1$ and $N$, the smallest with $g\ge2N/p$. Partition the decreasing-rung part of the receiver into consecutive groups of size $g$, truncating the last. Within each group use the rule of page 6 on local indices with $k$ replaced by $\max(1,\log_2 g)$. Give the other vertices period one. The total is linear.
+
+For every group start $j$ except the first, set $h_{B_j}=N+\sum_{i=j}^{N-1}b_{B_i}$. Give all others release zero. Across the two inputs at most $2\lfloor(N-1)/g\rfloor\le p$ releases change. The last rung offer is available by tick $N$. The deadline recurrence from right to left shows that each delayed start sends exactly once, at its release, with the final price. Thus at most one report from beyond a group can reach each member. For origins within the group the piece count on page 6 still applies to nondelayed rows, since their routes stay within that group. A delayed row itself costs one. The bound follows since $\log(2+g)=O(\log(2+n/(p+1)))$.
+
+\newpage
+\heading{8 \quad When the changing weights are far away}
+
+\textbf{Theorem 4.} Suppose each release can use the entire topology, vertex IDs, all breadth-first starting prices, and any edge weights incident to vertices within $o(n)$ hops, measured without regard to direction. Periods may still use all weights. On another pair of graphs the optimal worst-case number of ordinary scans is again $\Theta(n\log^2 n)$, or $\Theta(n^2)$ with bounded periods. This also applies in worst-input expectation with random coins. The locality assumption is on the computation of releases alone.
+
+\textbf{Construction.} Replace each edge that varies on page 3 by a path of $2N+1$ edges, leaving all other edges alone. Use length $1/(2N+1)$ in both directions except at the middle edge. At the middle keep this length if the original edge was cheap, and otherwise use $50N+10$. On directed paths apply that instruction to the forward arc and always make the reverse middle arc expensive. These paths add $4N$ or $8N$ vertices in total. The tests clear denominators by scaling all lengths.
+
+The two endpoints of every new path have equal breadth-first depth $H+1$. Each internal vertex is first reached from its nearer endpoint. No initial price sees the middle edge. The distance in hops from the rails to any endpoint of a changing edge is at least $N$. Thus even with shared random coins the releases agree on the rails for large $N$.
+
+\textbf{Propagation.} An expensive middle edge cannot improve a price. A cheap path has the original cost one. Before an endpoint improves, its half already has the prices of travel from that endpoint. On the active launch path, the cheaper initial price at the private end moves across the middle in the warm pass. On a cheap central path the initial endpoint prices agree. Only the sending rail can have such a central path. As its first half improves, each new price travels forward to the other end. No cheaper path can enter from the far end. Positive returns cannot improve their starting point.
+
+Consequently sending times still increase by at least one per position, possibly with an extra wait. The suffix has the same rung costs and service windows. The lower bound on page 5 follows unchanged.
+
+\textbf{Upper bound.} Use page 6 and give the two internal vertices nearest the ends of each new path period $N$. Other internal periods are one. The calendar has length $O(N)$, so only constantly many reports can enter at either end. Inside each half they can only progress away from that end, except for the single wave crossing a cheap middle. This costs $O(N)$ scans. Within each receiving segment the launch times are consecutive up to a common shift. The piece argument applies separately. For bounded periods the calendar alone gives the quadratic upper bound.
+
+\newpage
+\heading{9 \quad How to escape the obstruction}
+
+Use the least positive weight $a$. Compute the source distances on arcs in $[a,2a]$ and then allow one unrestricted step simultaneously. Use the resulting costs only to set the releases by the rule on page 2. This takes linear time. Generate $2n$ half-open cells of width $a$ by addition. A light arc advances one or two cells determined by comparison, so the first occupied cell for a vertex has its optimum. A simple path suffices. Missing prices can be ordered last.
+
+On the pair, unit arcs reach the entire sending rail and the private tree but no receiving vertex. The unrestricted step gives each receiving vertex its direct rung price. This price increases in the direction of optimal travel along each receiving segment. A tight path increasing in forecast exists for every changed vertex. Both inputs now take linear time. If a separate leaf at the source sets a much smaller minimum weight, the same forecast can lose all the information on the rails. With a fixed tiny edge below $1/2$ the two forecasts again agree, and the lower bound returns.
+
+\textbf{Another forecast.} Start from strictly improved heads in the warm pass. In depth-first order visit an unseen vertex only with a strict improvement, trying one cheapest eligible arc first in each row. Never change a visited price during this traversal. Finish by one simultaneous relaxation over all arcs. The traversal and final pass take linear work, since a row is expanded at most once. This choice handles the tested padded examples. No general lag bound follows.
+
+\textbf{Splitting a row.} To let one edge leave quickly while the rest wait, connect a vertex to a private relay by a zero arc and move the other outgoing arcs to it. Copy the original warm price to the relay. The directed representation preserves distances by walk projection and lifting, even for an undirected input encoded by arcs. It adds at most one vertex and one edge per original vertex. On a test with 256 competing arrivals and a large outgoing list, degree-based periods reduced post-initial row volume from 132,609 to 1,799. A case with one time-sensitive continuation instead rose from 2,821 to 68,229. Giving that edge its own fast route reduced the latter count to 5,380. These are counts of records on specified tests.
+
+\textbf{Related work and verification.}
+
+Compare \href{https://web.mit.edu/dimitrib/www/parallelsp.pdf}{Bertsekas, Guerriero and Musmanno} on label correction, \href{https://iss.oden.utexas.edu/Publications/Papers/ICS2016.pdf}{Maleki et al.} on relaxation scheduling, and \href{https://arxiv.org/abs/2305.09230}{Eppstein} on nonadaptive relaxation. See also \href{https://arxiv.org/abs/2411.06546}{Atalig et al.} on restricted queries with general weights. Here bookings depend on improvements. We make no priority claim. \proofref{DelayRows} checks the deadline and work implications under semantic hypotheses. \proofref{DelayRail} and \proofref{DelayScale} check window propagation, distinct dates and a rectangle of scans in a good block, and aggregate inequalities. \proofref{DelayMatch} checks path and piece arithmetic. The graph-to-stream reduction, assembly across blocks, averaging, code and machine costs remain written arguments.
+\newpage
+\heading{10 \quad Many small improvements hide the launch}
+
+\textbf{Theorem 5.} For the uncapped rule with $b_v=1+\deg^+(v)$, the breadth-first forecast and both forecasts on page 9 can require $\Theta(n^2)$ ordinary scans. Even $N-2$ extra simultaneous passes on the depth-first forecast can leave every release unchanged, where $n=24N-1$. These extra passes change only the forecast, never the starting prices of the solver.
+
+Keep the rails of page 3. Add a private chain of $N$ vertices leading to the start of each rail, with unit forward steps including the edge onto the rail. Give the chain vertices increasing IDs below the rail IDs. Use a binary tree with $8N$ leaves of depth $H=k+3$. For each of the $4N$ chain and rail vertices $x$ use the same two private access routes as on page 3, always with costs $9N$ from the first leaf and $1,9N-2$ from the second. For each rail start $x$ add an edge from its $p_x$ to the start of its chain, costing three for the chosen launcher and $50N+10$ otherwise. Use the same reverse conventions as on page 3.
+
+All chain and rail prices start at $H+9N$. All improve to $H+9N-1$ on the warm pass, except the selected chain head which improves further to $H+4$. It is the only source of subsequent improvements. The optimal price at $A_0$ is now $H+4+N$. Take $N\ge16$. The previous common prices cannot improve one another. The optimal sends on the launching rail still have strictly increasing dates, and the window proof allows earlier scans. Backward propagation into an inactive undirected chain cannot come back cheaper.
+
+\textbf{Why the forecasts agree on arc order.} The light forecast reaches all tree and private feeder vertices, then its extra step gives exactly the warm prices. The depth-first forecast marks every chain and rail vertex visited immediately. Its final pass advances the selected price one step. Even with $N-2$ further steps it stays on that chain. At all times prices increase along the chain, breaking ties by ID, and every private access comes from a cheaper vertex. Thus the retained arcs on page 2 are identical to those from the starting prices. The releases agree. Page 5 with bounded periods gives the claim.
+
+\textbf{A fragile repair.} Starting the traversal only at the cheapest improved head reduced total ordinary scans from 133,875 to 2,048 on one directed example with $N=512$. Add a triangle at the source with incident weights one and four and a third edge of weight one. Its improvement to two takes the sole start. The initial obstruction returns, since the traversal cannot improve the source. This last perturbation also works with symmetric arcs in a directed graph.
+\end{document}
