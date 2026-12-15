@@ -1,0 +1,233 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=0.98in,headheight=14pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,xcolor,microtype,fancyhdr}
+\definecolor{ink}{RGB}{19,65,99}
+\usepackage[colorlinks=true,linkcolor=ink,urlcolor=ink,citecolor=ink,
+pdftitle={Scheduling shortest path updates in phases},
+pdfauthor={AI-assisted research note}]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Scheduling shortest path updates in phases}
+\fancyhead[R]{\small\color{ink}15 December 2026}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.2pt}
+\newcommand{\heading}[1]{\par\medskip\noindent{\color{ink}\large\bfseries #1}\par\smallskip}
+\newcommand{\proofref}[1]{\href{https://github.com/kasper0406/math/blob/main/preprints/Scheduling-shortest-path-updates-in-phases-December-15-2026/lean/#1.lean}{\texttt{#1}}}
+\newcommand{\Pset}{\mathcal P}
+\setlength{\parskip}{5pt}
+\linespread{1.055}
+\setlength{\parindent}{0pt}
+\raggedbottom
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\small\color{ink}\textsc{Research note \quad / \quad 15 December 2026 \quad / \quad Version 1}}\\[13pt]
+{\LARGE\bfseries Scheduling shortest path updates in phases}\\[7pt]
+{\large Sparse batches on successor graphs and a limit on global thresholds}
+\end{center}
+
+When a price falls, should its outgoing offers propagate now or wait for the next phase? Waiting lets several offers share one scan. Deciding when to wait can itself be costly. We give a deterministic solver which charges for changes to the answers of a sequence of constrained problems. We also give a sparse example where even a threshold chosen afresh at each tick of a phase forces superlinear work.
+
+\heading{1 \quad Results}
+
+Take $n$ vertices and $m$ directed arcs of nonnegative real weights. Represent undirected edges by two arcs. Use only addition and comparison on costs and ordinary word operations on vertex names and integer indices. Return distances indexed by vertex. Include a finite starting price at any subset of the vertices, with one source at zero as a special case. Infinity denotes a missing price. Write $M=m+n$.
+
+\textbf{Theorem 1.} In a fixed graph with at most one outgoing arc per vertex, preprocess in $O(n)$ time and space. A batch of $b$ starting-price decreases, possibly inserting new starts, takes $O(b+k)$ worst-case time to update all distances and report all $k$ changed vertices. We charge constant call overhead for an empty batch. The bound holds separately for each batch, in any sequence. There may be cycles, zero weights, arbitrary ties and long shared paths.
+
+\textbf{Theorem 2.} In a general graph designate at most one preferred arc at each tail. Let $p_v$ count strict decreases of the best price at $v$ as the number of permitted nonpreferred steps increases, starting with no price. Page 4 defines the starting labels. Exact distances take deterministic time
+\[
+ O\left(\min\left\{M+n\log(2+n),\
+ M+\sum_v (1+\deg^+(v))p_v\right\}\right).
+\]
+No prices or counts from optimal paths are supplied. A separate local test releases offers according to the improvement they make. Pages 6--8 prove lower bounds for the specified execution rules. Pages 9--10 quantify how far changing these choices can go on a branching tree. Pages 11--12 extend both algorithms of Theorems 1 and 2 to branching forests using two circular sweeps. The general upper and lower bounds remain open.
+
+\newpage
+\heading{2 \quad Updating only changed vertices}
+
+First let the preferred arcs form a forest directed toward its roots. The old distances $d$ satisfy $d_y\le d_x+w$ on every arc $x\to y$. An offer $(x,z)$ may be dropped if $z\ge d_x$. It cannot improve a later vertex because the same suffix can be taken from $d_x$. Thus every prefix of an improving walk strictly improves the old price at that prefix's endpoint. At the same vertex keep only the cheapest proposed price.
+
+Set the depth of a root to zero. At level $r$ the step size is $s=2^r$. Use vertices whose depths are multiples of $s$ and links going $s$ arcs toward the root, with the sum of their weights. The original prices are closed on these links as well. Call a position even or odd according to its depth divided by $s$. In the following routine the old $d$ stays fixed until the entire batch has returned.
+
+\textbf{A call.} Combine the input offers, discarding nonimprovements. All maps contain only strict improvements. An offer sent along a link adds its weight.
+
+\begin{enumerate}
+\item From every current odd position send its price one link to the even parent. Combine with the original even offers, taking minima.
+\item From each current even position send the combined price \emph{two} links toward the root if possible. Recurse on just these new improving offers at step size $2s$. Skip an empty call.
+\item Merge the returned prices at even positions with the local even prices. Send each resulting even price one link to the odd parent if it exists. Combine with original odd prices. Return both sets.
+\end{enumerate}
+
+\textbf{Proof.} Every price comes from an actual walk. A walk ending at an even position has a first even position after zero or one step. With no further steps it is covered by step 1. Otherwise its next two steps give an entry for step 2. All remaining steps pair up. Induction at the doubled step size covers its end. A walk to an odd position starts there or takes one last step from an even position. Step 3 covers both cases. Pruning and replacement preserve all strict improvements by the first paragraph. Input walks from the old labels need no further processing.
+
+The insistence on sending two links before recursion matters. A single improved root, even if it is the only change in an enormous tree, then has no recursive cost. An index that passed the same root down every level could charge logarithmic work for one change.
+
+\newpage
+\heading{3 \quad The sparse index and the cost}
+
+At level zero store one slot per vertex. For $r\ge1$ retain a slot at depth divisible by $s=2^r$ only when the vertex has a descendant at distance $s-1$ in arcs. The upper endpoint of a link from a retained vertex is itself retained. There is a pointer down to the same vertex at the finer level.
+
+To build the next level, scan current odd positions and give their parents a slot once each. This implements the descendant test at step $2s$. A retained odd position is $s$ steps below its parent and itself has a descendant $s-1$ steps below. Conversely a path of $2s-1$ steps to an aligned parent passes such an odd position. Every actual two-link entry has a retained intermediate slot, hence its destination has a slot at the new level. A parent link at the new level is obtained by composing two old ones and adding their weights. Produce all slots at the level before connecting these pointers.
+
+\textbf{Packing.} Let $k$ be the number of changed vertices in the original forest. Every occupied slot of positive level in one update has a path of at least $s/2$ changed descendants leading to it. For a recursive entry this follows from the improving walk reaching the slot. For a position reached within a recursive call its own improving walk is at least as long. Take the nearest $s/2$ strict descendants along one such path. The depth intervals are disjoint for different aligned depths, and vertices at the same depth cannot share a descendant. Consequently the number of occupied positions at level $r\ge1$ is at most $k/2^{r-1}$. The total over all levels is at most $3k$. The same argument with all vertices gives at most $3n$ stored positions. Each level keeps a list of positions touched, clearing only those. The work of rejected recursive offers is billed to the preceding level. This proves linear preprocessing and the batch bound.
+
+\textbf{Cycles.} In a general successor graph, remove one link on each directed cycle. Indegree peeling followed by a walk around each remaining cycle finds them. Compute the forest update. For each changed tail of a removed link pass its offer across that link and run a second forest update. An unchanged tail cannot improve the original head price. A simple directed path uses at most one removed link, since two different cycles cannot lie on one successor path. Such paths suffice by nonnegativity. The two sets of changes are subsets of the final changed set, so at most $6k$ improving positions are processed. Return the union using one bit per reported vertex. Initialization from infinite prices works by the same argument.
+
+\newpage
+\heading{4 \quad Exact distances with a preferred successor}
+
+Initialize $U$ by retaining every finite starting price and extending prices to unseen vertices in breadth-first order. Each finite $U$ is a walk cost. Allow an extra start of cost $U(v)$ at each vertex $v$. Doing this preserves true distances, but can change the number of nonpreferred steps needed to attain them.
+
+Give a preferred arc fee zero and every other arc fee one. These fees affect only the schedule. Write $D_j(v)$ for the minimum cost of a walk from the augmented starts paying total fee at most $j$. Put $D_{-1}(v)=+\infty$ and
+\[
+               p_v=\#\{j\ge0:D_j(v)<D_{j-1}(v)\}.
+\]
+
+\textbf{Algorithm.} Supply $U$ to the index on preferred arcs, initially at infinity. On each call scan just the changed rows at their new prices and pass all improving nonpreferred offers to the next call. Finish if no more changes occur. A vertex may have a long path with many paid steps yet enter only one or two batches.
+
+\textbf{Proof.} The first call gives $D_0$. After phase $j$ all nonpreferred offers from $D_j$ will be available or beaten in phase $j+1$. An unchanged tail sent the same price when it last changed. Its offer has already been accepted or beaten. The next batch takes the closure under preferred arcs. A walk paying $j+1$ fees has a last paid step followed by just such a suffix. Every reported price has a walk with the stated budget. This proves equality by induction. A phase with no changes leaves all inequalities satisfied, giving true distances. A simple path suffices, so $n$ phases cover every finite answer.
+
+Reading the lists of offers is charged to the preceding scans. Theorem 1 charges the remaining work to changed vertices. This gives the second term in Theorem 2. Cap the scan volume at $3M+n\lceil\log_2(n+1)\rceil$. If the next row would exceed this, finish by Fibonacci-heap Dijkstra seeded by the current upper bounds. The prices preserve every optimum and the current batch itself cost $O(M)$ at most. This proves the minimum bound.
+
+\textbf{Default choice.} Start with heads of strict violations $U(x)+w<U(y)$, then all vertices in index order. From each unseen vertex follow a cheapest arc to an unseen vertex whose initial price is no smaller, until stuck. Mark visits immediately. These paths take linear time. They can succeed or fail, as on page 8.
+
+\newpage
+\heading{5 \quad A threshold that depends on the offer}
+
+Here is a second solver. Keep the same initial $U$. At the time of sending an offer with arrival price $z$ on an arc of weight $w$ to $y$, give it fee zero if
+\[
+                             z+w\le U(y).
+\]
+Otherwise its fee is one. An improvement by at least the last arc length can therefore travel immediately. More generally the fee can be any fixed zero-one function of the arc and $z$, nondecreasing in $z$ and evaluable in constant time.
+
+\textbf{Execution.} Send all finite $U$ simultaneously. Offers beating the last sent price at their head compete in two separate lists. Zero-fee offers go to the next tick of the same phase. One-fee offers go to the first tick of the next phase. For the initial sends these destinations are $(0,0)$ and $(1,0)$. At a tick keep just the cheapest due offer at each head, dropping prices already sent or beaten. Send the remaining batch simultaneously. Start a new phase when there is no immediate work. Retest delayed offers at delivery. There are at most two pending prices per vertex.
+
+\textbf{An optional pass.} At the first tick of each phase freeze the batch and order its vertices by proposed price, then ID. Keep arcs going forward between members. In topological order relax each kept arc if its current offer has fee zero. Then send the improved batch. Counting incoming kept arcs constructs the topological order without sorting. This costs linear work in the batch rows.
+
+\textbf{Phase identity.} At the end of phase $j$ the best sent prices are again exactly $D_j$, now charging each step at its actual arrival price. Every send has a walk witness. For the other direction follow any witness walk. If a prefix costing $c$ with fee sum $i$ has been matched by phase $i$, the matching send made a no dearer offer with no larger fee. This covers the next prefix by its own phase. The optional pass uses only zero-fee steps. Each phase terminates since a walk repeating a vertex cannot strictly improve its earlier send. Equivalently, after $n$ within-phase steps every simple zero-fee continuation has been covered. Empty terminal phases keep their last values.
+
+Thus a vertex sends after initialization in exactly the phases where its budget minimum beats the previous price, comparing $D_0$ to $U$. It can send repeatedly within one phase. The time before any cap is $O(M)$ plus the total volume of the sending rows. The same cap as on page 4 applies.
+
+\newpage
+\heading{6 \quad A limit even for changing thresholds}
+
+\textbf{Theorem 3.} Allow the preceding scheduler to choose a new common threshold at every tick, using the entire input and history. It sends an offer immediately to the next tick if
+\[
+                            z+\lambda w\le U(y)
+\]
+and otherwise delays it to the next phase. Allow any nonnegative $\lambda$, even as an unrestricted choice of cut on the ratios $(U(y)-z)/w$. The default implementation uses $\lambda=1$ and just additions. The phase identity of page 5 is only for fixed rules. Here count the scans of the uncapped execution until it drains.
+
+On bounded-degree positive-weight graphs with two factor-two weight ranges, this costs $\Omega(n^{4/3})$ scans, for either orientation model. The same examples apply to randomized choices on every draw. If the threshold is fixed for the run, two copies suffice for a quadratic bound. One may use the optional pass even at every tick. Only arcs between vertices already in the current batch may be used for it.
+
+\textbf{Graph.} Take $q$ copies of a chain with junctions $v_0,\ldots,v_N$. Between each successive pair put two internally disjoint paths. The long path uses five edges of length two, the short one three edges of length four. Use equal reverse weights for undirected graphs. For directed graphs raise the reverse length on long paths to three. Every copy has $7N+1$ vertices. It is bipartite since the two hop counts have the same parity.
+
+Use a perfect binary tree with the least power of two at least $q(7N+2)$ leaves. Tree edges cost two going outward. Let $H$ be the common leaf distance. Give every chain vertex its own leaf with an edge to it of cost $C$. Use another leaf per copy leading by a length-two edge to a private vertex, with a final edge to $v_0$ of cost $C-G_i-2$ in copy $i$. Use
+\[
+       G_i=100N\,4^{q-1-i}\quad(0\le i<q),\qquad C=2G_0+10.
+\]
+Include reverse arcs, with the same weights or raising the directed reverse tree costs to three. The graph is strongly connected with bounded degree, $n=\Theta(qN)$ and weights in $[2,4]\cup[C/2,C]$. All chain vertices have breadth-first price $H+C$. The sole improvement into a copy comes from the private vertex at price $D_i=H+C-G_i$. Tree and private prices are exact. No further offer can enter from outside.
+
+\newpage
+\heading{7 \quad Counting the scans}
+
+In one copy call a tick split if its internal improving offers use both destinations. Until the first split the copy advances one wave at a time. Number its waves from zero, at $v_0$. An unsplit wave sends all its improving offers to a common later date. There are no earlier undelivered internal offers. Every active vertex belongs to the same bipartition class, which alternates with the wave number. Thus there are no internal arcs for the optional pass to accelerate.
+
+\textbf{A forced sequence.} At wave $h$ the best prices seen are exactly the minima for at most $h$ hops inside the chain, including the original high prices. This follows by the usual synchronous relaxation induction, since unchanged tails have already sent their offers. At $v_i$ there is a strict improvement for every
+\[
+             h=3i+2j,\qquad 0\le j\le i,\qquad
+             \text{extra price}=12i-2j .
+\]
+Use $j$ long paths and $i-j$ short ones. Every walk reaching $v_i$ from $v_0$ has hop count plus extra price at least $15i$. A forward crossing contributes at least 15 and returns cannot help. This proves strictness even against every walk with fewer hops. All displayed prices beat the initial bounds. Consequently an unsplit copy through the first $5N$ steps contributes at least $(N+1)(N+2)/2$ scans at junctions alone.
+
+\textbf{Scarcity of splits.} Up to a first split by wave $5N$, internal offers have arrival price between the launch price and that price plus $4(5N+1)\le24N$. The possible ratios in copy $i$ lie in
+\[
+                [(G_i-24N)/4,\ G_i/2] .
+\]
+These intervals are disjoint, since consecutive gaps differ by a factor four and the smallest is $100N$. Thus at most one copy can experience such a first split at a given tick. With a fixed threshold only one copy can ever do so within this horizon.
+
+For changing thresholds, wave zero is due at $(0,0)$ or $(1,0)$. At wave $h$ the phase plus the tick within it is at most $h+1$, since each move increments one coordinate and can reset the other to zero. At most $(5N+2)^2$ dates can occur by wave $5N$. Set $q=2(5N+2)^2$. At least half the copies must contribute the whole triangular count. This gives $\Omega(qN^2)=\Omega(n^{4/3})$. With a fixed threshold take $q=2$, giving $\Omega(n^2)$.
+
+\newpage
+\heading{8 \quad More dates and an escape}
+
+\textbf{Several possible destinations.} Suppose each tick may designate up to $b\ge2$ future dates, common to all its offers, and distribute the ratios among them by $b-1$ cuts. Thresholds, dates and tie rules common to equal ratios can all change from tick to tick. Each date must be strictly later. Every due strict improvement must still send, with the same simultaneous rule. For this statement take the classes to be intervals, with no isolated tie class in addition to the $b$ intervals.
+
+The initial pass and at most $5N$ further moves can reach at most $\sum_{j=1}^{5N+1}b^j$ dates. Indeed, fix the actual execution. Its used dates are nodes reached from the initial pass by a directed graph of outdegree at most $b$. At most $b-1$ copies can have a first split per date. With $q=2b^{5N+2}$ at least half the copies are untouched. For each fixed $b$ this gives $\Omega(n\log n)$ scans along this family, even with arbitrary gaps between dates. With fixed cuts $q=2b$ gives $\Omega(n^2/b)$ scans. These conclusions count the specified individual sends. They give no general distance-computation lower bound.
+
+\textbf{Escape.} In Theorem 2 the default choice follows the entire five-edge route at every junction. Every launch head is a starting point for the greedy selection. No choice can lead back to the cheaper tree. The route has true cost ten per crossing against twelve. Every junction and long-path vertex thus has an optimum using at most one paid step from the private start. Every short-path interior has an optimum via a junction and at most two further steps. There are at most four records per vertex. This is linear for all $q,N$.
+
+\textbf{Failure of the default choice.} Connect each chain vertex to two private extra vertices by length-two edges. Give them the same direct price through that vertex's tree leaf. Put these private edges first in adjacency lists. Before a chain vertex is chosen, only its own leaf can have entered an extra vertex from outside, and as a selected path has just one successor, at most one extra vertex was taken that way. All chain vertices precede the extra vertices in ID order. At least one such cheap edge is therefore chosen at every chain vertex. No useful chain arc is preferred. The same triangular profiles now occur in the paid-step budgets, offset by the entry step. This makes the uncapped preferred solver quadratic for fixed $q$. The additional vertices cannot improve any original answer.
+
+\newpage
+\heading{9 \quad What if the best children are known?}
+
+\textbf{Theorem 4.} Start all $U$ at phase zero. In each phase close the current offers under a chosen set of immediate arcs, then send all remaining offers from changed vertices to the next phase. Count one record for each vertex whose price strictly improves over the preceding phase, including its first finite value. Allow at most $b$ immediate arcs per tail, for any fixed integer $b\ge1$. The choices may depend on the entire execution, even on the correct answers. Count through convergence without a cap.
+
+There are bounded-degree examples of both types with $\Theta(n)$ leaves at depth $h=\Theta(\log n)$ in a designated tree. With fixed choices the minimum mean number of records per such leaf is $1+h/2$. With new choices in each phase it is $\log_2 h+O(1)$. The optimal total record counts are respectively $\Theta(n\log n)$ and $\Theta(n\log\log n)$. The lower bounds hold on every random draw. They also allow choosing the immediate children at the time of sending the final price for the phase.
+
+\textbf{Construction.} Take a perfect $2b$-ary tree of height $h\ge1$. Give each vertex at depth $d$ its own connector of length $C+2d$, $C=10h$, from a distinct leaf of a perfect binary tree rooted at the source. Take the smallest sufficient binary height $H$. Both trees have unit outward lengths. Include all reverse arcs, changing just the reverse tree lengths to two in the asymmetric version. There are only two factor-two weight ranges. Feeder prices are exact. At a target vertex of depth $d$ the breadth-first price is $H+C+2d$ and the optimum is $H+C+d$.
+
+Call $u$ the origin of a price $H+C+d+u$. The initial origin is $d$. Only propagation from parent to child can improve a price, keeping the same origin. Indeed no entry from outside beats its initial price. Any upward offer either comes from an origin below its recipient, or carries a price already beaten when it passed that recipient. This also follows by deleting excursions from a walk after its last connector. Thus a smaller origin always wins.
+
+\textbf{Fixed choices.} For a leaf the best origin with budget $j$ is the least ancestor depth whose suffix uses at most $j$ charged steps. As the suffix grows, its fee increases by zero or one, so each budget up to the whole fee gives one record. At each level at least half the leaf paths use a charged step. Choosing exactly $b$ children at every internal vertex gives equality. The same count applies to every shorter depth. For comparison, in any graph with a shortest path forest supplied, preferring the largest $b$ subtrees at each vertex gives at most $1+\log_{b+1} n$ records per reachable vertex. Each charged tree step reduces subtree size by a factor at least $b+1$, the usual \href{https://www.cs.cmu.edu/~sleator/papers/dynamic-trees.pdf}{heavy path argument}.
+
+\newpage
+\heading{10 \quad The value of changing the choices}
+
+\textbf{Lower bound.} Fix a distance $r\le h$ from the leaves. Track the first phase with origin at most $h-r$ on every path starting at depth $h-r$. It starts at zero. From parent to child this date stays the same or increases by one. At most half the children keep the date, since the first qualifying price must pass from that parent. Later arrivals cannot delay it.
+
+For a uniform leaf, its date $T_r$ is therefore at most $r$ and dominates a fair binomial count of $r$ trials. At each vertex designate half its children among the delayed ones. Membership in these designated halves gives independent fair bits along the uniform path, for the fixed execution. No independence across different thresholds is needed. From the mean alone, at least a third of leaves have $r/4<T_r\le r$. Using powers of four gives disjoint windows and proves the order of growth.
+
+For the leading constant start at $r=h$, replacing $r$ by $r'=\lfloor r/2-r^{3/4}\rfloor$ until a fixed large cutoff. The chance of missing $(r',r]$ is at most $\exp(-2\sqrt r)$ by \href{https://doi.org/10.1080/01621459.1963.10500830}{Hoeffding's inequality}. These probabilities sum to $O(1)$. There are $\log_2 h+O(1)$ windows, as each logarithmic decrease is $1+O(r^{-1/4})$ and the errors sum geometrically in reverse order. Every hit requires a distinct record.
+
+\textbf{Matching schedule.} Partition the origin depths into successive intervals. Mark the first depth $t$ of each. With $r=h-t$ make its interval of length $\max(1,\lfloor r/2\rfloor-\lfloor r^{3/4}/4\rfloor)$. This gives $\log_2 h+O(1)$ marks by the same calculation with the opposite sign. An origin from a marked depth takes the first $b$ children immediately and waits one phase on the rest. Every other origin waits on all children. Process parents before children within each phase. Maintain the origin as an index along with the price. This defines valid choices even if the sets are to be fixed before the phase, by simulating that order.
+
+For a uniform vertex at depth $d\ge t$, let $F$ count the first-half child steps from $t$ to $d$. A marked price from $t$ or better reaches it by phase $d-t-F$. An earlier unmarked origin is too slow to interfere. An earlier marked one continues just as fast. An unmarked origin $t+j$ in the interval would arrive at $d-t-j$. It can win only if $F<j$. At the leaves $F$ is fair binomial with $r$ trials. The expected number of surviving unmarked origins from this interval is $O(r\exp(-c\sqrt r))$ for some $c>0$. This is summable. For the entire tree the same estimate holds with a smaller $c$ if $h-d\le r^{3/4}/8$. Shallower vertices have fraction $O(2^{-r^{3/4}/8})$ and cost at most $r+1$ records from that interval. This proves Theorem 4.
+
+\newpage
+\heading{11 \quad A linear batch update for branching graphs}
+
+The previous lower bound suggests abandoning the cap on immediate children. Here is a way to do that even with many parents, unrelated real lengths, arbitrary ties and no advance bound on the number of changes.
+
+\textbf{Theorem 5.} Give vertices integer levels, increasing by exactly one on every arc. After $O(M)$ preprocessing, update a closed price vector under a nonempty batch of $a$ new offers in worst-case time
+\[
+                     O(a+V),\qquad V=\sum_{x\ \mathrm{changed}}(1+\deg^+(x)).
+\]
+An empty call takes constant time. More generally let levels strictly increase on every arc. For each changed answer choose an optimal path from a new offer. Let $S$ be the maximum level increase along these paths, zero for no changes. The time bound becomes $O(a+V+S)$. Take levels with range $O(n)$ after a common shift. Only the integer levels are used as addresses.
+
+\textbf{Trial.} Leave the old closed prices intact. Take the smallest power of two $L\ge a$. Process two sweeps of the residues $0,\ldots,L-1$ of the levels modulo $L$. Combine offers by minimum, retaining only strict improvements over the current price, including the old price. Each pending vertex has one entry for the next occurrence of its residue. Initially these are in the first sweep. At its turn send the current price along all outgoing arcs. An improving offer to a residue already being processed or passed goes to the following sweep. A pending vertex just keeps its better price.
+
+Abort if sending another row would take the total scanned volume above $2L$. Also abort if any entry remains pending after two sweeps. On failure discard trial changes, double $L$ and restart. On success commit all changes. Use two arrays of lists, replacing the finished one by an empty array after each sweep. Scratch prices and pending flags are cleared only at touched vertices. A failed trial with an oversized row tests its stored length before reading any arc. Each trial costs $O(L)$, including initialization, offers and cleanup.
+
+\textbf{Proof.} With no pending entries all new prices have been sent. Old unchanged prices already respected all inequalities. Every offer is witnessed, so success gives exact prices. Every touched vertex must change in the final answer, and it sends at most twice. For $L\ge\max(V,S)$ no abort is possible. In fact along a chosen optimum starting at level $u$, a vertex at level $v$ sends its best price by slot
+\[
+                           (u\bmod L)+(v-u)<2L .
+\]
+These slots strictly increase and have the right residues, so induction gives the deadline. All prefixes improve, since otherwise the old labels cover the end. Hence no pending price can remain. Geometric summation proves the bound. With unit level steps $S\le V$ because all vertices of the chosen paths change.
+
+\newpage
+\heading{12 \quad Forests in both directions}
+
+\textbf{Corollary.} The $O(a+V)$ bound holds for every graph whose underlying simple graph is a forest. Either direction or both may be present, with unrelated nonnegative costs. Self-loops may be discarded. Root each tree. Apply Theorem 5 first toward the roots, then away from them, using negative depth and depth respectively. The second call takes the improved prices of the first as its offers, relative to the \emph{original} prices. Every simple path has this form. If the upward part gives no improvement, the original prices already cover its continuation. The first changed set is contained in the final one. Charging upward and downward scans proves the bound.
+
+The same sweeps give a second proof of Theorem 1 by the cycle cut on page 3. The index on pages 2--3 avoids restarts and gives an explicit position count. For general graphs the time bound of Theorem 2 now permits an arbitrary preferred forest with both directions, or any preferred graph whose arcs advance one level. A phase charges its offers to the previous rows and its closure to the rows it actually changes. The argument for the cap is unchanged.
+
+\textbf{Automatic selection.} Build the undirected graph of initial violations $U(x)+w<U(y)$ and take a breadth-first spanning forest in vertex order. Prefer every available arc along its tree edges in either direction. On page 9 the violating arcs are exactly the downward target edges. Thus one phase suffices, without knowing any optimal prices. On page 6 only the launches violate an inequality. No internal chain arc is preferred. The page 7 triangular count returns, now by paid steps instead of ticks. For $q=2$ and $N=128$ the code reports $17{,}026$ junction records in either model, including initial prices. This is a quadratic obstruction for this particular uncapped choice.
+
+\textbf{Checks.} For $b=1$ the tests cover all $3^7$ downward choices at height three in both models. At height twelve fixed optimal choices take $28{,}672$ leaf records and the marked rule takes $20{,}904$. All ten full branching tests use a single record per vertex with automatic forest selection. For larger heights only counts are computed. An unmarked origin $t+j$ survives exactly when $F<j$ in the notation of page 10, since any earlier mark must traverse the same suffix. A marked origin survives unless all steps from the preceding mark to it use first-half children. The code counts both events by binomial coefficients and checks against every simulated level.
+
+The sweep tests compare $18{,}000$ batches and $1{,}600$ general graph results with a heap implementation. \proofref{GateSweep} checks the two-sweep deadlines under the transmission rules and geometric accounting. \proofref{GateBranch} checks the fixed count inequality, the one-third estimate and disjoint window counting under level balance. The graph reductions, binomial bounds, matching schedule and implementation costs are written proofs.
+
+\newpage
+\heading{13 \quad Checks, related work and limits}
+
+\textbf{Checks.} The reference code compares full phase profiles with a separate dense relaxation calculation in 19,683 three-vertex cases and 2,200 fractional trials. The dynamic index was checked against a heap distance implementation on 18,000 further batches. A zero-weight chain of 32,768 vertices used 65,535 allocated slots. An update of every answer visited 65,520 positions. Each of 32,768 subsequent decreases at just the root visited one.
+
+On the directed pair of our earlier \href{https://github.com/kasper0406/math/tree/main/preprints/Spacing-the-scans-in-shortest-path-algorithms-December-15-2026}{note on spacing scans}, with 256 positions per rail, the rule of page 5 took 33,152 ordinary scans without its forward pass and 512 with it. When the changing weights were moved far from the rails the corresponding directed counts were 33,664 and 1,024. For the undirected distant pair they were 83,328 and 2,048. On the small-improvement examples the maximum was two ordinary sends per vertex with the pass. These are counts on the stated tests.
+
+On the new chains of page 6, the two-copy test with $N=128$ gave 8,514 junction scans using one fixed cut. The default preferred solver visited no vertex more than three times on these tests. With the extra private vertices at $N=256$ both methods reached the cap and finished correctly by heap repair. These experiments make no wall-time or general complexity claim.
+
+\textbf{Lean scope.} \proofref{GateLift} proves the walk decomposition into first even positions, pairs and final links, and verifies price pruning. \proofref{GateMass} checks disjointness of aligned witnesses and the geometric work inequalities. \proofref{GateSteps} proves budget optimality and termination implications under the stated phase invariants. \proofref{GateRoute} proves the junction improvements in the crossing model, including arbitrary nonnegative returns. \proofref{GateCount} checks the two-clock count, injectivity bound and finite aggregate lower bound for traces satisfying the synchronous and split hypotheses.
+
+The graph constructions, their projection to those models, the index implementation, derivation of the phase invariants, the several-date extension, and the full RAM analyses remain written arguments.
+
+\textbf{Prior work.} Compare \href{https://i11www.iti.kit.edu/extra/publications/bw-bdss-tr.pdf}{Bauer and Wagner} on batch dynamic distances, \href{https://doi.org/10.1016/0893-9659(93)90022-F}{Goldberg and Radzik} on topological scans, \href{https://doi.org/10.1016/S0196-6774(03)00076-2}{Meyer and Sanders} on $\Delta$-stepping, and \href{https://arxiv.org/abs/2105.06145}{Dong et al.} on stepping policies. See also \href{https://people.mpi-inf.mpg.de/~umeyer/dfg/jalg2003.pdf}{Meyer} on rescans. Our lower bounds concern only the specified destinations and classification rule. We make no priority claim.
+\end{document}
