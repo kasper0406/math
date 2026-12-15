@@ -1,0 +1,215 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=0.98in,headheight=14pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,xcolor,microtype,fancyhdr}
+\definecolor{ink}{RGB}{19,65,99}
+\usepackage[colorlinks=true,linkcolor=ink,urlcolor=ink,citecolor=ink,
+pdftitle={Shortest paths from competing offers},
+pdfauthor={AI-assisted research note}]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Shortest paths from competing offers}
+\fancyhead[R]{\small\color{ink}15 December 2026}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.2pt}
+\newcommand{\heading}[1]{\par\medskip\noindent{\color{ink}\large\bfseries #1}\par\smallskip}
+\newcommand{\proofref}[1]{\href{https://github.com/kasper0406/math/blob/main/preprints/Shortest-paths-from-competing-offers-December-15-2026/lean/#1.lean}{\texttt{#1}}}
+\newcommand{\Pset}{\mathcal P}
+\setlength{\parskip}{5pt}
+\linespread{1.055}
+\setlength{\parindent}{0pt}
+\raggedbottom
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\small\color{ink}\textsc{Research note \quad / \quad 15 December 2026 \quad / \quad Version 1}}\\[13pt]
+{\LARGE\bfseries Shortest paths from competing offers}\\[7pt]
+{\large When can a first improvement identify the right predecessor?}
+\end{center}
+
+A path may beat the current estimate at a vertex while still being too expensive. We construct a provisional answer in which \emph{every remaining local error has two competing incoming offers}. A cheap offer and an expensive one can require another round. Many competing offers of equal optimal cost are harmless, even along arbitrarily long paths.
+
+\heading{1 \quad Result}
+
+Take a directed graph with $n$ vertices and $m$ arcs of nonnegative real lengths. Replace an undirected edge by both arcs. Compare and add real values, with ordinary integer operations on $O(\log(n+m+2))$-bit words. Output distances by vertex. Put $M=m+n$, $b=\lfloor\log_2 n\rfloor+1$ for $n\ge1$. All other logs in the bounds may use any fixed base with a constant lower cutoff.
+
+Allow finite starting costs at some vertices. Contract strongly connected components of zero arcs, keep the minimum start per component and ignore loops. Remove unreachable vertices and restore their infinite entries at the end. Use this reduced graph for all parameters below. The tight arcs, those with $d(x)+w=d(y)$ for the true distances $d$, form a DAG. Choose finite upper estimates $U\ge d$ no larger than any corresponding starting cost. A breadth-first traversal from all starts suffices. Extra walk lengths can be used to improve them.
+
+Call an arc $(x,y,w)$ competitive if $d(x)+w<U(y)$. Let $p$ count these arcs. Define $H$ by the rule on page 2. In particular $H=0$ if all competitive arcs are tight.
+
+\textbf{Theorem 1.} Deterministic exact distances can be computed in
+\[
+  O\left(\min\left\{M+n\log(n+2),\
+           (H+1)(M+p\log(2+b))\right\}\right)
+\]
+time and linear space. No competitive arcs, optimal distances or values of $p,H$ are supplied. The bound also holds with the total number of competitive arcs \emph{actually extracted} across at most $H+1$ trials in place of $(H+1)p$ in the second term.
+
+Thus bounded $H$ gives $O(M\log\log(n+4))$ and gives linear time if also $p\log(2+b)=O(M)$. If at most one incoming arc per vertex is competitive, all such arcs are tight. The first term is a safeguard for poor instances. One can also interleave with a faster general solver. We obtain no unrestricted linear bound.
+
+\newpage
+\heading{2 \quad A local condition sufficient for progress}
+
+Let $A$ be the current upper bound, initially $U$. A trial produces $d\le f\le A$. Its one essential rule is
+\[
+ \boxed{
+  f(x)+w<f(y)\quad\Longrightarrow\quad
+  \exists\,(z,y,c)\in E:\quad f(z)+c=f(y)<A(y)
+ }
+ \tag{1}
+\]
+for every arc $(x,y,w)$. The two offers are computed from the \emph{final} labels of the same trial. The strict inequality forces the two arcs to differ. Both are competitive against $U$ because $d\le f$ and $A\le U$.
+
+After a trial take a simultaneous relaxation of all arcs. Any additional work between trials is allowed provided the next upper bound $A'$ satisfies
+\[
+        d\le A'\le f,\qquad A'(y)\le f(x)+w\quad((x,y,w)\in E).
+ \tag{2}
+\]
+At any time, if all arc inequalities hold, return the vector. Indeed the starting upper bounds and induction on walks give exactness.
+
+\textbf{The schedule used only in the analysis.} Assign $h(y)=0$ when $U(y)=d(y)$. For every other vertex, its set of tight predecessors is nonempty. Let $l$ and $u$ be the smallest and largest $h$ among them. In topological order of the tight arcs, put
+\[
+ h(y)=
+ \begin{cases}
+  1+l &\text{if some competitive incoming arc is not tight},\\
+  \min(u,1+l)&\text{otherwise}.
+ \end{cases}
+ \qquad H=\max_y h(y).
+\]
+Use zero for an empty instance. This schedule can be evaluated in linear time given the answer.
+
+\textbf{Lemma 2.} In trial $j$, numbered from zero, $f(y)=d(y)$ whenever $h(y)\le j$.
+
+\emph{Proof.} Use induction on trials and, within a trial, on the tight order. A correct initial bound remains correct. If some tight parent has stage below $j$, equation (2) already gave the answer after the preceding trial. Otherwise every competitive incoming arc must be tight and its tail has stage at most $j$. All such tails are exact in this trial by the inner induction. If $f(y)>d(y)$, any tight predecessor now violates its inequality. The other offer supplied by (1) is competitive, hence tight with an exact tail, giving $f(y)=d(y)$ after all. \hfill$\square$
+
+Consequently $H+1$ trials suffice. The proof covers mixed inputs with errors in other parts of the graph. The algorithm simply tests for completion after each trial. The definition of $H$ remains fixed at the original estimates.
+
+\newpage
+\heading{3 \quad Joining small directed trees}
+
+Start with singleton trees and orient each selected arc from a parent toward its child. Give a vertex mass one plus its outdegree. A tree is heavy at total mass at least $b$. Freeze it immediately upon reaching this size. There are at most $M/b$ heavy trees. Use $r(x)$ for the current root of $x$ and $L(x)$ for its tree path length from the root. The current label along this path is $A(r(x))+L(x)$.
+
+\textbf{Join rule.} For each root $a$, while light, seek any outgoing arc $(x,y,w)$ with $r(x)=a$ and
+\[
+                      A(a)+L(x)+w < A(y).
+\]
+If $y$ is a different light root, attach its whole tree below $x$ on this edge. Otherwise discard this arc from the local search. Keep the original arc in the input. Process root IDs once in any order, skipping vertices that ceased to be roots.
+
+Each join strictly lowers the target root's label and lowers every descendant by the same amount. All these upper bounds are valid, since they extend upper bounds along actual paths. Thus a removed event is competitive against $U$. A discarded head can never again be a light root. A root processed earlier can acquire a smaller label only by becoming part of another tree, whose remaining events are processed at the new root or frozen. In particular at the end
+\[
+   A(r(x))+L(x)+w\ \ge A(y)
+   \quad\text{if $r(x)$ and $y$ are distinct light roots}.
+   \tag{3}
+\]
+
+\textbf{Implementation.} Store arcs out of light trees in meldable leftist heaps ordered by $L(x)+w-A(y)$. Keep the positive part $L(x)+w$ explicitly, compare differences by cross addition and test the minimum against $A(a)$ by addition. If the test fails, no event qualifies. On joining, shift the target heap by the nonnegative length of the new path to its former root. Lazy tags pass to children on a heap descent. All offsets are represented without subtraction.
+
+Leftist ranks satisfy $r=1+\min(r_1,r_2)$ with empty rank zero, smaller rank on the right. A heap of rank $r$ has at least $2^r-1$ nodes, so melding along right spines and deleting the minimum cost $O(\log(2+b))$ in these heaps. Build each initial heap by successive rounds of pairwise melding. At round $i$, heap sizes are at most $2^i$, and summing the costs $O((i+1)\lceil s/2^i\rceil)$ up to $\lceil\log_2 s\rceil$ gives $O(s)$ work for $s$ entries.
+
+Each extraction removes one original arc and causes at most one additional meld. Hence this phase takes $O(M+p\log(2+b))$. The actual number extracted can be much smaller than $p$. Record only parent links until the end, then recover owners and lengths by a tree pass.
+
+\newpage
+\heading{4 \quad A queue only for heavy roots}
+
+Build a graph on the final roots. For each original arc $(x,y,w)$ ending at a root $y\ne r(x)$ put in the arc
+\[
+                    r(x)\longrightarrow y
+               \quad\text{of cost }L(x)+w .
+\]
+All such costs are nonnegative. By (3), light-to-light arcs satisfy their inequalities at $A$. Initialize each root at $A$. Send one offer from each light root to each heavy neighbor. Put the heavy roots, with the best labels so far, into a Fibonacci heap.
+
+\textbf{A wave.} Remove a minimum heavy root. Expand it and immediately claim each as yet unclaimed light root strictly improved by an outgoing offer. Continue in queue order from these newly claimed roots until no new claim is made. Each accepts the first strict offer. Ignore changes to earlier claims. Send final wave offers to the still pending heavy roots. Continue until the heap is empty. A light root never claimed keeps its original label. Write $a$ for the final labels on roots.
+
+\textbf{Lemma 3.} Any violated inequality on the root graph ends at a claimed light root. Every claimed light root has an incoming arc from this wave supporting its final cost strictly below its initial bound.
+
+\emph{Proof.} Every claim costs at least the heavy key that began its wave. Thus heavy keys are removed in nondecreasing order. For an arc into a heavy root, either an offer arrives before removal or the later expanded tail costs at least the removed key. A light tail never claimed was handled at initialization. Therefore no inequality into a heavy root fails. An unclaimed light head was tested from all expanded tails. For an unclaimed tail as well, use (3). Finally the claiming edge supports the light label. \hfill$\square$
+
+\textbf{Optional correction used in the code.} Before sending to heavy roots, perform one simultaneous relaxation into the light members of the wave using only wave tails. Keep the heavy label fixed. Accept only if the resulting labels satisfy all inequalities from the wave to its own light vertices and to all unclaimed light vertices. Otherwise restore the first claims. Every accepted light label equals an offer from a previous wave-local label, possibly its original claiming offer. Since the tail can only have decreased and closure holds, this same edge supports the new cost exactly. No new claim outside is needed and the wave minimum is preserved. This costs a constant number of scans of the same rows.
+
+All waves together have linear scan cost. There are $O(M)$ insertions and decreases and at most $M/b$ minimum removals, each costing $O(\log(n+2))$ amortized. These give deterministic linear total work on the root graph.
+
+\newpage
+\heading{5 \quad Lifting and checking a trial}
+
+Set $f(x)=a(r(x))+L(x)$. Every root offer expands to a walk from an original upper estimate. Each selected tree path is an original path. Thus $d(x)\le f(x)$. The join rule and the fact that root costs never increase give $f(x)\le A(x)$, strictly at nonroots.
+
+\textbf{Projection.} Consider a violated arc $x\to y$. If $y$ is a nonroot, its parent arc already realizes $f(y)<A(y)$. If $y$ is a root, $r(x)=y$ is impossible by nonnegativity. The violation is therefore present in the root graph. Lemma 3 gives its supporting incoming offer. Expanding that offer gives a tree path and one original arc whose tail has the required final cost. This proves (1).
+
+\textbf{Using the order again.} In the reference solver each trial is followed by an optional improvement scan. Use the root expansion order, list unclaimed roots last and put each tree's other vertices directly after its root. Visit each row in this order unless it has already been scheduled. On a strict improvement, immediately enqueue an unscheduled vertex if it is not a heavy root. For a vertex already scheduled, allow one extra scan. Drain the resulting first-in first-out queue before proceeding in the list. At most two scans per row are possible.
+
+As an alternative, scan in the fixed list order. For each arc also scan the head's row if it has outdegree at most eight. Both versions take $O(M)$ total work. Both only decrease labels along actual arcs. Follow either scan with a simultaneous relaxation and test whether it changed anything. This ensures (2). In particular none of the claims of Lemma 2 rely on a favorable order for these extra scans.
+
+\textbf{Stopping safely.} The uncapped procedure terminates in at most $H+1$ trials. For the other bound in Theorem 1 one can simply alternate steps with ordinary Fibonacci-heap Dijkstra. The code instead uses a work budget proportional to $M+nb$. Per trial it charges $M$, $b$ per heavy root, and one per nontrivial recursive meld call. It may abandon a trial during joining, keeping the previous complete upper vector. The overshoot is $O(M)$ from initial construction, a final merge, or completing a wave phase. Check the budget before the next trial. It also stops after $b$ trials. Apply these rules with the reduced vertex and incidence counts.
+
+At either cutoff, repair the last vector as extra starting costs. One simultaneous relaxation initializes a heap of changed heads. Minimum corrections are exact by the ordinary shortest-path prefix argument, since prefixes already at their final cost sent offers in the initial scan. This fallback costs $O(M+nb)$. At budget exhaustion this is covered by work already charged. If the trial limit alone forces a fallback then $H+1>b$ and the second bound covers it too. Storing only counts from previous trials gives linear space. This completes Theorem 1.
+
+\newpage
+\heading{6 \quad An opportunity and a limitation}
+
+\textbf{Many exact ties.} Make layers of four vertices each. Between successive layers put all forward arcs of cost one. From the source give each vertex its layer number plus one as a direct length, except in layer one where the cost is one. Add unit returns to the source for strong connectivity, or make all edges undirected. True distances equal the layer numbers. Every competitive arc is tight. The trial solves all layers at once. In the 1,025-layer check, 4,096 estimates were wrong, and only three directed or five undirected roots entered the global queue. These are execution counts for the specified ordering.
+
+\textbf{A chain of shortcuts.} The following family isolates three causes of repeated work. We give lengths in units of $4^k$ from the integer tests. Use $k$ stages, with vertices $x_0,\ldots,x_k$, and put $e_i=4^{-i}$. At stage $i$ there are arcs
+\[
+  x_i\xrightarrow{1} z_i \xrightarrow{1} y_i
+  \xrightarrow{1} x_{i+1},\qquad
+  x_i\xrightarrow{2+e_i/2} y_i .
+\]
+Use true distance $1+3i$ at $x_i$, one more at $z_i$ and two more at $y_i$. A separate source connects to every vertex at its true distance plus $e_i$ in stage $i$, except that $x_0$ is correct. Give $x_k$ error $e_k$. These direct lengths initialize the estimates in breadth-first order. Use long returns to the source or make the graph undirected. All forward chain arcs except the shortcuts are tight.
+
+Make each $x_i$ heavy with $4\lfloor\log_2(k+2)\rfloor+12$ private unit leaves, each initialized at its parent's estimate plus one. The tests use $k=32,64$. To make the two offers reach $y_i$ in different waves, also make $z_i$ heavy in this manner. The graph remains sparse, with $\Theta(k\log(k+2))$ vertices and arcs. The only misleading competitive arcs on the chain are the shortcuts. The schedule on page 2 gives $H=k$.
+
+\textbf{What the unrefined trial loses.} With $x_i$ first reached at its true cost, the shortcut claims $y_i$ with error $e_i/2$. This cannot improve the next gate, whose error is only $e_i/4$. The offer through $z_i$ is cheaper, but $y_i$ is already claimed. One simultaneous relaxation fixes $y_i$ without fixing that next gate. Future uncorrected gates at their original bounds cannot initiate a strict improvement further down the chain. On the next trial the now correct $y_i$ supplies the next gate at initialization. This repeats for $k$ stages. The final gate and remaining leaves are resolved by the following trial.
+
+\newpage
+\heading{7 \quad How much can a local change fix?}
+
+When $z_i$ belongs to the same wave as $y_i$, simultaneous wave correction fixes $y_i$ before its outgoing offer is sent. With heavy $z_i$ it arrives too late. In the second case the postscan can forward the offer through $y_i$ to the next gate. The tests separate the effect of this scan from the basic guarantee.
+
+\begin{center}
+\begin{tabular}{lrr}
+\hline
+Family and procedure & Directed & Undirected\\
+\hline
+64 stages, single wave, no correction or postscan & 65 & 65\\
+64 stages, single wave, wave correction & 1 & 1\\
+64 stages, separate waves, no postscan & 65 & 65\\
+64 stages, separate waves, replay & 1 & 1\\
+32 stages, subdivided, extra hop only & 33 & 33\\
+32 stages, subdivided, replay & 1 & 1\\
+32 stages, subdivided, earlier detour and replay & 33 & 33\\
+\hline
+\end{tabular}
+\end{center}
+
+Entries count trials to verification with cutoffs disabled, retaining the final simultaneous relaxation and its check. In the two subdivided tests replace $y_i\to x_{i+1}$ by three arcs of costs $1/4,1/4,1/2$ and give the two new vertices the same initial error as $y_i$. The late correction can now require more than one extra hop. Replaying earlier rows can follow the whole path.
+
+In the last test also add a heavy vertex $v_i$ at true cost $d(x_i)+1/2$ and initial error $e_i$. Use the detour
+\[
+         x_i\xrightarrow{1/2}v_i\xrightarrow{3/2+e_i/4} y_i .
+\]
+This can consume a replay before the exact offer through $z_i$ arrives. With the default cutoff the last test uses 12 directed trials and 11 undirected trials before fallback. The corresponding numbers of repair deletions are 2,074 and 2,176.
+
+The table reports finite experiments. We do not infer a lower bound for arbitrary replay rules or general shortest paths. One can read off the answers to this family by following its tight paths. The challenge is to schedule corrections on graphs where those paths are unknown.
+
+\heading{8 \quad Remaining costs}
+
+The two independent costs are the comparisons when merging small trees and the number of competing offers that can block one another on a path. A first target is a linear-time construction satisfying (1). Even that alone would leave the dependence on $H$. A second target is to process several consecutive disagreements together without assigning a separate revisit to every possible incoming path.
+
+\newpage
+\heading{9 \quad Proof boundaries and prior work}
+
+The local replay compiles four Lean modules and checks 22 axiom reports. The following claims are checked under explicit hypotheses.
+
+\begin{itemize}
+\item \proofref{MergePlan} proves the trial guarantee, its iteration with arbitrary improving postprocessing satisfying (2), the all-tight corollary and the final inequality check. The metric, a ranking of tight arcs and the schedule conditions are inputs.
+\item \proofref{MergeWaves} derives (1) from the root-wave inequalities and the properties of the selected trees. It also checks a charge inequality under supplied counts.
+\item \proofref{MergeWitness} derives root upper bounds from walk witnesses in the reduced graph, verifies support for accepted wave corrections, and checks that a final simultaneous relaxation after a decreasing scan suffices, provided it stays above the true distances.
+\end{itemize}
+
+Building these witnesses and the schedule, the zero-component preprocessing, the algorithmic invariants, execution and cost bounds for the heaps, the stopping budget and the examples are paper arguments. Lean does not execute the Python program. The \href{https://github.com/kasper0406/math/tree/main/preprints/Shortest-paths-from-competing-offers-December-15-2026/checks}{reference checks} test both intermediate conditions and final answers. They include 12,288 small directed cases, 3,200 randomized cases and the explicit families on pages 6 and 7.
+
+\textbf{Context.} \href{https://www.sciencedirect.com/science/article/pii/S1570866717300011}{Hybrid Bellman--Ford--Dijkstra} is relevant to alternating global relaxation and label setting. \href{https://arxiv.org/abs/1903.12085}{Kainer and Tr\"aff} study parallel safety criteria. \href{https://www.sciencedirect.com/science/article/pii/S0304397506007328}{Saunders and Takaoka} study nearly acyclic graphs. \href{https://arxiv.org/abs/2607.00857}{Polak and Schmidt} consider predictions for all-pairs distances. \href{https://arxiv.org/abs/2611.29660}{Grishin and Zabokritskiy} analyze directed graphs with few DFS exceptions. Compare the earlier \href{https://github.com/kasper0406/math/tree/main/preprints/Shortest-paths-with-few-improving-exits-December-15-2026}{forest note} for a bound in terms of improving exits.
+
+The present bound uses the competition at the true distances relative to explicit upper estimates. We have no priority claim. For general inputs compare the reported \href{https://arxiv.org/abs/2611.26453}{directed bounds} and \href{https://hexagonmath.org/2612.00310v1}{Liu's undirected bound}. Neither an unconditional linear-time algorithm nor a general superlinear lower bound is established here.
+
+\medskip
+{\small\color{ink}AI-assisted research note. No external peer review. Source and reproducible checks accompany the note.}
+\end{document}
