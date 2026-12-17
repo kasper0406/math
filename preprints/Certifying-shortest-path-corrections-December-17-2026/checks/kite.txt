@@ -1,0 +1,42 @@
+exhaustive directed 4096 graphs, subsets 32768
+mixed {'cases': 1600, 'ordered': 0, 'phases': 1600, 'blocked_scc': 795, 'spill': 7719, 'downgrades': 59, 'marks': 10159} modes 4 opaque 800 symmetric 800
+decremental embedding 160 graphs 3288 states
+residual SCC sizes raw total layers menu
+necklace 32 32 skew False [1056, 1056, 1, 1]
+necklace 32 32 skew True [2048, 2048, 2048, 1]
+necklace 16 256 skew False [4112, 4112, 1, 1]
+necklace 16 256 skew True [8192, 8192, 8192, 1]
+necklace 3 2048 skew False [6147, 6147, 1, 1]
+necklace 3 2048 skew True [12288, 12288, 12288, 1]
+heap extractions none single pair adaptive relay fresh
+ramp 1542 [1493, 0, 0, 0, 0, 0]
+reversed 1027 [965, 0, 0, 0, 0, 0]
+rail 1026 [970, 814, 0, 0, 0, 0]
+symmetric rail 1026 [958, 750, 0, 0, 0, 0]
+corridor 816 [786, 772, 0, 0, 0, 0]
+five-hop 1002 [960, 896, 895, 0, 0, 0]
+ramp 6150 phases 1 ordered 0
+rail 8002 phases 1 ordered 0
+symmetric rail 8002 phases 1 ordered 0
+corridor 3120 phases 2 ordered 0
+nine-hop hidden order, columns are phases volume fallback ordered
+151 adaptive unit 8 37155 1320 1294
+151 relay unit 1 6194 0 0
+151 relay half 8 37155 1320 1294
+151 fresh half 1 6194 0 0
+152 adaptive unit 7 33211 1357 1331
+152 relay unit 1 6235 0 0
+152 relay half 7 33211 1357 1331
+152 fresh half 1 6235 0 0
+256 adaptive unit 7 56819 2397 2371
+256 relay unit 1 10499 0 0
+256 relay half 7 56819 2397 2371
+256 fresh half 1 10499 0 0
+512 adaptive unit 7 114931 4957 4931
+512 relay unit 1 20995 0 0
+512 relay half 7 114931 4957 4931
+512 fresh half 1 20995 0 0
+154 fresh side contacts 8 41590 1483 1454 ordered leaves 154
+155 fresh side contacts 7 37167 1524 1495 ordered leaves 155
+256 fresh side contacts 7 62316 2635 2606 ordered leaves 256
+512 fresh side contacts 7 126060 5451 5422 ordered leaves 512

@@ -1,0 +1,27 @@
+modes base shared pred layers zone pool joint witness avoid
+connected 4-site graph/source choices 15336
+mixed 1200 opaque 600 removed [40106, 41100, 41345, 41714, 41965, 41681, 41681, 41695, 41759]
+budgeted exterior [('scans', 75089), ('excluded', 629), ('visited', 29929), ('scanned', 184522), ('one_exception', 5211), ('floor', 7650)]
+supplied branching parts 600 verified 328 declined 272 extra removed 490
+unit leaf control 512 target drops plain/guard x base/pool [0, 0, 1155, 1155]
+unit leaf multi 512 target drops plain/guard x base/pool [0, 0, 1151, 1151]
+unit leaf outlier 512 target drops plain/guard x base/pool [0, 0, 1151, 1151]
+hubs direct 64 layers 0 prefix 0 back to x removed [0, 64, 64, 64, 64, 64, 64, 64, 64] zone visits 0 floor 0
+hubs direct 64 layers 0 prefix 512 back to x removed [0, 64, 64, 64, 64, 64, 64, 64, 64] zone visits 0 floor 0
+hubs skew 64 layers 2 prefix 512 back to x removed [0, 0, 0, 0, 64, 64, 64, 64, 64] zone visits 4 floor 0
+hubs ladder 512 layers 256 prefix 512 back to x removed [0, 0, 0, 512, 512, 512, 512, 512, 512] zone visits 512 floor 0
+hubs ladder 64 layers 256 prefix 512 back to x removed [0, 0, 0, 0, 0, 64, 64, 64, 64] zone visits 512 floor 0
+hubs ladder 8 layers 4096 prefix 512 back to x removed [0, 0, 0, 0, 0, 8, 8, 8, 8] zone visits 8192 floor 0
+two-ladder modes zone pool joint witness avoid
+two ladders 64 256 bridge False private gates False scale 1 long False back to hubs removed [0, 128, 128, 128, 128] improved 0 missing 0
+two ladders 64 256 bridge True private gates False scale 1 long False back to hubs removed [0, 0, 128, 128, 128] improved 2 missing 0
+two ladders 64 256 bridge True private gates False scale 4 long False back to hubs removed [0, 0, 128, 128, 128] improved 2 missing 0
+two ladders 64 256 bridge True private gates True scale 1 long False back to hubs removed [0, 0, 0, 128, 128] improved 0 missing 2
+  unequal approach False tight reverse per hub [0, 0] exposed removed 126
+two ladders 64 256 bridge True private gates True scale 1 long True back to hubs removed [0, 0, 0, 0, 128] improved 0 missing 2
+  unequal approach False tight reverse per hub [0, 0] exposed removed 126
+two ladders 64 256 bridge True private gates True scale 1 long True back to hubs removed [0, 0, 0, 0, 128] improved 0 missing 2
+  unequal approach True tight reverse per hub [0, 0] exposed removed 126
+direct expensive x 64 tight 1 exposed removed 63
+layered 64 8 zone same-component reverse arms 126 of 128
+layered 64 8 avoid same-component reverse arms 126 of 128

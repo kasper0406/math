@@ -1,0 +1,200 @@
+\documentclass[12pt]{article}
+\usepackage[letterpaper,margin=0.98in,headheight=14pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,xcolor,microtype,fancyhdr,booktabs}
+\definecolor{ink}{RGB}{19,65,99}
+\usepackage[colorlinks=true,linkcolor=ink,urlcolor=ink,citecolor=ink,
+pdftitle={Certifying shortest path corrections},
+pdfauthor={AI-assisted research note}]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Certifying shortest path corrections}
+\fancyhead[R]{\small\color{ink}17 December 2026}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.2pt}
+\newcommand{\heading}[1]{\par\medskip\noindent{\color{ink}\large\bfseries #1}\par\smallskip}
+\setlength{\parskip}{5pt}
+\linespread{1.045}
+\setlength{\parindent}{0pt}
+\raggedbottom
+\begin{document}
+{\LARGE\bfseries\color{ink}Certifying shortest path corrections\par}
+{\small AI-assisted research note \hfill 17 December 2026\par}
+
+\heading{When can several corrections share a pass?}
+Suppose several arcs improve the current distances in different parts of a graph.
+Before deciding which improvement is cheapest, we can ask how much of each
+improvement could reach a different part. A route may use up the entire
+improvement in slack. We give a linear scan that certifies this even on some
+routes of unbounded length.
+
+For a directed graph with $n$ vertices and $m$ arcs of nonnegative real length,
+write $M=m+n$. The accompanying deterministic algorithm returns exact distances
+indexed by vertex, in space $O(M)$ and time
+\[
+                        O(M+P\log(2+n)).
+\]
+Here $P$ counts vertices whose prices are still wrong at the start of their
+terminal heap repairs. The terminal pieces are disjoint. The algorithm needs
+no prior estimate of $P$. The bound is linear for $P=O(M/\log(2+n))$.
+Section 3 explains why the default schedule can still sort on sparse graphs.
+
+\heading{1. The largest set certified by two labels}
+Allow an initial price at each vertex, with infinity for a missing start.
+The distance $d_v$ minimizes starting price plus walk length. Work on reachable
+vertices. Choose prices $U$ between $d$ and the starts, for instance the
+cheapest among walks of minimum hop count from the starts. Replacing the
+starts by $U$ preserves distances by the triangle inequalities for $d$.
+Choose any lower bounds $L\le d$.
+
+A set $S$ passes the test if every arc $u\to v$ of length $w$ into $S$ satisfies
+\[
+ U_v\le
+ \begin{cases}
+ U_u+w & \text{if }u\in S,\\
+ L_u+w & \text{otherwise.}
+ \end{cases}
+\]
+On a shortest path to $v\in S$, take the last entry into $S$. The external
+inequality at that entry and the internal ones thereafter give $U_v\le d_v$.
+A path wholly inside $S$ starts with the same bound. Thus $U=d$ on $S$.
+
+Mark every head with $U_u+w<U_v$. Search from the marks on arcs with
+$L_u+w<U_v$. Every passing set excludes all marks, and exclusion propagates
+along the search. The complement passes both tests. This gives the largest
+set for this certificate in linear time.
+
+\newpage
+\heading{2. Bounding a correction outside its place of origin}
+Freeze $U$. Take one simultaneous relaxation and define
+\[
+ A_y=\min\bigl(\{U_y\}\cup\{U_x+w_{xy}:x\to y\}\bigr),\quad
+ \gamma_y=U_y-A_y,\quad s_{xy}=(U_x+w_{xy}-U_y)_+ .
+\]
+Here $t_+=\max(0,t)$. A root has $\gamma_y>0$. With no roots the answer is
+$U$. Otherwise let $\beta$ be the least $A$ at a root. For a wrong vertex,
+take a simple optimal path from starts $U$ and keep the suffix from its last
+exact vertex. The first step reaches a root at a price at least $\beta$.
+Each later step satisfies $U_x>\beta$ and $\beta+w_{xy}<U_y$, by
+nonnegativity and strict improvement. Call these latter arcs candidates.
+
+Run breadth-first search from all roots on candidate arcs. Each reached
+vertex $x$ belongs to the first root $r(x)$ to reach it. In each region
+choose labels $a\ge0$, zero at its root, with $a_y\le a_x+s_{xy}$ on
+internal candidate arcs. Write
+\begin{align*}
+ \lambda_r &= \max\bigl(\{0\}\cup
+ \{\gamma_r-a_x-s_{xy}:x\to y\text{ candidate},\
+ r(x)=r,\ r(y)\ne r\}\bigr),\\
+ F &= \sum_r\lambda_r, \qquad
+ b_x=(\gamma_{r(x)}-a_x-\lambda_{r(x)})_+ .
+\end{align*}
+At a root $\lambda_r+b_r=\gamma_r$. On internal arcs $b_x\le b_y+s_{xy}$.
+On exits $b_x\le s_{xy}$.
+
+\textbf{Claim.} At every reached vertex, $U_x-d_x\le F+b_x$.
+
+\textit{Proof.} Along the simple suffix let $T$ contain the heads of steps
+with positive gain $U_y-U_x-w_{xy}$. Bound the gain so far at $x$ by
+\[
+           \sum_{r\in T}\lambda_r+
+                 [r(x)\in T]\,b_x .
+\]
+Here brackets denote an indicator. The first step earns at most $\gamma$ at its head. A nonpositive step
+pays its slack, which suffices by the internal and exit inequalities.
+A positive step introduces a fresh root $y$ because the path is simple.
+If $r(x)=y$, the preceding local term is absent. Otherwise this is a
+zero-slack exit, so $b_x=0$. The new step earns at most
+$\lambda_y+b_y$. This proves the invariant. The gain telescopes to the
+correction, and exact vertices satisfy the claim immediately. \hfill$\square$
+
+For a simple optimal path ending in $x\to y$ with $y$ a root, its prefix
+cannot have earned $y$. Thus at $x$ we can use $F-\lambda_y$ plus $b_x$
+only when $r(x)\ne y$. This strengthens the test on the last arc.
+
+\newpage
+\heading{3. Linear screening and the price of residual work}
+Let $D_{xy}$ be the preceding prefix bound, using $F+b_x$ for a nonroot
+head. From the starts $A$, keep only candidates from reached tails satisfying
+$U_x+w_{xy}-A_y<D_{xy}$. Indeed, take a simple optimal path and restart
+after its last vertex exact under $A$. Every remaining step beats $A$ at its
+head. Its tail must be wrong under $U$, since otherwise the simultaneous
+relaxation already covered the offer. Each such step survives. A pointwise
+lower bound $L_x=\max(\min(U_x,\beta),U_x-F-b_x)$ at reached vertices,
+and $L_x=U_x$ elsewhere, also permits dropping $L_x+w_{xy}\ge A_y$.
+When $F=0$, no exit can improve $A$ strictly. The remaining regions can
+then be solved independently.
+
+\textbf{Constructing $a$.} A hop level increases by at most one per arc.
+Sum the least internal slack across each successive layer cut up to a
+vertex's level. These sums satisfy every internal inequality. Two larger
+choices are the cheapest slack along paths increasing in level, and the
+cheapest with at most one exception. Compute the first by a forward scan,
+relax it once on all internal arcs, then scan forward again for the second.
+Start at the largest choice. On a violation lower the head to its greatest
+admissible choice and queue its row again. The cut sum always suffices.
+A row is scanned at most three times in this repair.
+
+\textbf{Accounting.} Apply Section 1 with $A,L$. Send final offers from
+certified vertices. Process the remaining strong components in topological
+order. Try a constant number of scans in each, then repeat screening only
+within a global allowance of six times the initial mass $M$, charging each
+phase its vertex and arc count. The detailed schedule is in
+\texttt{directed.md}. For any remaining violation, send all current prices
+once and insert only strict decreases into a Fibonacci heap. The first
+vertex on an optimal path still waiting to send its exact price has that
+price in the heap. Nonnegative lengths therefore make every extraction
+exact. Each initially wrong vertex is extracted once. The initial scans,
+inserts and decreases cost $O(M)$ in total, and the $P$ extractions cost
+$O(P\log(2+n))$ amortized.
+
+\textbf{Limit.} In \texttt{sorting.md}, nine-edge detours and short side
+arcs leave $11k-210$ wrong vertices for $k\ge155$, including all $k$
+leaves. The heap orders their distinct costs, so the default schedule has
+at least $k!$ comparison transcripts. This lower bound concerns that
+schedule. The same inputs have a direct linear solution.
+
+\newpage
+\heading{4. A return test for undirected graphs}
+In a connected undirected graph consider a part $A$ away from the source
+and an anchor $r\in A$. For each exterior neighbor $q$, let $R(q)$ be the
+cost of any walk from $q$ to $r$. On $A$ with $r$ removed, suppose
+\begin{align*}
+  h(y)+R(q)&\le w(q,y) &&\text{on contacts from outside},\\
+  h(v)&\le h(u)+w(u,v) &&\text{on both internal directions}.
+\end{align*}
+Only components with a contact need labels. A positive arc $x\to r$ from
+a labeled vertex is strictly slack if $h(x)+w(x,r)>0$.
+
+\textit{Proof.} A shortest path to $x$ visiting $r$ already costs at least
+$d_r$. Otherwise take its last entry $q\to y$ into the part. The suffix
+avoids $r$, so the inequalities give
+\[
+              d_x\ge d_q+R(q)+h(x)\ge d_r+h(x).
+\]
+In either case $d_x+w(x,r)>d_r$. This comparison does not require $d_q$
+as input. \hfill$\square$
+
+Use tree walks for $R$ and seed each contact head with the least
+$w(q,y)-R(q)$. Propagate along increasing hop levels from the seeds
+inside $A$ without $r$. Check every inequality and skip the additional
+test in a part if any fails. For disjoint parts, computing the tree walks
+from each contact through its incident edge and scanning internal rows
+takes linear total work. The accompanying \texttt{undirected.md} describes
+stronger walk bounds and their budgets. For both directed and undirected
+tests represent $a-b$ by $(a,b)$ and compare with $c-d$ by comparing
+$a+d$ with $c+b$.
+
+\heading{What the checks establish}
+\texttt{Kite.lean} checks the fixed-label certificate and the path bound
+under local trace hypotheses. \texttt{Iris.lean} checks the gate and
+return inequalities. The graph constructions, running time, schedule
+analysis and correspondence with the code are written arguments.
+The two Python suites include exhaustive small graphs, comparisons with
+an independent solver and adversarial families. See the accompanying
+\texttt{README.md} for commands and expected outputs.
+
+A general linear guarantee would still require controlling the residual
+work on arbitrary graphs. The sorting example rules out that guarantee
+for the present default schedule. It gives no general lower bound for
+vertex-indexed shortest paths.
+\end{document}
